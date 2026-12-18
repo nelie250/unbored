@@ -96,3 +96,17 @@ export function TrashIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function WifiOffIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 3l18 18" />
+      <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+      <path d="M5 12.9a10 10 0 0 1 3.2-2.2" />
+      <path d="M15.8 10.7A10 10 0 0 1 19 12.9" />
+      <path d="M2 9.2a15 15 0 0 1 4.2-2.8" />
+      <path d="M17.8 6.4A15 15 0 0 1 22 9.2" />
+      <path d="M12 20h.01" />
+    </Icon>
+  );
+}

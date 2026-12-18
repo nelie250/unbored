@@ -108,7 +108,7 @@ interface Activity {
 6. ✅ Activity card: accept / skip / save
 7. ✅ Timer for accepted activities (start, pause, finish); tests for timer logic
 8. ✅ History + daily streak saved in localStorage; tests for streak logic
-9. Saved activities page
+9. ✅ Saved activities page
 10. PWA: manifest, icons, works offline
 11. Accessibility pass + Playwright smoke test of the main flow
 12. Deploy to Netlify (connect the GitHub repo; Netlify auto-detects Next.js) and add a README with screenshots and the live link
