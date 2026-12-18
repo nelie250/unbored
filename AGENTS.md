@@ -1,0 +1,123 @@
+# Unbored — instructions for AI coding agents
+
+## Product
+
+Unbored helps bored people stop scrolling and do something real.
+Tagline: "Unbored: stop scrolling, start something."
+
+Home screen has two actions:
+
+- **Surprise me** — one random activity instantly.
+- **Help me pick** — user chooses mood, available time, alone/with people, budget;
+  the app suggests one matching activity.
+
+The user can accept (starts a timer), skip (shows another), or save an activity.
+Completed activities build a history and a daily streak.
+
+## Current phase: Phase 1 (frontend only, no backend)
+
+Do NOT build features from later phases unless the developer asks.
+
+## Stack
+
+- Next.js (App Router, `src/` folder) + TypeScript (strict)
+- Tailwind CSS
+- Prettier (with prettier-plugin-tailwindcss), ESLint
+- Vitest + React Testing Library for unit/component tests
+- Playwright for end-to-end tests (added in Phase 1, Step 11)
+- Storage in Phase 1: `localStorage` only, through one module
+
+Do not add any other dependency without asking the developer first.
+
+## Workflow rules (very important)
+
+1. Work in **small steps**. Do **one step at a time** from the plan below, then stop.
+2. Before you start a step, tell the developer briefly what you will create or change.
+3. Every step ends with:
+   - `npm run format`
+   - `npm run lint`
+   - `npm run test` (once tests exist)
+   - `npm run build`
+     All must pass. Fix problems before committing.
+4. Make **one git commit per step**, using Conventional Commits
+   (e.g. `feat: add activity picker logic`, `test: ...`, `chore: ...`).
+5. Never push. The developer pushes after testing.
+6. After committing, summarise: files changed, how to test it manually, and the
+   next step. Then wait.
+7. Do not rewrite or reformat files unrelated to the current step.
+
+## Code conventions
+
+- Folder layout:
+  - `src/types/` — shared TypeScript types
+  - `src/data/` — static data (activities)
+  - `src/lib/` — pure logic (no React), fully unit-tested
+  - `src/hooks/` — React hooks
+  - `src/components/` — UI components
+  - `src/app/` — routes/pages
+- Keep business logic in `src/lib/` as pure functions; components stay thin.
+- No `any`. Prefer explicit types and union types over strings.
+- All `localStorage` access goes through `src/lib/storage.ts`, wrapped in
+  try/catch, and must be safe during server rendering (`typeof window` check).
+- Accessibility: semantic HTML, real `<button>`s, visible focus styles, labels on
+  every form control, colour contrast AA, works with keyboard only.
+- Mobile-first layout; looks good from 360px wide up.
+- Calm, friendly visual style; stone/neutral base colours with one accent colour.
+
+## Data model (Phase 1)
+
+```ts
+type Mood = "bored" | "tired" | "motivated" | "adventurous" | "lonely";
+type TimeSlot = 5 | 15 | 30 | 60 | 120; // minutes available
+type Social = "alone" | "with-people" | "either";
+type Budget = "free" | "low";
+type Category =
+  "create" | "learn" | "move" | "connect" | "explore" | "relax" | "help";
+
+interface Activity {
+  id: string; // kebab-case, unique
+  title: string; // short, imperative: "Sketch the object closest to you"
+  description: string; // one or two sentences
+  category: Category;
+  moods: Mood[];
+  minutes: number; // typical duration
+  social: Social;
+  budget: Budget;
+}
+```
+
+## Content and safety rules for activities
+
+- Every activity must be safe, legal, and doable by most people at home or nearby.
+- Free or low-cost only in Phase 1.
+- Nothing risky (no heights, traffic, fire, strangers' homes, alcohol, etc.).
+- When the mood is **lonely**, prefer `connect` activities (message a friend, call
+  family, join a group) over solo ones.
+- Write in plain, warm English.
+
+## Phase 1 plan
+
+1. ✅ Project setup: Next.js, Tailwind, Prettier (done)
+2. Types + 30 starter activities in `src/data/activities.ts`; add Vitest and a
+   test that checks every activity is valid and ids are unique
+3. Picker logic in `src/lib/picker.ts`: filter by mood/time/social/budget,
+   random pick that avoids the last 5 shown, fallback when nothing matches; tests
+4. Home screen with "Surprise me" and "Help me pick" buttons
+5. "Help me pick" form (mood, time, alone/with people, budget)
+6. Activity card: accept / skip / save
+7. Timer for accepted activities (start, pause, finish); tests for timer logic
+8. History + daily streak saved in localStorage; tests for streak logic
+9. Saved activities page
+10. PWA: manifest, icons, works offline
+11. Accessibility pass + Playwright smoke test of the main flow
+12. Deploy to Vercel and add a README with screenshots
+
+## Later phases (do not build yet)
+
+- Phase 2: Learn module (quizzes, brain teasers, coding puzzles), Find a Hobby
+  quiz, badges
+- Phase 3: Accounts, Today's Challenge with shared gallery (Node, PostgreSQL,
+  Prisma, Auth.js)
+- Phase 4: Together — private friend groups, then live quiz battles (Socket.IO),
+  with reporting/blocking/moderation
+- Phase 5: AI-personalised suggestions
