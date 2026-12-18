@@ -26,6 +26,7 @@ Do NOT build features from later phases unless the developer asks.
 - Vitest + React Testing Library for unit/component tests
 - Playwright for end-to-end tests (added in Phase 1, Step 11)
 - Storage in Phase 1: `localStorage` only, through one module
+- Hosting: Netlify (do not add Vercel-specific config or packages)
 
 Do not add any other dependency without asking the developer first.
 
@@ -110,7 +111,7 @@ interface Activity {
 9. Saved activities page
 10. PWA: manifest, icons, works offline
 11. Accessibility pass + Playwright smoke test of the main flow
-12. Deploy to Vercel and add a README with screenshots
+12. Deploy to Netlify (connect the GitHub repo; Netlify auto-detects Next.js) and add a README with screenshots and the live link
 
 ## Later phases (do not build yet)
 
