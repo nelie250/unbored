@@ -1,0 +1,88 @@
+import { render, screen } from "@testing-library/react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SiteNav } from "@/components/SiteNav";
+
+const nav = vi.hoisted(() => ({ pathname: "/" }));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => nav.pathname,
+}));
+
+vi.mock("next/link", () => ({
+  default: function MockLink({
+    href,
+    children,
+    ...rest
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+    href: string;
+    children: ReactNode;
+  }) {
+    return (
+      <a href={href} {...rest}>
+        {children}
+      </a>
+    );
+  },
+}));
+
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Help me pick", href: "/pick" },
+  { label: "Saved", href: "/saved" },
+  { label: "History", href: "/history" },
+] as const;
+
+beforeEach(() => {
+  nav.pathname = "/";
+});
+
+describe("SiteNav", () => {
+  it("renders the four main links in a labelled navigation landmark", () => {
+    render(<SiteNav />);
+
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    expect(navigation).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(4);
+
+    for (const item of NAV_LINKS) {
+      expect(screen.getByRole("link", { name: item.label })).toHaveAttribute(
+        "href",
+        item.href,
+      );
+    }
+  });
+
+  it.each([
+    ["/", "Home"],
+    ["/pick", "Help me pick"],
+    ["/saved", "Saved"],
+    ["/history", "History"],
+  ])("marks %s as the current page", (pathname, currentLabel) => {
+    nav.pathname = pathname;
+    render(<SiteNav />);
+
+    for (const item of NAV_LINKS) {
+      const link = screen.getByRole("link", { name: item.label });
+      if (item.label === currentLabel) {
+        expect(link).toHaveAttribute("aria-current", "page");
+      } else {
+        expect(link).not.toHaveAttribute("aria-current");
+      }
+    }
+  });
+
+  it("keeps the section current on nested paths", () => {
+    nav.pathname = "/history/2026";
+    render(<SiteNav />);
+
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+});

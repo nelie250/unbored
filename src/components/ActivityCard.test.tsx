@@ -201,7 +201,7 @@ describe("ActivityCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "I did it" }));
     expect(
-      screen.getByText("Nice! That's 1 day in a row."),
+      screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),
@@ -234,7 +234,7 @@ describe("ActivityCard", () => {
     });
     expect(localStorage.getItem(HISTORY_KEY)).not.toBeNull();
     expect(
-      screen.getByText("Nice! That's 1 day in a row."),
+      screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
   });
 
@@ -321,7 +321,7 @@ describe("ActivityCard", () => {
     await user.click(screen.getByRole("button", { name: "I did it" }));
 
     expect(
-      screen.getByText("Nice! That's 1 day in a row."),
+      screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),

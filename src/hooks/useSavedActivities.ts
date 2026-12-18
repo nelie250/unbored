@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-import { toggleSavedId } from "@/lib/saved";
+import { pruneSavedIds, removeSavedId, toggleSavedId } from "@/lib/saved";
 import {
   SAVED_ACTIVITY_IDS_KEY,
   readSavedActivityIds,
@@ -16,6 +16,10 @@ export interface UseSavedActivitiesResult {
   isSaved: (id: string) => boolean;
   /** Saves the id if it is not saved yet, or unsaves it. */
   toggleSaved: (id: string) => void;
+  /** Unsaves the id; does nothing if it was not saved. */
+  removeSaved: (id: string) => void;
+  /** Removes saved ids that are no longer in the activity data. */
+  pruneSaved: (validIds: ReadonlySet<string>) => void;
 }
 
 const listeners = new Set<() => void>();
@@ -97,5 +101,25 @@ export function useSavedActivities(): UseSavedActivitiesResult {
     notifyListeners();
   }, []);
 
-  return { savedIds, isSaved, toggleSaved };
+  const removeSaved = useCallback((id: string) => {
+    const current = readSavedActivityIds();
+    const next = removeSavedId(current, id);
+    if (next.length === current.length) {
+      return;
+    }
+    writeSavedActivityIds(next);
+    notifyListeners();
+  }, []);
+
+  const pruneSaved = useCallback((validIds: ReadonlySet<string>) => {
+    const current = readSavedActivityIds();
+    const next = pruneSavedIds(current, validIds);
+    if (next.length === current.length) {
+      return;
+    }
+    writeSavedActivityIds(next);
+    notifyListeners();
+  }, []);
+
+  return { savedIds, isSaved, toggleSaved, removeSaved, pruneSaved };
 }

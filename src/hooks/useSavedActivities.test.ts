@@ -122,4 +122,57 @@ describe("useSavedActivities", () => {
     expect(result.current.savedIds).toEqual([]);
     expect(result.current.isSaved("a")).toBe(false);
   });
+
+  it("removes a saved id without touching the others", () => {
+    localStorage.setItem(SAVED_ACTIVITY_IDS_KEY, '["a","b","c"]');
+    const { result } = renderHook(() => useSavedActivities());
+
+    act(() => {
+      result.current.removeSaved("b");
+    });
+
+    expect(result.current.savedIds).toEqual(["a", "c"]);
+    expect(result.current.isSaved("b")).toBe(false);
+    expect(readSavedActivityIds()).toEqual(["a", "c"]);
+  });
+
+  it("does not write when removing an id that was not saved", () => {
+    localStorage.setItem(SAVED_ACTIVITY_IDS_KEY, '["a"]');
+    const { result } = renderHook(() => useSavedActivities());
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+
+    act(() => {
+      result.current.removeSaved("missing");
+    });
+
+    expect(setItem).not.toHaveBeenCalled();
+    expect(result.current.savedIds).toEqual(["a"]);
+  });
+
+  it("prunes unknown saved ids and keeps the remaining order", () => {
+    localStorage.setItem(
+      SAVED_ACTIVITY_IDS_KEY,
+      '["a","gone","b","also-gone"]',
+    );
+    const { result } = renderHook(() => useSavedActivities());
+
+    act(() => {
+      result.current.pruneSaved(new Set(["a", "b"]));
+    });
+
+    expect(result.current.savedIds).toEqual(["a", "b"]);
+    expect(readSavedActivityIds()).toEqual(["a", "b"]);
+  });
+
+  it("does not write when there is nothing to prune", () => {
+    localStorage.setItem(SAVED_ACTIVITY_IDS_KEY, '["a","b"]');
+    const { result } = renderHook(() => useSavedActivities());
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+
+    act(() => {
+      result.current.pruneSaved(new Set(["a", "b"]));
+    });
+
+    expect(setItem).not.toHaveBeenCalled();
+  });
 });

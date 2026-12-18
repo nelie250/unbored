@@ -19,17 +19,9 @@ export function HomeScreen() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10 sm:max-w-lg sm:px-6 sm:py-16">
       <header className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
-            Unbored
-          </h1>
-          <Link
-            href="/history"
-            className="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-teal-800 underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none"
-          >
-            History
-          </Link>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+          Unbored
+        </h1>
         <p className="text-lg text-stone-600">
           Stop scrolling, start something.
         </p>

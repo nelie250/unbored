@@ -150,10 +150,6 @@ describe("PickScreen", () => {
     expect(
       screen.getByRole("button", { name: "Pick for me" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute(
-      "href",
-      "/",
-    );
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
   });
 
@@ -413,7 +409,7 @@ describe("PickScreen", () => {
     await user.click(screen.getByRole("button", { name: "I did it" }));
 
     expect(
-      screen.getByText("Nice! That's 1 day in a row."),
+      screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),

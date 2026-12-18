@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -106,13 +105,6 @@ export function PickScreen() {
           </>
         ) : null}
       </section>
-
-      <Link
-        href="/"
-        className="inline-flex min-h-12 w-fit items-center justify-center rounded-xl border border-stone-300 bg-white px-5 text-base font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none"
-      >
-        Back to home
-      </Link>
     </main>
   );
 }

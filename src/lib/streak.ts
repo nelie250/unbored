@@ -72,5 +72,8 @@ export function calculateStreak(
 
 /** Celebration shown after a completion that extends the streak. */
 export function formatStreakMessage(days: number): string {
-  return `Nice! That's ${days} ${days === 1 ? "day" : "days"} in a row.`;
+  if (days === 1) {
+    return "Nice! Your streak has started.";
+  }
+  return `Nice! That's ${days} days in a row.`;
 }

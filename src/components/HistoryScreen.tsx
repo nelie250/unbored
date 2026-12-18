@@ -15,9 +15,6 @@ const ACTIVITY_TITLES = new Map(
 const primaryLinkClasses =
   "inline-flex min-h-12 items-center justify-center rounded-xl bg-teal-700 px-5 text-base font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none";
 
-const secondaryLinkClasses =
-  "inline-flex min-h-12 w-fit items-center justify-center rounded-xl border border-stone-300 bg-white px-5 text-base font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none";
-
 const clearButtonClasses =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-red-300 bg-white px-4 text-sm font-medium text-red-800 transition-colors hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none";
 
@@ -115,10 +112,6 @@ export function HistoryScreen() {
           </div>
         </>
       )}
-
-      <Link href="/" className={secondaryLinkClasses}>
-        Back to home
-      </Link>
 
       <ConfirmDialog
         open={confirmingClear}

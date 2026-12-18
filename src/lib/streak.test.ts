@@ -174,8 +174,9 @@ describe("calculateStreak", () => {
 });
 
 describe("formatStreakMessage", () => {
-  it("uses singular and plural day wording", () => {
-    expect(formatStreakMessage(1)).toBe("Nice! That's 1 day in a row.");
+  it("celebrates a new streak differently from a longer one", () => {
+    expect(formatStreakMessage(1)).toBe("Nice! Your streak has started.");
+    expect(formatStreakMessage(2)).toBe("Nice! That's 2 days in a row.");
     expect(formatStreakMessage(4)).toBe("Nice! That's 4 days in a row.");
   });
 });

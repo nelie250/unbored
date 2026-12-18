@@ -73,10 +73,6 @@ describe("HomeScreen", () => {
       "href",
       "/pick",
     );
-    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute(
-      "href",
-      "/history",
-    );
     expect(
       screen.queryByRole("button", { name: "Skip" }),
     ).not.toBeInTheDocument();
@@ -218,7 +214,7 @@ describe("HomeScreen", () => {
     await user.click(screen.getByRole("button", { name: "I did it" }));
 
     expect(
-      screen.getByText("Nice! That's 1 day in a row."),
+      screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
     expect(screen.getByText("1-day streak")).toBeInTheDocument();
     expect(screen.getByText("1 done today")).toBeInTheDocument();
