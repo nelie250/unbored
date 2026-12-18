@@ -412,7 +412,9 @@ describe("PickScreen", () => {
 
     await user.click(screen.getByRole("button", { name: "I did it" }));
 
-    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Nice! That's 1 day in a row."),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),
     ).toBeInTheDocument();
@@ -425,7 +427,7 @@ describe("PickScreen", () => {
     const activity = activityFromTitle(second);
     expect(activity.moods).toContain("tired");
     expect(activity.minutes).toBeLessThanOrEqual(15);
-    expect(screen.queryByText("Nice! You did it.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nice!/)).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();

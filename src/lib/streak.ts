@@ -1,0 +1,76 @@
+import { dayNumberFromIso, localDayNumber } from "@/lib/calendar";
+import type { HistoryEntry } from "@/types/history";
+
+export interface StreakSummary {
+  /**
+   * Consecutive active days ending today or yesterday.
+   * Today without a completion yet keeps yesterday's streak alive; a missed
+   * full day resets this to 0.
+   */
+  current: number;
+  /** Longest run of consecutive active days ever recorded. */
+  longest: number;
+  /** Number of completions on today's local calendar day. */
+  doneToday: number;
+}
+
+/**
+ * Calculates the daily streak from history entries.
+ *
+ * Days are the user's local calendar days, derived from each entry's
+ * `completedAt`. Several completions on one day count once toward the streak
+ * (but all count toward `doneToday`). Pass `today` in so the result is
+ * deterministic in tests and does not depend on the clock.
+ */
+export function calculateStreak(
+  entries: readonly Pick<HistoryEntry, "completedAt">[],
+  today: Date = new Date(),
+): StreakSummary {
+  const todayNumber = localDayNumber(today);
+  const completionsByDay = new Map<number, number>();
+
+  for (const entry of entries) {
+    const dayNumber = dayNumberFromIso(entry.completedAt);
+    if (dayNumber === null) {
+      continue;
+    }
+    completionsByDay.set(dayNumber, (completionsByDay.get(dayNumber) ?? 0) + 1);
+  }
+
+  const doneToday = completionsByDay.get(todayNumber) ?? 0;
+  const activeDays = [...completionsByDay.keys()].sort((a, b) => a - b);
+
+  let longest = 0;
+  let run = 0;
+  let previousDay: number | null = null;
+  for (const dayNumber of activeDays) {
+    if (previousDay !== null && dayNumber === previousDay + 1) {
+      run += 1;
+    } else {
+      run = 1;
+    }
+    longest = Math.max(longest, run);
+    previousDay = dayNumber;
+  }
+
+  const active = new Set(activeDays);
+  let cursor: number | null = null;
+  if (active.has(todayNumber)) {
+    cursor = todayNumber;
+  } else if (active.has(todayNumber - 1)) {
+    cursor = todayNumber - 1;
+  }
+
+  let current = 0;
+  while (cursor !== null && active.has(cursor)) {
+    current += 1;
+    cursor -= 1;
+  }
+
+  return { current, longest, doneToday };
+}
+
+/** Celebration shown after a completion that extends the streak. */
+export function formatStreakMessage(days: number): string {
+  return `Nice! That's ${days} ${days === 1 ? "day" : "days"} in a row.`;
+}

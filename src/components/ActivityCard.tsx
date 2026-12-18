@@ -3,9 +3,16 @@
 import { useEffect, useReducer, useState, type ReactNode } from "react";
 
 import { useCountdown } from "@/hooks/useCountdown";
+import { useHistory } from "@/hooks/useHistory";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
 import { cardStatusReducer } from "@/lib/cardState";
-import { formatIsoDuration, formatSpokenTime, formatTime } from "@/lib/timer";
+import { formatStreakMessage } from "@/lib/streak";
+import {
+  MINUTE_MS,
+  formatIsoDuration,
+  formatSpokenTime,
+  formatTime,
+} from "@/lib/timer";
 import type { Activity, Category } from "@/types/activity";
 
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -19,6 +26,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 };
 
 const ADD_TIME_MINUTES = 5;
+const DEFAULT_DONE_MESSAGE = "Nice! You did it.";
 
 const primaryButtonClasses =
   "inline-flex min-h-10 items-center justify-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
@@ -51,7 +59,9 @@ export function ActivityCard({
 }: ActivityCardProps) {
   const [status, dispatch] = useReducer(cardStatusReducer, "suggested");
   const [announcement, setAnnouncement] = useState("");
+  const [doneMessage, setDoneMessage] = useState(DEFAULT_DONE_MESSAGE);
   const countdown = useCountdown({ minutes: activity.minutes });
+  const { addEntry } = useHistory();
   const { isSaved, toggleSaved } = useSavedActivities();
   const saved = isSaved(activity.id);
 
@@ -82,6 +92,7 @@ export function ActivityCard({
   function handleAccept() {
     countdown.start();
     dispatch("accept");
+    setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement(
       `Timer started: ${activity.minutes} ${
         activity.minutes === 1 ? "minute" : "minutes"
@@ -105,6 +116,20 @@ export function ActivityCard({
   }
 
   function handleFinish() {
+    const elapsedMs = Math.max(0, countdown.durationMs - countdown.remainingMs);
+    const minutesSpent = Math.max(1, Math.round(elapsedMs / MINUTE_MS));
+    const finishedEarly = !countdown.isFinished;
+    const result = addEntry({
+      activityId: activity.id,
+      minutesSpent,
+      finishedEarly,
+    });
+
+    setDoneMessage(
+      result.streakIncreased
+        ? formatStreakMessage(result.streak.current)
+        : DEFAULT_DONE_MESSAGE,
+    );
     countdown.reset();
     dispatch("finish");
     setAnnouncement("");
@@ -113,12 +138,14 @@ export function ActivityCard({
   function handleCancel() {
     countdown.reset();
     dispatch("cancel");
+    setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement("");
   }
 
   function handleAnother() {
     countdown.reset();
     dispatch("new");
+    setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement("");
     onAnother();
   }
@@ -267,9 +294,7 @@ export function ActivityCard({
 
       {status === "done" ? (
         <div className="flex flex-col gap-3 pt-1">
-          <p className="text-base font-medium text-teal-800">
-            Nice! You did it.
-          </p>
+          <p className="text-base font-medium text-teal-800">{doneMessage}</p>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"

@@ -5,11 +5,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { activities } from "@/data/activities";
-import { SAVED_ACTIVITY_IDS_KEY, readSavedActivityIds } from "@/lib/storage";
+import {
+  HISTORY_KEY,
+  SAVED_ACTIVITY_IDS_KEY,
+  readHistory,
+  readSavedActivityIds,
+  writeHistory,
+} from "@/lib/storage";
+import type { HistoryEntry } from "@/types/history";
 
 const activity = activities[0];
 const timedActivity = { ...activity, minutes: 5 };
 const ORIGINAL_TITLE = "Unbored — stop scrolling, start something";
+
+function storedEntry(id: string, date: Date): HistoryEntry {
+  return {
+    id,
+    activityId: activity.id,
+    completedAt: date.toISOString(),
+    minutesSpent: 5,
+    finishedEarly: false,
+  };
+}
 
 beforeEach(() => {
   localStorage.clear();
@@ -183,13 +200,102 @@ describe("ActivityCard", () => {
     expect(screen.getByText("04:59")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "I did it" }));
-    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Nice! That's 1 day in a row."),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),
     ).toBeInTheDocument();
     expect(status()).toHaveTextContent("");
     expect(document.title).toBe(ORIGINAL_TITLE);
     expect(onAnother).not.toHaveBeenCalled();
+  });
+
+  it("records an early completion with elapsed minutes", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
+    render(<ActivityCard activity={timedActivity} onAnother={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Let's do it" }));
+    act(() => {
+      vi.advanceTimersByTime(2 * 60_000);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "I did it" }));
+
+    const entries = readHistory();
+    expect(entries).toHaveLength(1);
+    expect(entries[0].id).toEqual(expect.any(String));
+    expect(entries[0].id.length).toBeGreaterThan(0);
+    expect(entries[0]).toMatchObject({
+      activityId: timedActivity.id,
+      completedAt: new Date(2026, 11, 18, 12, 2, 0).toISOString(),
+      minutesSpent: 2,
+      finishedEarly: true,
+    });
+    expect(localStorage.getItem(HISTORY_KEY)).not.toBeNull();
+    expect(
+      screen.getByText("Nice! That's 1 day in a row."),
+    ).toBeInTheDocument();
+  });
+
+  it("records the full duration when time ran out", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
+    render(<ActivityCard activity={timedActivity} onAnother={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Let's do it" }));
+    act(() => {
+      vi.advanceTimersByTime(5 * 60_000);
+    });
+    expect(screen.getByText("Time's up! Did you do it?")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "I did it" }));
+
+    const entries = readHistory();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      activityId: timedActivity.id,
+      minutesSpent: 5,
+      finishedEarly: false,
+    });
+  });
+
+  it("mentions the streak when a completion extends it to 4 days", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
+    writeHistory([
+      storedEntry("d1", new Date(2026, 11, 15, 18, 0, 0)),
+      storedEntry("d2", new Date(2026, 11, 16, 18, 0, 0)),
+      storedEntry("d3", new Date(2026, 11, 17, 18, 0, 0)),
+    ]);
+    render(<ActivityCard activity={timedActivity} onAnother={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Let's do it" }));
+    fireEvent.click(screen.getByRole("button", { name: "I did it" }));
+
+    expect(
+      screen.getByText("Nice! That's 4 days in a row."),
+    ).toBeInTheDocument();
+    expect(readHistory()).toHaveLength(4);
+  });
+
+  it("keeps the plain done message when the streak does not go up", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
+    writeHistory([
+      storedEntry("d1", new Date(2026, 11, 15, 18, 0, 0)),
+      storedEntry("d2", new Date(2026, 11, 16, 18, 0, 0)),
+      storedEntry("d3", new Date(2026, 11, 17, 18, 0, 0)),
+      storedEntry("today", new Date(2026, 11, 18, 9, 0, 0)),
+    ]);
+    render(<ActivityCard activity={timedActivity} onAnother={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Let's do it" }));
+    fireEvent.click(screen.getByRole("button", { name: "I did it" }));
+
+    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(screen.queryByText(/in a row/)).not.toBeInTheDocument();
+    expect(readHistory()).toHaveLength(5);
   });
 
   it("restores the tab title when unmounted while running", async () => {
@@ -214,7 +320,9 @@ describe("ActivityCard", () => {
     await user.click(screen.getByRole("button", { name: "Let's do it" }));
     await user.click(screen.getByRole("button", { name: "I did it" }));
 
-    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Nice! That's 1 day in a row."),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),
     ).toBeInTheDocument();
@@ -226,7 +334,7 @@ describe("ActivityCard", () => {
     await user.click(screen.getByRole("button", { name: "Show me another" }));
 
     expect(onAnother).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText("Nice! You did it.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nice!/)).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();

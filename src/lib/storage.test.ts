@@ -1,14 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  HISTORY_KEY,
   SAVED_ACTIVITY_IDS_KEY,
+  readHistory,
   readSavedActivityIds,
   readStorageItem,
   readStoredJson,
+  writeHistory,
   writeSavedActivityIds,
   writeStorageItem,
   writeStoredJson,
 } from "@/lib/storage";
+import type { HistoryEntry } from "@/types/history";
 
 beforeEach(() => {
   localStorage.clear();
@@ -120,5 +124,154 @@ describe("saved activity ids storage", () => {
     localStorage.setItem("unbored:other", '["x"]');
 
     expect(readSavedActivityIds()).toEqual([]);
+  });
+});
+
+function historyEntry(
+  id: string,
+  overrides: Partial<HistoryEntry> = {},
+): HistoryEntry {
+  return {
+    id,
+    activityId: "activity",
+    completedAt: "2026-12-18T10:00:00.000Z",
+    minutesSpent: 5,
+    finishedEarly: false,
+    ...overrides,
+  };
+}
+
+describe("history storage", () => {
+  it("uses a versioned localStorage key", () => {
+    expect(HISTORY_KEY).toBe("unbored:v1:history");
+  });
+
+  it("returns an empty list when nothing is stored", () => {
+    expect(readHistory()).toEqual([]);
+  });
+
+  it("round-trips valid history entries through localStorage", () => {
+    const entries = [
+      historyEntry("one"),
+      historyEntry("two", { minutesSpent: 15, finishedEarly: true }),
+    ];
+
+    expect(writeHistory(entries)).toBe(true);
+
+    expect(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]")).toEqual(
+      entries,
+    );
+    expect(readHistory()).toEqual(entries);
+  });
+
+  it("treats corrupt or wrongly shaped data as empty", () => {
+    for (const raw of [
+      "not json",
+      "null",
+      "42",
+      '"text"',
+      '{"id":"one"}',
+      "[1, 2, 3]",
+    ]) {
+      localStorage.setItem(HISTORY_KEY, raw);
+      expect(readHistory()).toEqual([]);
+    }
+  });
+
+  it("drops invalid entries on read and strips extra fields", () => {
+    const good = historyEntry("good");
+    const localStorageRaw = [
+      good,
+      null,
+      42,
+      "text",
+      { ...good, id: "" },
+      { ...good, id: 7 },
+      { ...good, activityId: "" },
+      { ...good, activityId: null },
+      { ...good, completedAt: "not a date" },
+      { ...good, completedAt: 123456 },
+      { ...good, minutesSpent: -1 },
+      { ...good, minutesSpent: "5" },
+      { ...good, minutesSpent: Number.NaN },
+      { ...good, finishedEarly: "no" },
+      { ...good, id: "second", extra: "ignored" },
+    ];
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(localStorageRaw));
+
+    expect(readHistory()).toEqual([good, historyEntry("second")]);
+  });
+
+  it("keeps at most the latest 500 entries on read and write", () => {
+    const entries = Array.from({ length: 505 }, (_, index) =>
+      historyEntry(`entry-${index}`, {
+        completedAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString(),
+      }),
+    );
+
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(entries));
+    const read = readHistory();
+    expect(read).toHaveLength(500);
+    expect(read[0].id).toBe("entry-5");
+    expect(read[499].id).toBe("entry-504");
+
+    expect(writeHistory(entries)).toBe(true);
+    const stored = JSON.parse(
+      localStorage.getItem(HISTORY_KEY) ?? "[]",
+    ) as HistoryEntry[];
+    expect(stored).toHaveLength(500);
+    expect(stored[0].id).toBe("entry-5");
+    expect(stored[499].id).toBe("entry-504");
+  });
+
+  it("does not throw when localStorage.getItem throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+
+    expect(readHistory()).toEqual([]);
+  });
+
+  it("does not throw when localStorage.setItem throws", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota exceeded");
+    });
+
+    expect(writeHistory([historyEntry("one")])).toBe(false);
+    expect(() => writeHistory([historyEntry("one")])).not.toThrow();
+  });
+
+  it("does not throw when reading window.localStorage throws", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new Error("storage is disabled");
+      },
+    });
+
+    try {
+      expect(readHistory()).toEqual([]);
+      expect(writeHistory([historyEntry("one")])).toBe(false);
+    } finally {
+      if (descriptor !== undefined) {
+        Object.defineProperty(window, "localStorage", descriptor);
+      }
+    }
+  });
+
+  it("does nothing when there is no window (server rendering)", () => {
+    vi.stubGlobal("window", undefined);
+
+    expect(readHistory()).toEqual([]);
+    expect(writeHistory([historyEntry("one")])).toBe(false);
+  });
+
+  it("keeps history separate from saved activities", () => {
+    localStorage.setItem(SAVED_ACTIVITY_IDS_KEY, '["a"]');
+    localStorage.setItem("unbored:other", "value");
+
+    expect(readHistory()).toEqual([]);
+    expect(readSavedActivityIds()).toEqual(["a"]);
   });
 });

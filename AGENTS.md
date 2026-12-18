@@ -106,7 +106,7 @@ interface Activity {
 4. ✅ Home screen with "Surprise me" and "Help me pick" buttons
 5. ✅ "Help me pick" form (mood, time, alone/with people, budget)
 6. ✅ Activity card: accept / skip / save
-7. Timer for accepted activities (start, pause, finish); tests for timer logic
+7. ✅ Timer for accepted activities (start, pause, finish); tests for timer logic
 8. History + daily streak saved in localStorage; tests for streak logic
 9. Saved activities page
 10. PWA: manifest, icons, works offline

@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { HomeScreen } from "@/components/HomeScreen";
 import { activities } from "@/data/activities";
-import { SAVED_ACTIVITY_IDS_KEY } from "@/lib/storage";
+import { SAVED_ACTIVITY_IDS_KEY, writeHistory } from "@/lib/storage";
+import type { HistoryEntry } from "@/types/history";
 
 vi.mock("next/link", () => ({
   default: function MockLink({
@@ -37,8 +38,22 @@ function shownTitle(): string | null {
   return screen.getByRole("heading", { level: 2 }).textContent;
 }
 
+function storedEntry(id: string, date: Date): HistoryEntry {
+  return {
+    id,
+    activityId: activities[0].id,
+    completedAt: date.toISOString(),
+    minutesSpent: 5,
+    finishedEarly: false,
+  };
+}
+
 beforeEach(() => {
   localStorage.clear();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("HomeScreen", () => {
@@ -58,9 +73,47 @@ describe("HomeScreen", () => {
       "href",
       "/pick",
     );
+    expect(screen.getByRole("link", { name: "History" })).toHaveAttribute(
+      "href",
+      "/history",
+    );
     expect(
       screen.queryByRole("button", { name: "Skip" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("hides the streak badge when there is no active streak", () => {
+    render(<HomeScreen />);
+
+    expect(screen.queryByText(/-day streak/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/done today/)).not.toBeInTheDocument();
+  });
+
+  it("shows the active streak and how many were done today", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
+    writeHistory([
+      storedEntry("a", new Date(2026, 11, 16, 18, 0, 0)),
+      storedEntry("b", new Date(2026, 11, 17, 18, 0, 0)),
+      storedEntry("c", new Date(2026, 11, 18, 9, 0, 0)),
+      storedEntry("d", new Date(2026, 11, 18, 10, 0, 0)),
+    ]);
+
+    render(<HomeScreen />);
+
+    expect(screen.getByText("3-day streak")).toBeInTheDocument();
+    expect(screen.getByText("2 done today")).toBeInTheDocument();
+  });
+
+  it("hides the streak badge after a missed day", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
+    writeHistory([storedEntry("a", new Date(2026, 11, 15, 18, 0, 0))]);
+
+    render(<HomeScreen />);
+
+    expect(screen.queryByText(/-day streak/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/done today/)).not.toBeInTheDocument();
   });
 
   it('shows an activity in the polite live region when "Surprise me" is clicked', async () => {
@@ -164,7 +217,11 @@ describe("HomeScreen", () => {
     await user.click(screen.getByRole("button", { name: "Let's do it" }));
     await user.click(screen.getByRole("button", { name: "I did it" }));
 
-    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Nice! That's 1 day in a row."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("1-day streak")).toBeInTheDocument();
+    expect(screen.getByText("1 done today")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),
     ).toBeInTheDocument();
@@ -175,7 +232,7 @@ describe("HomeScreen", () => {
     await user.click(screen.getByRole("button", { name: "Show me another" }));
 
     expect(shownTitle()).not.toBe(first);
-    expect(screen.queryByText("Nice! You did it.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nice!/)).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();

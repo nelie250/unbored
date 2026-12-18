@@ -1,0 +1,33 @@
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+/**
+ * Local calendar day key, e.g. "2026-12-18".
+ * Uses the device's local timezone so "today" matches the user's calendar.
+ */
+export function toLocalDayKey(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/**
+ * Whole-day number for a local calendar date.
+ * Built from UTC parts so consecutive local days are always exactly 1 apart,
+ * even across daylight-saving changes.
+ */
+export function localDayNumber(date: Date): number {
+  return Math.floor(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS,
+  );
+}
+
+/** Local calendar day number for an ISO timestamp, or null if it is invalid. */
+export function dayNumberFromIso(iso: string): number | null {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+  return localDayNumber(date);
+}

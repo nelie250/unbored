@@ -1,3 +1,6 @@
+import { sanitizeHistory } from "@/lib/history";
+import type { HistoryEntry } from "@/types/history";
+
 /**
  * The only module that touches localStorage.
  *
@@ -8,6 +11,9 @@
 
 /** Versioned key for saved activity ids. Bump the version if the shape changes. */
 export const SAVED_ACTIVITY_IDS_KEY = "unbored:v1:saved";
+
+/** Versioned key for completed activity history. Bump the version if the shape changes. */
+export const HISTORY_KEY = "unbored:v1:history";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") {
@@ -96,4 +102,22 @@ export function readSavedActivityIds(): string[] {
 /** Saves the given activity ids to localStorage. */
 export function writeSavedActivityIds(ids: readonly string[]): boolean {
   return writeStoredJson(SAVED_ACTIVITY_IDS_KEY, ids);
+}
+
+/**
+ * Reads completed activity history from localStorage.
+ * Corrupt data, non-arrays and invalid entries are dropped; only the latest
+ * 500 valid entries are returned.
+ */
+export function readHistory(): HistoryEntry[] {
+  const value = readStoredJson<unknown>(HISTORY_KEY);
+  return sanitizeHistory(value);
+}
+
+/**
+ * Saves history entries to localStorage, validating them and keeping only the
+ * latest 500. Returns false when storage is unavailable or the write fails.
+ */
+export function writeHistory(entries: readonly HistoryEntry[]): boolean {
+  return writeStoredJson(HISTORY_KEY, sanitizeHistory(entries));
 }
