@@ -101,7 +101,7 @@ interface Activity {
 1. ✅ Project setup: Next.js, Tailwind, Prettier (done)
 2. ✅ Types + 30 starter activities in `src/data/activities.ts`; add Vitest and a
    test that checks every activity is valid and ids are unique
-3. Picker logic in `src/lib/picker.ts`: filter by mood/time/social/budget,
+3. ✅ Picker logic in `src/lib/picker.ts`: filter by mood/time/social/budget,
    random pick that avoids the last 5 shown, fallback when nothing matches; tests
 4. Home screen with "Surprise me" and "Help me pick" buttons
 5. "Help me pick" form (mood, time, alone/with people, budget)

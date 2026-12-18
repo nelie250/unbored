@@ -5,6 +5,7 @@ import {
   AVOID_RECENT_COUNT,
   filterActivities,
   pickActivity,
+  recordRecentPick,
 } from "@/lib/picker";
 import type { Activity } from "@/types/activity";
 
@@ -373,5 +374,34 @@ describe("pickActivity", () => {
     });
 
     expect(picked?.id).toBe("only-one");
+  });
+});
+
+describe("recordRecentPick", () => {
+  it("adds the new id to the front", () => {
+    expect(recordRecentPick(["b", "a"], "c")).toEqual(["c", "b", "a"]);
+  });
+
+  it("keeps only the 5 most recent ids", () => {
+    expect(recordRecentPick(["a", "b", "c", "d", "e"], "f")).toEqual([
+      "f",
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
+    expect(recordRecentPick(["a", "b", "c", "d", "e"], "f")).toHaveLength(
+      AVOID_RECENT_COUNT,
+    );
+  });
+
+  it("moves an already recent id to the front without duplicating it", () => {
+    expect(recordRecentPick(["a", "b", "c"], "b")).toEqual(["b", "a", "c"]);
+  });
+
+  it("does not change the input list", () => {
+    const before = ["a", "b"];
+    recordRecentPick(before, "c");
+    expect(before).toEqual(["a", "b"]);
   });
 });

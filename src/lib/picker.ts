@@ -73,6 +73,20 @@ function fallbackLevels(filters: PickerFilters): PickerFilters[] {
   return levels;
 }
 
+/**
+ * Returns a new recent-ids list with `id` added at the front, kept unique and
+ * capped at the number of activities the picker avoids repeating.
+ */
+export function recordRecentPick(
+  recentIds: readonly string[],
+  id: string,
+): string[] {
+  return [id, ...recentIds.filter((recentId) => recentId !== id)].slice(
+    0,
+    AVOID_RECENT_COUNT,
+  );
+}
+
 function pickRandom<T>(items: readonly T[], random: () => number): T {
   const raw = random();
   const bounded = Number.isFinite(raw) ? Math.min(Math.max(raw, 0), 1) : 0;
