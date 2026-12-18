@@ -156,7 +156,7 @@ describe("pickActivity", () => {
     expect(pickActivity([])).toBeNull();
   });
 
-  it("returns an activity that matches the filters", () => {
+  it("returns an unrelaxed activity that matches the filters", () => {
     const picked = pickActivity(activities, {
       filters: {
         mood: "lonely",
@@ -168,19 +168,28 @@ describe("pickActivity", () => {
     });
 
     expect(picked).not.toBeNull();
-    expect(picked?.moods).toContain("lonely");
-    expect(picked?.minutes).toBeLessThanOrEqual(30);
-    expect(["with-people", "either"]).toContain(picked?.social);
-    expect(picked?.budget).toBe("free");
+    expect(picked?.relaxed).toBe(false);
+    expect(picked?.activity.moods).toContain("lonely");
+    expect(picked?.activity.minutes).toBeLessThanOrEqual(30);
+    expect(["with-people", "either"]).toContain(picked?.activity.social);
+    expect(picked?.activity.budget).toBe("free");
   });
 
   it("uses the random source to choose among fresh candidates", () => {
     const sample = [makeActivity("a"), makeActivity("b"), makeActivity("c")];
 
-    expect(pickActivity(sample, { random: fixedRandom(0) })?.id).toBe("a");
-    expect(pickActivity(sample, { random: fixedRandom(0.5) })?.id).toBe("b");
-    expect(pickActivity(sample, { random: fixedRandom(0.99) })?.id).toBe("c");
-    expect(pickActivity(sample, { random: fixedRandom(1) })?.id).toBe("c");
+    expect(pickActivity(sample, { random: fixedRandom(0) })?.activity.id).toBe(
+      "a",
+    );
+    expect(
+      pickActivity(sample, { random: fixedRandom(0.5) })?.activity.id,
+    ).toBe("b");
+    expect(
+      pickActivity(sample, { random: fixedRandom(0.99) })?.activity.id,
+    ).toBe("c");
+    expect(pickActivity(sample, { random: fixedRandom(1) })?.activity.id).toBe(
+      "c",
+    );
   });
 
   it("avoids the last 5 shown activities", () => {
@@ -198,10 +207,11 @@ describe("pickActivity", () => {
     expect(AVOID_RECENT_COUNT).toBe(5);
     // Only "a" and "b" are not recent, so the last candidate is "b".
     expect(
-      pickActivity(sample, { recentIds, random: fixedRandom(0) })?.id,
+      pickActivity(sample, { recentIds, random: fixedRandom(0) })?.activity.id,
     ).toBe("a");
     expect(
-      pickActivity(sample, { recentIds, random: fixedRandom(0.99) })?.id,
+      pickActivity(sample, { recentIds, random: fixedRandom(0.99) })?.activity
+        .id,
     ).toBe("b");
   });
 
@@ -218,7 +228,7 @@ describe("pickActivity", () => {
     const recentIds = ["f", "e", "d", "c", "b", "a"];
 
     expect(
-      pickActivity(sample, { recentIds, random: fixedRandom(0) })?.id,
+      pickActivity(sample, { recentIds, random: fixedRandom(0) })?.activity.id,
     ).toBe("a");
   });
 
@@ -232,7 +242,8 @@ describe("pickActivity", () => {
         random: fixedRandom(randomValue),
       });
       expect(picked).not.toBeNull();
-      expect(picked && recent.has(picked.id)).toBe(false);
+      expect(picked?.relaxed).toBe(false);
+      expect(picked && recent.has(picked.activity.id)).toBe(false);
     }
   });
 
@@ -248,7 +259,8 @@ describe("pickActivity", () => {
       random: fixedRandom(0),
     });
 
-    expect(picked?.id).toBe("bored-one");
+    expect(picked?.activity.id).toBe("bored-one");
+    expect(picked?.relaxed).toBe(false);
   });
 
   it("relaxes the budget first when nothing matches the filters", () => {
@@ -270,7 +282,8 @@ describe("pickActivity", () => {
       random: fixedRandom(0),
     });
 
-    expect(picked?.id).toBe("low-cost");
+    expect(picked?.activity.id).toBe("low-cost");
+    expect(picked?.relaxed).toBe(true);
   });
 
   it("relaxes the social preference next", () => {
@@ -288,32 +301,15 @@ describe("pickActivity", () => {
       random: fixedRandom(0),
     });
 
-    expect(picked?.id).toBe("with-people");
+    expect(picked?.activity.id).toBe("with-people");
+    expect(picked?.relaxed).toBe(true);
   });
 
-  it("relaxes the mood after budget and social", () => {
+  it("relaxes the time before the mood, keeping the chosen mood", () => {
     const sample = [
-      makeActivity("too-long", { moods: ["tired"], minutes: 120 }),
       makeActivity("other-mood", {
         moods: ["motivated"],
         minutes: 15,
-        social: "alone",
-      }),
-    ];
-
-    const picked = pickActivity(sample, {
-      filters: { mood: "tired", time: 15, social: "alone", budget: "free" },
-      random: fixedRandom(0),
-    });
-
-    expect(picked?.id).toBe("other-mood");
-  });
-
-  it("relaxes the time last, allowing longer activities", () => {
-    const sample = [
-      makeActivity("other-mood", {
-        moods: ["motivated"],
-        minutes: 30,
         social: "alone",
       }),
       makeActivity("too-long", {
@@ -325,10 +321,29 @@ describe("pickActivity", () => {
 
     const picked = pickActivity(sample, {
       filters: { mood: "tired", time: 15, social: "alone", budget: "free" },
-      random: fixedRandom(0.99),
+      random: fixedRandom(0),
     });
 
-    expect(picked?.id).toBe("too-long");
+    expect(picked?.activity.id).toBe("too-long");
+    expect(picked?.relaxed).toBe(true);
+  });
+
+  it("relaxes the mood last", () => {
+    const sample = [
+      makeActivity("other-mood", {
+        moods: ["motivated"],
+        minutes: 30,
+        social: "alone",
+      }),
+    ];
+
+    const picked = pickActivity(sample, {
+      filters: { mood: "tired", time: 15, social: "alone", budget: "free" },
+      random: fixedRandom(0),
+    });
+
+    expect(picked?.activity.id).toBe("other-mood");
+    expect(picked?.relaxed).toBe(true);
   });
 
   it("prefers the strictest fallback level that has a match", () => {
@@ -338,8 +353,8 @@ describe("pickActivity", () => {
         moods: ["tired"],
         social: "with-people",
       }),
+      makeActivity("time-match", { moods: ["tired"], minutes: 60 }),
       makeActivity("mood-match", { moods: ["motivated"] }),
-      makeActivity("time-match", { moods: ["bored"], minutes: 60 }),
     ];
 
     const picked = pickActivity(sample, {
@@ -347,7 +362,20 @@ describe("pickActivity", () => {
       random: fixedRandom(0.99),
     });
 
-    expect(picked?.id).toBe("budget-match");
+    expect(picked?.activity.id).toBe("budget-match");
+    expect(picked?.relaxed).toBe(true);
+  });
+
+  it("keeps the lonely mood for longer with the real activities", () => {
+    const picked = pickActivity(activities, {
+      filters: { mood: "lonely", time: 5, social: "alone", budget: "free" },
+      random: fixedRandom(0),
+    });
+
+    expect(picked).not.toBeNull();
+    expect(picked?.relaxed).toBe(true);
+    expect(picked?.activity.moods).toContain("lonely");
+    expect(picked?.activity.category).toBe("connect");
   });
 
   it("still avoids recent activities at a relaxed level", () => {
@@ -362,7 +390,8 @@ describe("pickActivity", () => {
       random: fixedRandom(0),
     });
 
-    expect(picked?.id).toBe("low-two");
+    expect(picked?.activity.id).toBe("low-two");
+    expect(picked?.relaxed).toBe(true);
   });
 
   it("falls back to any activity when no filters can be satisfied", () => {
@@ -373,7 +402,8 @@ describe("pickActivity", () => {
       random: fixedRandom(0),
     });
 
-    expect(picked?.id).toBe("only-one");
+    expect(picked?.activity.id).toBe("only-one");
+    expect(picked?.relaxed).toBe(true);
   });
 });
 

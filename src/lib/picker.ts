@@ -28,6 +28,12 @@ export interface PickOptions {
   random?: () => number;
 }
 
+export interface PickResult {
+  activity: Activity;
+  /** True when no activity matched every filter and some were dropped. */
+  relaxed: boolean;
+}
+
 function matchesSocial(activitySocial: Social, wanted: Social): boolean {
   if (wanted === "either") {
     return true;
@@ -60,7 +66,11 @@ export function filterActivities(
   });
 }
 
-const RELAX_ORDER = ["budget", "social", "mood", "time"] as const;
+/**
+ * Time is relaxed before mood so a chosen mood (for example "lonely", which
+ * leans on connect activities) keeps its activities for longer.
+ */
+const RELAX_ORDER = ["budget", "social", "time", "mood"] as const;
 
 /** Filter levels tried in order, from strictest to no filters at all. */
 function fallbackLevels(filters: PickerFilters): PickerFilters[] {
@@ -101,13 +111,13 @@ function pickRandom<T>(items: readonly T[], random: () => number): T {
  * - If every matching activity was shown recently, repeats a matching one
  *   rather than ignoring the user's preferences.
  * - If nothing matches, relaxes filters one at a time in this order:
- *   budget, social, mood, time. The last level uses all activities.
+ *   budget, social, time, mood. The last level uses all activities.
  * - Returns null only when `activities` is empty.
  */
 export function pickActivity(
   activities: readonly Activity[],
   options: PickOptions = {},
-): Activity | null {
+): PickResult | null {
   const { filters = {}, recentIds = [], random = Math.random } = options;
 
   const recent = new Set<string>();
@@ -118,13 +128,17 @@ export function pickActivity(
     recent.add(id);
   }
 
-  for (const level of fallbackLevels(filters)) {
+  const levels = fallbackLevels(filters);
+  for (const [levelIndex, level] of levels.entries()) {
     const candidates = filterActivities(activities, level);
     if (candidates.length === 0) {
       continue;
     }
     const fresh = candidates.filter((activity) => !recent.has(activity.id));
-    return pickRandom(fresh.length > 0 ? fresh : candidates, random);
+    return {
+      activity: pickRandom(fresh.length > 0 ? fresh : candidates, random),
+      relaxed: levelIndex > 0,
+    };
   }
 
   return null;

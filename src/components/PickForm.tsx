@@ -1,0 +1,225 @@
+"use client";
+
+import { useState, type FormEvent, type RefObject } from "react";
+
+import type { PickerFilters } from "@/lib/picker";
+import {
+  BUDGETS,
+  MOODS,
+  SOCIALS,
+  TIME_SLOTS,
+  type Budget,
+  type Mood,
+  type Social,
+  type TimeSlot,
+} from "@/types/activity";
+
+interface Option<T extends string | number> {
+  value: T;
+  label: string;
+}
+
+const MOOD_LABELS: Record<Mood, string> = {
+  bored: "Bored",
+  tired: "Tired",
+  motivated: "Motivated",
+  adventurous: "Adventurous",
+  lonely: "Lonely",
+};
+
+const SOCIAL_LABELS: Record<Social, string> = {
+  alone: "Alone",
+  "with-people": "With people",
+  either: "Either",
+};
+
+const BUDGET_LABELS: Record<Budget, string> = {
+  free: "Free",
+  low: "Low cost",
+};
+
+const MOOD_OPTIONS: Option<Mood>[] = MOODS.map((value) => ({
+  value,
+  label: MOOD_LABELS[value],
+}));
+
+const TIME_OPTIONS: Option<TimeSlot>[] = TIME_SLOTS.map((value) => ({
+  value,
+  label: `${value} min`,
+}));
+
+const SOCIAL_OPTIONS: Option<Social>[] = SOCIALS.map((value) => ({
+  value,
+  label: SOCIAL_LABELS[value],
+}));
+
+const BUDGET_OPTIONS: Option<Budget>[] = BUDGETS.map((value) => ({
+  value,
+  label: BUDGET_LABELS[value],
+}));
+
+interface ChipProps {
+  name: keyof PickerFilters;
+  value: string;
+  label: string;
+  checked: boolean;
+  onSelect: () => void;
+  onClear: () => void;
+}
+
+function Chip({ name, value, label, checked, onSelect, onClear }: ChipProps) {
+  return (
+    <label className="cursor-pointer">
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={() => undefined}
+        onClick={() => {
+          if (checked) {
+            onClear();
+          } else {
+            onSelect();
+          }
+        }}
+        className="peer sr-only"
+      />
+      <span className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-base text-stone-900 transition-colors peer-checked:border-teal-700 peer-checked:bg-teal-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-stone-50 hover:bg-stone-100">
+        {label}
+      </span>
+    </label>
+  );
+}
+
+const chipGroupClasses = "flex flex-wrap gap-2";
+const legendClasses = "mb-3 text-base font-semibold text-stone-900";
+
+export interface PickFormProps {
+  /** Answers the form starts with (from the URL). */
+  initialFilters: PickerFilters;
+  onSubmit: (filters: PickerFilters) => void;
+  formRef?: RefObject<HTMLFormElement | null>;
+}
+
+export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
+  const [answers, setAnswers] = useState<PickerFilters>(initialFilters);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onSubmit(answers);
+  }
+
+  return (
+    <form
+      ref={formRef}
+      action="/pick"
+      method="get"
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-6"
+    >
+      <fieldset className="min-w-0">
+        <legend className={legendClasses}>How are you feeling?</legend>
+        <div className={chipGroupClasses}>
+          {MOOD_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              name="mood"
+              value={option.value}
+              label={option.label}
+              checked={answers.mood === option.value}
+              onSelect={() =>
+                setAnswers((previous) => ({ ...previous, mood: option.value }))
+              }
+              onClear={() =>
+                setAnswers((previous) => ({ ...previous, mood: undefined }))
+              }
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="min-w-0">
+        <legend className={legendClasses}>How much time do you have?</legend>
+        <div className={chipGroupClasses}>
+          {TIME_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              name="time"
+              value={String(option.value)}
+              label={option.label}
+              checked={answers.time === option.value}
+              onSelect={() =>
+                setAnswers((previous) => ({ ...previous, time: option.value }))
+              }
+              onClear={() =>
+                setAnswers((previous) => ({ ...previous, time: undefined }))
+              }
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="min-w-0">
+        <legend className={legendClasses}>Alone or with people?</legend>
+        <div className={chipGroupClasses}>
+          {SOCIAL_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              name="social"
+              value={option.value}
+              label={option.label}
+              checked={answers.social === option.value}
+              onSelect={() =>
+                setAnswers((previous) => ({
+                  ...previous,
+                  social: option.value,
+                }))
+              }
+              onClear={() =>
+                setAnswers((previous) => ({
+                  ...previous,
+                  social: undefined,
+                }))
+              }
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="min-w-0">
+        <legend className={legendClasses}>What is your budget?</legend>
+        <div className={chipGroupClasses}>
+          {BUDGET_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              name="budget"
+              value={option.value}
+              label={option.label}
+              checked={answers.budget === option.value}
+              onSelect={() =>
+                setAnswers((previous) => ({
+                  ...previous,
+                  budget: option.value,
+                }))
+              }
+              onClear={() =>
+                setAnswers((previous) => ({
+                  ...previous,
+                  budget: undefined,
+                }))
+              }
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <button
+        type="submit"
+        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-teal-700 px-5 text-base font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none"
+      >
+        Pick for me
+      </button>
+    </form>
+  );
+}
