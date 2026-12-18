@@ -64,10 +64,9 @@ interface ChipProps {
   label: string;
   checked: boolean;
   onSelect: () => void;
-  onClear: () => void;
 }
 
-function Chip({ name, value, label, checked, onSelect, onClear }: ChipProps) {
+function Chip({ name, value, label, checked, onSelect }: ChipProps) {
   return (
     <label className="cursor-pointer">
       <input
@@ -75,14 +74,7 @@ function Chip({ name, value, label, checked, onSelect, onClear }: ChipProps) {
         name={name}
         value={value}
         checked={checked}
-        onChange={() => undefined}
-        onClick={() => {
-          if (checked) {
-            onClear();
-          } else {
-            onSelect();
-          }
-        }}
+        onChange={onSelect}
         className="peer sr-only"
       />
       <span className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-base text-stone-900 transition-colors peer-checked:border-teal-700 peer-checked:bg-teal-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-stone-50 hover:bg-stone-100">
@@ -121,6 +113,15 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       <fieldset className="min-w-0">
         <legend className={legendClasses}>How are you feeling?</legend>
         <div className={chipGroupClasses}>
+          <Chip
+            name="mood"
+            value="any"
+            label="Any"
+            checked={answers.mood === undefined}
+            onSelect={() =>
+              setAnswers((previous) => ({ ...previous, mood: undefined }))
+            }
+          />
           {MOOD_OPTIONS.map((option) => (
             <Chip
               key={option.value}
@@ -131,9 +132,6 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
               onSelect={() =>
                 setAnswers((previous) => ({ ...previous, mood: option.value }))
               }
-              onClear={() =>
-                setAnswers((previous) => ({ ...previous, mood: undefined }))
-              }
             />
           ))}
         </div>
@@ -142,6 +140,15 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       <fieldset className="min-w-0">
         <legend className={legendClasses}>How much time do you have?</legend>
         <div className={chipGroupClasses}>
+          <Chip
+            name="time"
+            value="any"
+            label="Any"
+            checked={answers.time === undefined}
+            onSelect={() =>
+              setAnswers((previous) => ({ ...previous, time: undefined }))
+            }
+          />
           {TIME_OPTIONS.map((option) => (
             <Chip
               key={option.value}
@@ -152,9 +159,6 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
               onSelect={() =>
                 setAnswers((previous) => ({ ...previous, time: option.value }))
               }
-              onClear={() =>
-                setAnswers((previous) => ({ ...previous, time: undefined }))
-              }
             />
           ))}
         </div>
@@ -163,6 +167,15 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       <fieldset className="min-w-0">
         <legend className={legendClasses}>Alone or with people?</legend>
         <div className={chipGroupClasses}>
+          <Chip
+            name="social"
+            value="any"
+            label="Any"
+            checked={answers.social === undefined}
+            onSelect={() =>
+              setAnswers((previous) => ({ ...previous, social: undefined }))
+            }
+          />
           {SOCIAL_OPTIONS.map((option) => (
             <Chip
               key={option.value}
@@ -176,12 +189,6 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
                   social: option.value,
                 }))
               }
-              onClear={() =>
-                setAnswers((previous) => ({
-                  ...previous,
-                  social: undefined,
-                }))
-              }
             />
           ))}
         </div>
@@ -190,6 +197,15 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       <fieldset className="min-w-0">
         <legend className={legendClasses}>What is your budget?</legend>
         <div className={chipGroupClasses}>
+          <Chip
+            name="budget"
+            value="any"
+            label="Any"
+            checked={answers.budget === undefined}
+            onSelect={() =>
+              setAnswers((previous) => ({ ...previous, budget: undefined }))
+            }
+          />
           {BUDGET_OPTIONS.map((option) => (
             <Chip
               key={option.value}
@@ -201,12 +217,6 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
                 setAnswers((previous) => ({
                   ...previous,
                   budget: option.value,
-                }))
-              }
-              onClear={() =>
-                setAnswers((previous) => ({
-                  ...previous,
-                  budget: undefined,
                 }))
               }
             />

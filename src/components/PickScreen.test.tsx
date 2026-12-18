@@ -93,10 +93,11 @@ beforeEach(() => {
 });
 
 describe("PickScreen", () => {
-  it("shows four optional questions with chip radios and nothing selected", () => {
+  it("shows four optional questions, each starting on Any", () => {
     render(<PickScreen />);
 
     const mood = group("How are you feeling?");
+    expect(within(mood).getByRole("radio", { name: "Any" })).toBeChecked();
     for (const label of [
       "Bored",
       "Tired",
@@ -110,6 +111,7 @@ describe("PickScreen", () => {
     }
 
     const time = group("How much time do you have?");
+    expect(within(time).getByRole("radio", { name: "Any" })).toBeChecked();
     for (const label of ["5 min", "15 min", "30 min", "60 min", "120 min"]) {
       expect(
         within(time).getByRole("radio", { name: label }),
@@ -117,6 +119,7 @@ describe("PickScreen", () => {
     }
 
     const social = group("Alone or with people?");
+    expect(within(social).getByRole("radio", { name: "Any" })).toBeChecked();
     for (const label of ["Alone", "With people", "Either"]) {
       expect(
         within(social).getByRole("radio", { name: label }),
@@ -124,10 +127,23 @@ describe("PickScreen", () => {
     }
 
     const budget = group("What is your budget?");
+    expect(within(budget).getByRole("radio", { name: "Any" })).toBeChecked();
     for (const label of ["Free", "Low cost"]) {
       expect(
         within(budget).getByRole("radio", { name: label }),
       ).not.toBeChecked();
+    }
+
+    // Any is the first option in every question.
+    for (const name of [
+      "How are you feeling?",
+      "How much time do you have?",
+      "Alone or with people?",
+      "What is your budget?",
+    ]) {
+      expect(within(group(name)).getAllByRole("radio")[0]).toHaveAccessibleName(
+        "Any",
+      );
     }
 
     expect(
@@ -212,13 +228,23 @@ describe("PickScreen", () => {
     expect(screen.queryByText(RELAXED_NOTE)).not.toBeInTheDocument();
   });
 
-  it("ignores invalid URL params", () => {
+  it("ignores invalid URL params and keeps Any selected", () => {
     nav.go("/pick?mood=sleepy&time=10&social=aliens&budget=lots&unrelated=1");
     render(<PickScreen />);
 
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
-    for (const radio of screen.getAllByRole("radio")) {
-      expect(radio).not.toBeChecked();
+    for (const name of [
+      "How are you feeling?",
+      "How much time do you have?",
+      "Alone or with people?",
+      "What is your budget?",
+    ]) {
+      const groupRadios = within(group(name)).getAllByRole("radio");
+      expect(groupRadios[0]).toHaveAccessibleName("Any");
+      expect(groupRadios[0]).toBeChecked();
+      for (const radio of groupRadios.slice(1)) {
+        expect(radio).not.toBeChecked();
+      }
     }
   });
 
@@ -300,7 +326,43 @@ describe("PickScreen", () => {
     expect(screen.getByRole("radio", { name: "Tired" })).not.toBeChecked();
   });
 
-  it("lets a chip be tapped again to clear that answer", async () => {
+  it("leaves Any out of the URL", async () => {
+    const user = userEvent.setup();
+    render(<PickScreen />);
+
+    await user.click(screen.getByRole("radio", { name: "Tired" }));
+    await user.click(screen.getByRole("button", { name: "Pick for me" }));
+
+    expect(nav.push).toHaveBeenCalledWith("/pick?mood=tired");
+  });
+
+  it("lets Any clear a chosen answer", async () => {
+    const user = userEvent.setup();
+    render(<PickScreen />);
+
+    await user.click(screen.getByRole("radio", { name: "Low cost" }));
+    await user.click(screen.getByRole("radio", { name: "15 min" }));
+    await user.click(
+      within(group("What is your budget?")).getByRole("radio", { name: "Any" }),
+    );
+
+    expect(
+      within(group("What is your budget?")).getByRole("radio", { name: "Any" }),
+    ).toBeChecked();
+    expect(
+      within(group("What is your budget?")).getByRole("radio", {
+        name: "Low cost",
+      }),
+    ).not.toBeChecked();
+
+    await user.click(screen.getByRole("button", { name: "Pick for me" }));
+
+    expect(nav.push).toHaveBeenCalledWith("/pick?time=15");
+    const activity = activityFromTitle(shownTitle());
+    expect(activity.minutes).toBeLessThanOrEqual(15);
+  });
+
+  it("keeps a chosen chip selected when it is tapped again", async () => {
     const user = userEvent.setup();
     render(<PickScreen />);
 
@@ -309,11 +371,10 @@ describe("PickScreen", () => {
     expect(free).toBeChecked();
 
     await user.click(free);
-    expect(free).not.toBeChecked();
+    expect(free).toBeChecked();
 
-    await user.click(screen.getByRole("radio", { name: "Low cost" }));
     await user.click(screen.getByRole("button", { name: "Pick for me" }));
 
-    expect(nav.push).toHaveBeenCalledWith("/pick?budget=low");
+    expect(nav.push).toHaveBeenCalledWith("/pick?budget=free");
   });
 });
