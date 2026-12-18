@@ -98,7 +98,7 @@ interface Activity {
 ## Phase 1 plan
 
 1. ✅ Project setup: Next.js, Tailwind, Prettier (done)
-2. Types + 30 starter activities in `src/data/activities.ts`; add Vitest and a
+2. ✅ Types + 30 starter activities in `src/data/activities.ts`; add Vitest and a
    test that checks every activity is valid and ids are unique
 3. Picker logic in `src/lib/picker.ts`: filter by mood/time/social/budget,
    random pick that avoids the last 5 shown, fallback when nothing matches; tests
@@ -121,3 +121,21 @@ interface Activity {
 - Phase 4: Together — private friend groups, then live quiz battles (Socket.IO),
   with reporting/blocking/moderation
 - Phase 5: AI-personalised suggestions
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

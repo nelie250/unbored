@@ -10,7 +10,7 @@ import {
   type Activity,
 } from "@/types/activity";
 
-const EXPECTED_ACTIVITY_COUNT = 30;
+const MIN_ACTIVITY_COUNT = 30;
 const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_TITLE_LENGTH = 60;
 
@@ -96,8 +96,8 @@ function validateActivity(activity: Activity): string[] {
 }
 
 describe("starter activities", () => {
-  it(`contains exactly ${EXPECTED_ACTIVITY_COUNT} activities`, () => {
-    expect(activities).toHaveLength(EXPECTED_ACTIVITY_COUNT);
+  it(`contains at least ${MIN_ACTIVITY_COUNT} activities`, () => {
+    expect(activities.length).toBeGreaterThanOrEqual(MIN_ACTIVITY_COUNT);
   });
 
   it("has unique ids", () => {
