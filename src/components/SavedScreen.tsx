@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ActivityCard, CATEGORY_LABELS } from "@/components/ActivityCard";
+import {
+  ArrowLeftIcon,
+  BookmarkIcon,
+  ClockIcon,
+  SparklesIcon,
+} from "@/components/Icons";
 import { activities } from "@/data/activities";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
 import { savedIdsNewestFirst } from "@/lib/saved";
@@ -15,13 +21,13 @@ const ACTIVITY_BY_ID = new Map(
 const VALID_ACTIVITY_IDS: ReadonlySet<string> = new Set(ACTIVITY_BY_ID.keys());
 
 const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const primaryLinkClasses =
-  "inline-flex min-h-12 items-center justify-center rounded-xl bg-teal-700 px-5 text-base font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 text-base font-semibold text-white shadow-lg shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function SavedScreen() {
   const { savedIds, removeSaved, pruneSaved } = useSavedActivities();
@@ -42,12 +48,12 @@ export function SavedScreen() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10 sm:max-w-lg sm:px-6 sm:py-16">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">
           Saved
         </h1>
-        <p className="text-lg text-stone-600">
+        <p className="max-w-lg text-lg leading-relaxed text-stone-600">
           Activities you kept for later, newest first.
         </p>
       </header>
@@ -64,15 +70,23 @@ export function SavedScreen() {
             onClick={() => setActiveActivity(null)}
             className={`${secondaryButtonClasses} w-fit`}
           >
+            <ArrowLeftIcon className="h-4 w-4" />
             Back to saved
           </button>
         </section>
       ) : savedActivities.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-          <p className="text-stone-700">
+        <div className="flex flex-col items-start gap-4 rounded-3xl border border-stone-200/80 bg-white/80 p-6 shadow-xl shadow-stone-900/[0.04] backdrop-blur-sm sm:p-8">
+          <span
+            aria-hidden="true"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700"
+          >
+            <BookmarkIcon className="h-5 w-5" />
+          </span>
+          <p className="leading-relaxed text-stone-700">
             Nothing saved yet. Tap Save on any suggestion to keep it here.
           </p>
           <Link href="/" className={primaryLinkClasses}>
+            <SparklesIcon className="h-5 w-5" />
             Surprise me
           </Link>
         </div>
@@ -84,29 +98,37 @@ export function SavedScreen() {
               <li key={activity.id}>
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+                  className="flex flex-col gap-3 rounded-3xl border border-stone-200/80 bg-white/90 p-5 shadow-sm shadow-stone-900/[0.04] backdrop-blur-sm transition-all duration-200 hover:border-stone-300 hover:shadow-lg hover:shadow-stone-900/[0.06] sm:p-6"
                 >
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/70 bg-teal-50 px-2.5 py-1 text-xs font-semibold tracking-wide text-teal-800">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-teal-600"
+                      />
                       {CATEGORY_LABELS[activity.category]}
                     </span>
-                    <span className="text-stone-600">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700">
+                      <ClockIcon className="h-3.5 w-3.5 text-stone-500" />
                       {activity.minutes} min
                     </span>
                   </div>
                   <h2
                     id={titleId}
-                    className="text-xl font-semibold text-stone-900"
+                    className="text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl"
                   >
                     {activity.title}
                   </h2>
-                  <p className="text-stone-700">{activity.description}</p>
-                  <div className="flex flex-wrap gap-3 pt-1">
+                  <p className="text-[15px] leading-relaxed text-stone-600">
+                    {activity.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => setActiveActivity(activity)}
                       className={primaryButtonClasses}
                     >
+                      <SparklesIcon className="h-4 w-4" />
                       Do it now
                     </button>
                     <button

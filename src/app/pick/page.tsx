@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 function PickFallback() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10 sm:max-w-lg sm:px-6 sm:py-16">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
       <p className="text-lg text-stone-600">Loading…</p>
     </main>
   );

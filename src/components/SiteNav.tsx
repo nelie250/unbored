@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { SparklesIcon } from "@/components/Icons";
+
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/pick", label: "Help me pick" },
@@ -18,36 +20,47 @@ function isCurrentPath(pathname: string, href: string): boolean {
 }
 
 const baseLinkClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-lg px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
+  "inline-flex min-h-10 items-center justify-center rounded-full px-3 text-sm font-medium transition-all duration-150 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none";
 
 /** Shared top navigation used on every page. */
 export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-stone-200 bg-white">
-      <nav
-        aria-label="Main"
-        className="mx-auto flex w-full max-w-md flex-wrap items-center gap-1 px-4 py-2 sm:max-w-lg sm:px-6"
-      >
-        {NAV_ITEMS.map((item) => {
-          const current = isCurrentPath(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={current ? "page" : undefined}
-              className={`${baseLinkClasses} ${
-                current
-                  ? "bg-teal-50 text-teal-800"
-                  : "text-stone-700 hover:bg-stone-100 hover:text-stone-900"
-              }`}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+    <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-stone-50/80 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+        <span
+          aria-hidden="true"
+          className="flex w-fit items-center gap-2 px-1 pt-1 text-sm font-semibold tracking-tight text-stone-900 sm:pt-0"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-sm shadow-teal-800/25">
+            <SparklesIcon className="h-4 w-4" />
+          </span>
+          Unbored
+        </span>
+        <nav
+          aria-label="Main"
+          className="-mx-1 flex flex-wrap items-center gap-1"
+        >
+          {NAV_ITEMS.map((item) => {
+            const current = isCurrentPath(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                className={`${baseLinkClasses} ${
+                  current
+                    ? "bg-teal-700 text-white shadow-sm shadow-teal-800/25"
+                    : "text-stone-600 hover:bg-stone-200/60 hover:text-stone-950"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 }

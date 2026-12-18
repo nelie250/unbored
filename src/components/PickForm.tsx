@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type RefObject } from "react";
 
+import { SparklesIcon } from "@/components/Icons";
 import type { PickerFilters } from "@/lib/picker";
 import {
   BUDGETS,
@@ -77,7 +78,7 @@ function Chip({ name, value, label, checked, onSelect }: ChipProps) {
         onChange={onSelect}
         className="peer sr-only"
       />
-      <span className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-base text-stone-900 transition-colors peer-checked:border-teal-700 peer-checked:bg-teal-700 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-stone-50 hover:bg-stone-100">
+      <span className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-stone-50 px-4 text-sm font-medium text-stone-800 transition-all duration-150 peer-checked:border-teal-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:shadow-md peer-checked:shadow-teal-800/20 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white hover:border-stone-400 hover:bg-stone-100 motion-reduce:transition-none">
         {label}
       </span>
     </label>
@@ -108,7 +109,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       action="/pick"
       method="get"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-6 rounded-3xl border border-stone-200/80 bg-white/90 p-5 shadow-xl shadow-stone-900/[0.06] backdrop-blur-sm sm:p-6"
     >
       <fieldset className="min-w-0">
         <legend className={legendClasses}>How are you feeling?</legend>
@@ -226,8 +227,9 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
 
       <button
         type="submit"
-        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-teal-700 px-5 text-base font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 text-base font-semibold text-white shadow-lg shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
+        <SparklesIcon className="h-5 w-5" />
         Pick for me
       </button>
     </form>

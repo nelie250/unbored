@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function HistoryPage() {
   return (
-    <div className="flex flex-1 flex-col bg-stone-50 text-stone-900">
+    <div className="flex flex-1 flex-col text-stone-900">
       <HistoryScreen />
     </div>
   );

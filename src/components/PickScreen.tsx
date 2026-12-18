@@ -14,7 +14,7 @@ import {
 import type { PickerFilters } from "@/lib/picker";
 
 const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function PickScreen() {
   const router = useRouter();
@@ -58,12 +58,12 @@ export function PickScreen() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10 sm:max-w-lg sm:px-6 sm:py-16">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">
           Help me pick
         </h1>
-        <p className="text-lg text-stone-600">
+        <p className="max-w-lg text-lg leading-relaxed text-stone-600">
           Answer as many questions as you like and we will find something that
           fits. Every question is optional.
         </p>
@@ -84,7 +84,7 @@ export function PickScreen() {
         {result ? (
           <>
             {result.relaxed ? (
-              <p className="text-sm text-stone-600">
+              <p className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-sm text-amber-900">
                 Nothing matched exactly, so here&apos;s the closest idea.
               </p>
             ) : null}
