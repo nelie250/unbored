@@ -1,0 +1,117 @@
+import type {
+  Activity,
+  Budget,
+  Mood,
+  Social,
+  TimeSlot,
+} from "@/types/activity";
+
+/** How many recently shown activities the picker tries to avoid repeating. */
+export const AVOID_RECENT_COUNT = 5;
+
+/** The constraints a user can choose in "Help me pick". Omitted = no preference. */
+export interface PickerFilters {
+  mood?: Mood;
+  /** Minutes available; matches activities that fit within this time. */
+  time?: TimeSlot;
+  /** "alone" and "with-people" also accept activities marked "either". */
+  social?: Social;
+  /** "free" matches free activities only; "low" allows free or low-cost. */
+  budget?: Budget;
+}
+
+export interface PickOptions {
+  filters?: PickerFilters;
+  /** Ids of activities shown recently, most recent first. */
+  recentIds?: readonly string[];
+  /** Random source returning a number in [0, 1); defaults to Math.random. */
+  random?: () => number;
+}
+
+function matchesSocial(activitySocial: Social, wanted: Social): boolean {
+  if (wanted === "either") {
+    return true;
+  }
+  return activitySocial === wanted || activitySocial === "either";
+}
+
+/** Pure filter: returns the activities that fit every given preference. */
+export function filterActivities(
+  activities: readonly Activity[],
+  filters: PickerFilters = {},
+): Activity[] {
+  return activities.filter((activity) => {
+    if (filters.mood !== undefined && !activity.moods.includes(filters.mood)) {
+      return false;
+    }
+    if (filters.time !== undefined && activity.minutes > filters.time) {
+      return false;
+    }
+    if (
+      filters.social !== undefined &&
+      !matchesSocial(activity.social, filters.social)
+    ) {
+      return false;
+    }
+    if (filters.budget === "free" && activity.budget !== "free") {
+      return false;
+    }
+    return true;
+  });
+}
+
+const RELAX_ORDER = ["budget", "social", "mood", "time"] as const;
+
+/** Filter levels tried in order, from strictest to no filters at all. */
+function fallbackLevels(filters: PickerFilters): PickerFilters[] {
+  const current: PickerFilters = { ...filters };
+  const levels: PickerFilters[] = [{ ...current }];
+  for (const key of RELAX_ORDER) {
+    delete current[key];
+    levels.push({ ...current });
+  }
+  return levels;
+}
+
+function pickRandom<T>(items: readonly T[], random: () => number): T {
+  const raw = random();
+  const bounded = Number.isFinite(raw) ? Math.min(Math.max(raw, 0), 1) : 0;
+  const index = Math.min(items.length - 1, Math.floor(bounded * items.length));
+  return items[index];
+}
+
+/**
+ * Picks one activity for the given preferences.
+ *
+ * - Prefers activities that are not among the last 5 shown (`recentIds`).
+ * - If every matching activity was shown recently, repeats a matching one
+ *   rather than ignoring the user's preferences.
+ * - If nothing matches, relaxes filters one at a time in this order:
+ *   budget, social, mood, time. The last level uses all activities.
+ * - Returns null only when `activities` is empty.
+ */
+export function pickActivity(
+  activities: readonly Activity[],
+  options: PickOptions = {},
+): Activity | null {
+  const { filters = {}, recentIds = [], random = Math.random } = options;
+
+  const recent = new Set<string>();
+  for (const id of recentIds) {
+    if (recent.size >= AVOID_RECENT_COUNT) {
+      break;
+    }
+    recent.add(id);
+  }
+
+  for (const level of fallbackLevels(filters)) {
+    const candidates = filterActivities(activities, level);
+    if (candidates.length === 0) {
+      continue;
+    }
+    const fresh = candidates.filter((activity) => !recent.has(activity.id));
+    return pickRandom(fresh.length > 0 ? fresh : candidates, random);
+  }
+
+  return null;
+}
