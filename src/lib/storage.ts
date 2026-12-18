@@ -1,0 +1,99 @@
+/**
+ * The only module that touches localStorage.
+ *
+ * Every access is wrapped in try/catch (private mode, full storage or blocked
+ * storage must never break the app) and checks for `window` so it is safe
+ * during server rendering.
+ */
+
+/** Versioned key for saved activity ids. Bump the version if the shape changes. */
+export const SAVED_ACTIVITY_IDS_KEY = "unbored:v1:saved";
+
+function getStorage(): Storage | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads a raw string from localStorage, or null if missing or unavailable. */
+export function readStorageItem(key: string): string | null {
+  const storage = getStorage();
+  if (storage === null) {
+    return null;
+  }
+  try {
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Writes a raw string to localStorage.
+ * Returns false when storage is unavailable or the write fails.
+ */
+export function writeStorageItem(key: string, value: string): boolean {
+  const storage = getStorage();
+  if (storage === null) {
+    return false;
+  }
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Reads and parses a JSON value, or null if missing, invalid or unavailable. */
+export function readStoredJson<T>(key: string): T | null {
+  const raw = readStorageItem(key);
+  if (raw === null) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Serialises a value to JSON and stores it.
+ * Returns false when storage is unavailable, serialising fails or the write fails.
+ */
+export function writeStoredJson(key: string, value: unknown): boolean {
+  try {
+    return writeStorageItem(key, JSON.stringify(value));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reads saved activity ids from localStorage.
+ * Anything other than a list of strings is treated as empty; duplicates are dropped.
+ */
+export function readSavedActivityIds(): string[] {
+  const value = readStoredJson<unknown>(SAVED_ACTIVITY_IDS_KEY);
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const ids: string[] = [];
+  for (const item of value) {
+    if (typeof item === "string" && !ids.includes(item)) {
+      ids.push(item);
+    }
+  }
+  return ids;
+}
+
+/** Saves the given activity ids to localStorage. */
+export function writeSavedActivityIds(ids: readonly string[]): boolean {
+  return writeStoredJson(SAVED_ACTIVITY_IDS_KEY, ids);
+}

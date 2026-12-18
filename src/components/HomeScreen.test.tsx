@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { HomeScreen } from "@/components/HomeScreen";
 import { activities } from "@/data/activities";
+import { SAVED_ACTIVITY_IDS_KEY } from "@/lib/storage";
 
 vi.mock("next/link", () => ({
   default: function MockLink({
@@ -36,6 +37,10 @@ function shownTitle(): string | null {
   return screen.getByRole("heading", { level: 2 }).textContent;
 }
 
+beforeEach(() => {
+  localStorage.clear();
+});
+
 describe("HomeScreen", () => {
   it("shows the app name, tagline, and both actions", () => {
     render(<HomeScreen />);
@@ -54,7 +59,7 @@ describe("HomeScreen", () => {
       "/pick",
     );
     expect(
-      screen.queryByRole("button", { name: "Try another" }),
+      screen.queryByRole("button", { name: "Skip" }),
     ).not.toBeInTheDocument();
   });
 
@@ -77,18 +82,23 @@ describe("HomeScreen", () => {
       screen.getByText(CATEGORY_LABELS[activity.category]),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try another" }),
+      screen.getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 
-  it('changes the activity when "Try another" is clicked', async () => {
+  it('changes the activity when "Skip" is clicked', async () => {
     const user = userEvent.setup();
     render(<HomeScreen />);
 
     await user.click(screen.getByRole("button", { name: "Surprise me" }));
     const first = shownTitle();
 
-    await user.click(screen.getByRole("button", { name: "Try another" }));
+    await user.click(screen.getByRole("button", { name: "Skip" }));
     const second = shownTitle();
 
     expect(first).not.toBeNull();
@@ -103,7 +113,7 @@ describe("HomeScreen", () => {
     const shown = [shownTitle()];
 
     for (let i = 0; i < 5; i += 1) {
-      await user.click(screen.getByRole("button", { name: "Try another" }));
+      await user.click(screen.getByRole("button", { name: "Skip" }));
       shown.push(shownTitle());
     }
 
@@ -118,5 +128,76 @@ describe("HomeScreen", () => {
         "Press Surprise me and we will hand you something to do.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("walks through accept, cancel and done", async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    const first = shownTitle();
+
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+
+    expect(screen.getByText("In progress")).toBeInTheDocument();
+    expect(screen.getByTestId("timer-placeholder")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "I did it" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Skip" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Let's do it" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByText("In progress")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Let's do it" }),
+    ).toBeInTheDocument();
+    expect(shownTitle()).toBe(first);
+
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    await user.click(screen.getByRole("button", { name: "I did it" }));
+
+    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Show me another" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "I did it" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show me another" }));
+
+    expect(shownTitle()).not.toBe(first);
+    expect(screen.queryByText("Nice! You did it.")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Let's do it" }),
+    ).toBeInTheDocument();
+  });
+
+  it("toggles Save with aria-pressed and stores the activity id", async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    const activity = activityFromTitle(shownTitle());
+    const save = screen.getByRole("button", { name: "Save" });
+
+    await user.click(save);
+    expect(save).toHaveAttribute("aria-pressed", "true");
+    expect(
+      JSON.parse(localStorage.getItem(SAVED_ACTIVITY_IDS_KEY) ?? "[]"),
+    ).toEqual([activity.id]);
+
+    await user.click(save);
+    expect(save).toHaveAttribute("aria-pressed", "false");
+    expect(
+      JSON.parse(localStorage.getItem(SAVED_ACTIVITY_IDS_KEY) ?? "[]"),
+    ).toEqual([]);
   });
 });

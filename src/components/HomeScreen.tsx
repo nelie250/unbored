@@ -11,9 +11,6 @@ const primaryButtonClasses =
 const secondaryButtonClasses =
   "inline-flex min-h-12 items-center justify-center rounded-xl border border-stone-300 bg-white px-5 text-base font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none";
 
-const smallSecondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
-
 export function HomeScreen() {
   const { result, pick } = useActivityPicker();
 
@@ -47,15 +44,11 @@ export function HomeScreen() {
         className="flex flex-col gap-3"
       >
         {result ? (
-          <ActivityCard activity={result.activity}>
-            <button
-              type="button"
-              onClick={() => pick()}
-              className={smallSecondaryButtonClasses}
-            >
-              Try another
-            </button>
-          </ActivityCard>
+          <ActivityCard
+            key={result.activity.id}
+            activity={result.activity}
+            onAnother={() => pick()}
+          />
         ) : (
           <p className="text-stone-600">
             Press Surprise me and we will hand you something to do.

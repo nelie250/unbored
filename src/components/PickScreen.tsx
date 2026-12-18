@@ -14,9 +14,6 @@ import {
 } from "@/lib/pickParams";
 import type { PickerFilters } from "@/lib/picker";
 
-const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white transition-colors hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
-
 const secondaryButtonClasses =
   "inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none";
 
@@ -92,22 +89,20 @@ export function PickScreen() {
                 Nothing matched exactly, so here&apos;s the closest idea.
               </p>
             ) : null}
-            <ActivityCard activity={result.activity}>
-              <button
-                type="button"
-                onClick={() => pickAnother()}
-                className={primaryButtonClasses}
-              >
-                Try another
-              </button>
-              <button
-                type="button"
-                onClick={handleChangeAnswers}
-                className={secondaryButtonClasses}
-              >
-                Change answers
-              </button>
-            </ActivityCard>
+            <ActivityCard
+              key={`${filterKey}:${result.activity.id}`}
+              activity={result.activity}
+              onAnother={() => pickAnother()}
+              extraActions={
+                <button
+                  type="button"
+                  onClick={handleChangeAnswers}
+                  className={secondaryButtonClasses}
+                >
+                  Change answers
+                </button>
+              }
+            />
           </>
         ) : null}
       </section>

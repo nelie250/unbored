@@ -90,6 +90,7 @@ function group(name: string) {
 
 beforeEach(() => {
   nav.reset();
+  localStorage.clear();
 });
 
 describe("PickScreen", () => {
@@ -191,11 +192,21 @@ describe("PickScreen", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(RELAXED_NOTE)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Try another" }),
+      within(card).getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Change answers" }),
+      within(card).getByRole("button", { name: "Skip" }),
     ).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Save" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(
+      within(card).getByRole("button", { name: "Change answers" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Try another" }),
+    ).not.toBeInTheDocument();
   });
 
   it("works with no answers selected", async () => {
@@ -267,7 +278,7 @@ describe("PickScreen", () => {
     expect(activity.category).toBe("connect");
   });
 
-  it("changes the activity on Try another without repeating recent picks", async () => {
+  it("changes the activity on Skip without repeating recent picks", async () => {
     const user = userEvent.setup();
     nav.go("/pick?mood=tired&time=15");
     render(<PickScreen />);
@@ -276,7 +287,7 @@ describe("PickScreen", () => {
     const shown = [shownTitle()];
 
     for (let i = 0; i < 5; i += 1) {
-      await user.click(screen.getByRole("button", { name: "Try another" }));
+      await user.click(screen.getByRole("button", { name: "Skip" }));
       shown.push(shownTitle());
     }
 
@@ -299,7 +310,7 @@ describe("PickScreen", () => {
 
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Try another" }),
+      screen.queryByRole("button", { name: "Skip" }),
     ).not.toBeInTheDocument();
 
     const tired = screen.getByRole("radio", { name: "Tired" });
@@ -376,5 +387,50 @@ describe("PickScreen", () => {
     await user.click(screen.getByRole("button", { name: "Pick for me" }));
 
     expect(nav.push).toHaveBeenCalledWith("/pick?budget=free");
+  });
+
+  it("accepts an activity, finishes it and shows another matching one", async () => {
+    const user = userEvent.setup();
+    nav.go("/pick?mood=tired&time=15");
+    render(<PickScreen />);
+
+    await screen.findByRole("heading", { level: 2 });
+    const first = shownTitle();
+
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+
+    expect(screen.getByText("In progress")).toBeInTheDocument();
+    expect(screen.getByTestId("timer-placeholder")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "I did it" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Change answers" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "I did it" }));
+
+    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Show me another" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show me another" }));
+
+    const second = shownTitle();
+    expect(second).not.toBe(first);
+
+    const activity = activityFromTitle(second);
+    expect(activity.moods).toContain("tired");
+    expect(activity.minutes).toBeLessThanOrEqual(15);
+    expect(screen.queryByText("Nice! You did it.")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Let's do it" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Change answers" }),
+    ).toBeInTheDocument();
+    expect(nav.push).not.toHaveBeenCalled();
   });
 });
