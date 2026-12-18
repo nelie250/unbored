@@ -140,7 +140,8 @@ describe("HomeScreen", () => {
     await user.click(screen.getByRole("button", { name: "Let's do it" }));
 
     expect(screen.getByText("In progress")).toBeInTheDocument();
-    expect(screen.getByTestId("timer-placeholder")).toBeInTheDocument();
+    expect(document.querySelector("time")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "I did it" }),
     ).toBeInTheDocument();

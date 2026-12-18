@@ -1,16 +1,24 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { activities } from "@/data/activities";
 import { SAVED_ACTIVITY_IDS_KEY, readSavedActivityIds } from "@/lib/storage";
 
 const activity = activities[0];
+const timedActivity = { ...activity, minutes: 5 };
+const ORIGINAL_TITLE = "Unbored — stop scrolling, start something";
 
 beforeEach(() => {
   localStorage.clear();
+  document.title = ORIGINAL_TITLE;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.title = ORIGINAL_TITLE;
 });
 
 describe("ActivityCard", () => {
@@ -42,16 +50,15 @@ describe("ActivityCard", () => {
     expect(onAnother).toHaveBeenCalledTimes(1);
   });
 
-  it("switches to in-progress with a timer placeholder on accept", async () => {
+  it("starts a visible, labelled countdown on accept", async () => {
     const user = userEvent.setup();
     const onAnother = vi.fn();
-    render(<ActivityCard activity={activity} onAnother={onAnother} />);
+    render(<ActivityCard activity={timedActivity} onAnother={onAnother} />);
 
     await user.click(screen.getByRole("button", { name: "Let's do it" }));
 
     expect(screen.getByText("In progress")).toBeInTheDocument();
-    expect(screen.getByTestId("timer-placeholder")).toBeInTheDocument();
-    expect(screen.getByText("Timer goes here")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "I did it" }),
     ).toBeInTheDocument();
@@ -65,21 +72,138 @@ describe("ActivityCard", () => {
     expect(
       screen.queryByRole("button", { name: "Save" }),
     ).not.toBeInTheDocument();
+
+    const time = screen.getByText("05:00");
+    expect(time.tagName).toBe("TIME");
+    expect(time).toHaveAttribute("aria-label", "5 minutes remaining");
+    expect(time).toHaveAttribute("datetime", "PT5M0S");
+    expect(time.closest('[aria-live="off"]')).not.toBeNull();
+
+    const progressbar = screen.getByRole("progressbar", {
+      name: "Time remaining",
+    });
+    expect(progressbar).toHaveAttribute("aria-valuenow", "100");
+    expect(progressbar.firstElementChild?.className).toContain(
+      "motion-reduce:transition-none",
+    );
+
+    expect(document.title).toBe("05:00 · Unbored");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Timer started: 5 minutes.",
+    );
     expect(onAnother).not.toHaveBeenCalled();
   });
 
   it("returns to suggested on Cancel without changing the activity", async () => {
     const user = userEvent.setup();
-    render(<ActivityCard activity={activity} onAnother={vi.fn()} />);
+    render(<ActivityCard activity={timedActivity} onAnother={vi.fn()} />);
 
     await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    expect(document.title).toBe("05:00 · Unbored");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(screen.queryByText("In progress")).not.toBeInTheDocument();
-    expect(screen.getByText(activity.title)).toBeInTheDocument();
+    expect(screen.getByText(timedActivity.title)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();
+    expect(document.querySelector("time")).toBeNull();
+    expect(document.title).toBe(ORIGINAL_TITLE);
+    expect(screen.getByRole("status")).toHaveTextContent("");
+  });
+
+  it("runs accept → pause → resume → time's up → add 5 minutes → I did it", () => {
+    vi.useFakeTimers();
+    const onAnother = vi.fn();
+    render(<ActivityCard activity={timedActivity} onAnother={onAnother} />);
+
+    const status = () => screen.getByRole("status");
+    expect(status()).toHaveTextContent("");
+
+    fireEvent.click(screen.getByRole("button", { name: "Let's do it" }));
+    expect(screen.getByText("05:00")).toBeInTheDocument();
+    expect(status()).toHaveTextContent("Timer started: 5 minutes.");
+    expect(document.title).toBe("05:00 · Unbored");
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByText("04:59")).toBeInTheDocument();
+    expect(screen.getByText("04:59")).toHaveAttribute(
+      "aria-label",
+      "4 minutes 59 seconds remaining",
+    );
+    expect(document.title).toBe("04:59 · Unbored");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.queryByText("In progress")).not.toBeInTheDocument();
+    expect(screen.getByText("04:59")).toBeInTheDocument();
+    expect(status()).toHaveTextContent("Timer paused.");
+    expect(document.title).toBe(ORIGINAL_TITLE);
+
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByText("04:59")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+    expect(screen.getByText("In progress")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    expect(status()).toHaveTextContent("Timer resumed.");
+    expect(document.title).toBe("04:59 · Unbored");
+
+    act(() => {
+      vi.advanceTimersByTime((4 * 60 + 59) * 1000);
+    });
+
+    expect(screen.getByText("Time's up! Did you do it?")).toBeInTheDocument();
+    expect(screen.queryByText("04:59")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "I did it" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add 5 minutes" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Pause" }),
+    ).not.toBeInTheDocument();
+    expect(status()).toHaveTextContent("Time's up!");
+    expect(document.title).toBe(ORIGINAL_TITLE);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add 5 minutes" }));
+    expect(screen.getByText("05:00")).toBeInTheDocument();
+    expect(status()).toHaveTextContent("Timer resumed with 5 more minutes.");
+    expect(document.title).toBe("05:00 · Unbored");
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByText("04:59")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "I did it" }));
+    expect(screen.getByText("Nice! You did it.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Show me another" }),
+    ).toBeInTheDocument();
+    expect(status()).toHaveTextContent("");
+    expect(document.title).toBe(ORIGINAL_TITLE);
+    expect(onAnother).not.toHaveBeenCalled();
+  });
+
+  it("restores the tab title when unmounted while running", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <ActivityCard activity={timedActivity} onAnother={vi.fn()} />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    expect(document.title).toBe("05:00 · Unbored");
+
+    unmount();
+
+    expect(document.title).toBe(ORIGINAL_TITLE);
   });
 
   it('shows a friendly message and "Show me another" after I did it', async () => {
