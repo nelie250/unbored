@@ -99,7 +99,7 @@ export function HomeScreen() {
               <p className="leading-relaxed text-stone-700">
                 Press Surprise me and we will hand you something to do.
               </p>
-              <p className="text-sm text-stone-500">
+              <p className="text-sm text-stone-600">
                 One idea, one timer, no feed to scroll.
               </p>
             </div>

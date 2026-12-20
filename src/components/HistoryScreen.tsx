@@ -97,7 +97,7 @@ export function HistoryScreen() {
               >
                 <h2
                   id={`history-day-${group.dayKey}`}
-                  className="px-1 text-sm font-semibold tracking-wide text-stone-500"
+                  className="px-1 text-sm font-semibold tracking-wide text-stone-600"
                 >
                   {group.label}
                 </h2>
