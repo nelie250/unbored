@@ -35,7 +35,7 @@ const ADD_TIME_MINUTES = 5;
 const DEFAULT_DONE_MESSAGE = "Nice! You did it.";
 
 const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-teal-700 to-teal-800 px-4 text-sm font-semibold text-white shadow-sm shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const secondaryButtonClasses =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -159,8 +159,12 @@ export function ActivityCard({
   return (
     <article
       data-status={status}
-      className="flex flex-col gap-4 rounded-3xl border border-stone-200/80 bg-white/90 p-5 shadow-xl shadow-stone-900/[0.06] backdrop-blur-sm transition-shadow duration-200 sm:p-6"
+      className="relative flex flex-col gap-4 overflow-hidden rounded-3xl border border-white/70 bg-white/85 p-5 shadow-xl ring-1 shadow-stone-900/[0.06] ring-stone-900/[0.03] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-stone-900/[0.08] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
     >
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-teal-400 to-amber-300"
+      />
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/70 bg-teal-50 px-2.5 py-1 text-xs font-semibold tracking-wide text-teal-800">
           <span

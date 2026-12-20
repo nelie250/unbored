@@ -19,7 +19,7 @@ const ACTIVITY_TITLES = new Map(
 );
 
 const primaryLinkClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 text-base font-semibold text-white shadow-lg shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-teal-700 to-teal-800 px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const clearButtonClasses =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 text-sm font-semibold text-red-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -54,7 +54,7 @@ export function HistoryScreen() {
       </header>
 
       {entries.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-3xl border border-stone-200/80 bg-white/80 p-6 shadow-xl shadow-stone-900/[0.04] backdrop-blur-sm sm:p-8">
+        <div className="flex flex-col items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-6 shadow-xl ring-1 shadow-stone-900/[0.04] ring-stone-900/[0.03] backdrop-blur-sm sm:p-8">
           <span
             aria-hidden="true"
             className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700"
@@ -105,7 +105,7 @@ export function HistoryScreen() {
                   {group.entries.map((entry) => (
                     <li
                       key={entry.id}
-                      className="flex items-start gap-3 rounded-2xl border border-stone-200/80 bg-white/90 p-4 shadow-sm shadow-stone-900/[0.04] backdrop-blur-sm transition-colors duration-150 hover:border-stone-300"
+                      className="flex items-start gap-3 rounded-2xl border border-white/70 bg-white/85 p-4 shadow-sm ring-1 shadow-stone-900/[0.04] ring-stone-900/[0.02] backdrop-blur-sm transition-colors duration-150 hover:border-stone-200 hover:bg-white"
                     >
                       <span
                         aria-hidden="true"

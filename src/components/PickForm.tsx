@@ -109,7 +109,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       action="/pick"
       method="get"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6 rounded-3xl border border-stone-200/80 bg-white/90 p-5 shadow-xl shadow-stone-900/[0.06] backdrop-blur-sm sm:p-6"
+      className="flex flex-col gap-6 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-xl ring-1 shadow-stone-900/[0.06] ring-stone-900/[0.03] backdrop-blur-sm sm:p-6"
     >
       <fieldset className="min-w-0">
         <legend className={legendClasses}>How are you feeling?</legend>
@@ -227,7 +227,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
 
       <button
         type="submit"
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 text-base font-semibold text-white shadow-lg shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-teal-700 to-teal-800 px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
         <SparklesIcon className="h-5 w-5" />
         Pick for me

@@ -21,13 +21,13 @@ const ACTIVITY_BY_ID = new Map(
 const VALID_ACTIVITY_IDS: ReadonlySet<string> = new Set(ACTIVITY_BY_ID.keys());
 
 const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-teal-700 to-teal-800 px-4 text-sm font-semibold text-white shadow-sm shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const secondaryButtonClasses =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const primaryLinkClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-teal-700 px-5 text-base font-semibold text-white shadow-lg shadow-teal-800/20 transition-all duration-150 hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-teal-700 to-teal-800 px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function SavedScreen() {
   const { savedIds, removeSaved, pruneSaved } = useSavedActivities();
@@ -75,7 +75,7 @@ export function SavedScreen() {
           </button>
         </section>
       ) : savedActivities.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-3xl border border-stone-200/80 bg-white/80 p-6 shadow-xl shadow-stone-900/[0.04] backdrop-blur-sm sm:p-8">
+        <div className="flex flex-col items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-6 shadow-xl ring-1 shadow-stone-900/[0.04] ring-stone-900/[0.03] backdrop-blur-sm sm:p-8">
           <span
             aria-hidden="true"
             className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700"
@@ -98,7 +98,7 @@ export function SavedScreen() {
               <li key={activity.id}>
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-3 rounded-3xl border border-stone-200/80 bg-white/90 p-5 shadow-sm shadow-stone-900/[0.04] backdrop-blur-sm transition-all duration-200 hover:border-stone-300 hover:shadow-lg hover:shadow-stone-900/[0.06] sm:p-6"
+                  className="flex flex-col gap-3 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-sm ring-1 shadow-stone-900/[0.04] ring-stone-900/[0.02] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:shadow-lg hover:shadow-stone-900/[0.06] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
                 >
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/70 bg-teal-50 px-2.5 py-1 text-xs font-semibold tracking-wide text-teal-800">

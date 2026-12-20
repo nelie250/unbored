@@ -39,6 +39,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNav />
         <OfflineNotice />
         {children}
+        <footer className="mx-auto w-full max-w-xl px-4 pt-4 pb-8 text-center text-xs leading-relaxed text-stone-500 sm:px-6">
+          <p>
+            Free, no sign-up. Your activities, saves and streak stay on this
+            device.
+          </p>
+        </footer>
         <ServiceWorkerRegistrar />
       </body>
     </html>

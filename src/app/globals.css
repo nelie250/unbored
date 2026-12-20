@@ -5,26 +5,88 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  color-scheme: light;
+  --canvas: #fbfaf8;
+  --ink: #1c1917;
+}
+
 html {
-  background-color: #fafaf9;
+  background-color: var(--canvas);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  background-color: #fafaf9;
+  color: var(--ink);
+  background-color: var(--canvas);
+  /* Keeps the fixed background layers behind the page content. */
+  isolation: isolate;
+}
+
+/*
+ * Ambient background: a soft, warm light that stays still while pages scroll.
+ * Painted with gradients so there are no image downloads and nothing to load.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
   background-image:
     radial-gradient(
-      48rem 32rem at 105% -5%,
-      rgba(13, 148, 136, 0.13),
+      46rem 34rem at 108% -6%,
+      rgba(13, 148, 136, 0.18),
+      transparent 62%
+    ),
+    radial-gradient(
+      42rem 30rem at -10% 2%,
+      rgba(245, 158, 11, 0.14),
       transparent 60%
     ),
     radial-gradient(
-      40rem 28rem at -10% 15%,
-      rgba(245, 158, 11, 0.08),
-      transparent 55%
+      36rem 30rem at 50% 118%,
+      rgba(56, 189, 248, 0.12),
+      transparent 62%
     ),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.75), transparent 18rem);
-  background-attachment: fixed;
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.9),
+      rgba(255, 255, 255, 0) 22rem
+    );
+  background-repeat: no-repeat;
+}
+
+/* A very faint dot grid, faded out towards the middle of the page. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(28, 25, 23, 0.16) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  opacity: 0.35;
+  -webkit-mask-image: radial-gradient(
+    ellipse 75% 55% at 50% 0%,
+    #000 0%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 75% 55% at 50% 0%,
+    #000 0%,
+    transparent 72%
+  );
 }
 
 ::selection {
