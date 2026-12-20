@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { PickForm } from "@/components/PickForm";
+import { containerClasses, secondaryButtonClasses } from "@/components/ui";
 import { useActivityPicker } from "@/hooks/useActivityPicker";
 import {
   filtersToQueryString,
@@ -12,9 +13,6 @@ import {
   pickHref,
 } from "@/lib/pickParams";
 import type { PickerFilters } from "@/lib/picker";
-
-const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-focus/50 hover:bg-surface active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function PickScreen() {
   const router = useRouter();
@@ -58,12 +56,12 @@ export function PickScreen() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <header className="flex flex-col gap-3 rounded-3xl border border-line/50 bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+    <main className={`${containerClasses} gap-8`}>
+      <header className="flex flex-col gap-4">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           Help me pick
         </h1>
-        <p className="max-w-lg text-lg leading-relaxed text-muted">
+        <p className="text-base leading-relaxed text-muted">
           Answer as many questions as you like and we will find something that
           fits. Every question is optional.
         </p>
@@ -79,12 +77,12 @@ export function PickScreen() {
       <section
         aria-label="Suggested activity"
         aria-live="polite"
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4"
       >
         {result ? (
           <>
             {result.relaxed ? (
-              <p className="rounded-2xl border border-brand-amber/45 bg-surface/80 px-4 py-3 text-sm text-streak-ink backdrop-blur-md">
+              <p className="text-base text-muted">
                 Nothing matched exactly, so here&apos;s the closest idea.
               </p>
             ) : null}

@@ -9,6 +9,11 @@ import {
   ClockIcon,
   SparklesIcon,
 } from "@/components/Icons";
+import {
+  cardClasses,
+  secondaryButtonClasses,
+  solidButtonClasses,
+} from "@/components/ui";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useHistory } from "@/hooks/useHistory";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -36,15 +41,6 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 const ADD_TIME_MINUTES = 5;
 const CONFETTI_LIFETIME_MS = 1400;
 const DEFAULT_DONE_MESSAGE = "Nice! You did it.";
-
-const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-4 text-sm font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-
-const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-focus/50 hover:bg-surface active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-
-const saveButtonBaseClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-sm transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export interface ActivityCardProps {
   activity: Activity;
@@ -197,198 +193,187 @@ export function ActivityCard({
   }
 
   return (
-    <div className="rounded-3xl bg-gradient-to-br from-primary via-brand-pink to-brand-amber p-px shadow-card transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <article
-        data-status={status}
-        className="relative flex flex-col gap-4 overflow-hidden rounded-[calc(1.5rem-1px)] bg-surface/70 p-5 backdrop-blur-md sm:p-6"
+    <article data-status={status} className={cardClasses}>
+      {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
+      <div className="flex flex-wrap items-center gap-4 text-xs">
+        <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-primary"
+          />
+          {CATEGORY_LABELS[activity.category]}
+        </span>
+        <span className="inline-flex items-center gap-2 text-muted">
+          <ClockIcon className="h-4 w-4" />
+          {activity.minutes} min
+        </span>
+      </div>
+      <h2 className="text-2xl font-bold tracking-tight text-ink">
+        {activity.title}
+      </h2>
+      <p className="text-base leading-relaxed text-muted">
+        {activity.description}
+      </p>
+
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
       >
-        {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-semibold tracking-wide text-accent-ink">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-primary"
+        {liveMessage}
+      </p>
+
+      {status === "suggested" ? (
+        <div className="flex flex-wrap items-center gap-4 pt-2">
+          <button
+            type="button"
+            onClick={handleAccept}
+            className={solidButtonClasses}
+          >
+            <SparklesIcon className="h-4 w-4" />
+            Let&apos;s do it
+          </button>
+          <button
+            type="button"
+            onClick={handleAnother}
+            className={secondaryButtonClasses}
+          >
+            Skip
+          </button>
+          <button
+            type="button"
+            aria-pressed={saved}
+            onClick={() => toggleSaved(activity.id)}
+            className={saved ? solidButtonClasses : secondaryButtonClasses}
+          >
+            <BookmarkIcon
+              className={`h-4 w-4 ${saved ? "fill-current" : ""}`}
             />
-            {CATEGORY_LABELS[activity.category]}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line/60 bg-surface/80 px-2.5 py-1 text-xs font-medium text-muted">
-            <ClockIcon className="h-3.5 w-3.5 text-muted" />
-            {activity.minutes} min
-          </span>
+            Save
+          </button>
+          {extraActions}
         </div>
-        <h2 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-          {activity.title}
-        </h2>
-        <p className="text-[15px] leading-relaxed text-muted">
-          {activity.description}
-        </p>
+      ) : null}
 
-        <p
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          className="sr-only"
+      {inProgress && !timeUp ? (
+        // aria-live="off" keeps the once-a-second time from being announced;
+        // the status region above handles start/pause/resume/time's up.
+        <div
+          aria-live="off"
+          className="flex flex-col gap-6 border-t border-line pt-6"
         >
-          {liveMessage}
-        </p>
-
-        {status === "suggested" ? (
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="flex min-h-12 flex-wrap items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-2 text-base font-semibold text-accent-ink">
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full motion-reduce:animate-none ${
+                  countdown.isPaused ? "bg-muted" : "animate-pulse bg-primary"
+                }`}
+              />
+              {countdown.isPaused ? "Paused" : "In progress"}
+            </span>
+            <time
+              dateTime={formatIsoDuration(remainingMs)}
+              aria-label={`${formatSpokenTime(remainingMs)} remaining`}
+              className="font-mono text-5xl font-bold tracking-tight text-ink tabular-nums"
+            >
+              {formatTime(remainingMs)}
+            </time>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Time remaining"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress)}
+            aria-valuetext={`${formatSpokenTime(remainingMs)} remaining`}
+            className="h-2 w-full overflow-hidden rounded-full bg-surface/60"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear motion-reduce:transition-none"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex flex-wrap gap-4">
             <button
               type="button"
-              onClick={handleAccept}
-              className={primaryButtonClasses}
+              onClick={countdown.isPaused ? handleResume : handlePause}
+              className={secondaryButtonClasses}
             >
-              <SparklesIcon className="h-4 w-4" />
-              Let&apos;s do it
+              {countdown.isPaused ? "Resume" : "Pause"}
             </button>
+            <button
+              type="button"
+              onClick={handleFinish}
+              className={solidButtonClasses}
+            >
+              I did it
+            </button>
+            <button
+              type="button"
+              onClick={handleCancel}
+              className={secondaryButtonClasses}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {timeUp ? (
+        <div className="flex flex-col gap-4 border-t border-line pt-6">
+          <p className="text-base font-semibold text-ink">
+            Time&apos;s up! Did you do it?
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <button
+              type="button"
+              onClick={handleFinish}
+              className={solidButtonClasses}
+            >
+              I did it
+            </button>
+            <button
+              type="button"
+              onClick={handleAddFiveMinutes}
+              className={secondaryButtonClasses}
+            >
+              Add 5 minutes
+            </button>
+            <button
+              type="button"
+              onClick={handleCancel}
+              className={secondaryButtonClasses}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {status === "done" ? (
+        <div className="flex flex-col gap-4 border-t border-line pt-6">
+          <p className="flex items-start gap-4 text-base font-semibold text-ink">
+            <span
+              aria-hidden="true"
+              className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-on-accent"
+            >
+              <CheckIcon className="h-4 w-4" />
+            </span>
+            <span>{doneMessage}</span>
+          </p>
+          <div className="flex flex-wrap gap-4">
             <button
               type="button"
               onClick={handleAnother}
-              className={secondaryButtonClasses}
+              className={solidButtonClasses}
             >
-              Skip
+              Show me another
             </button>
-            <button
-              type="button"
-              aria-pressed={saved}
-              onClick={() => toggleSaved(activity.id)}
-              className={`${saveButtonBaseClasses} ${
-                saved
-                  ? "border-primary/50 bg-primary/10 text-accent-ink hover:bg-primary/15"
-                  : "border-line/70 bg-surface/70 text-ink hover:border-focus/50 hover:bg-surface"
-              }`}
-            >
-              <BookmarkIcon
-                className={`h-4 w-4 transition-transform duration-150 ${
-                  saved ? "scale-105 fill-current" : ""
-                }`}
-              />
-              Save
-            </button>
-            {extraActions}
           </div>
-        ) : null}
-
-        {inProgress && !timeUp ? (
-          // aria-live="off" keeps the once-a-second time from being announced;
-          // the status region above handles start/pause/resume/time's up.
-          <div
-            aria-live="off"
-            className="flex flex-col gap-4 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-surface/40 to-brand-pink/10 p-4"
-          >
-            <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink">
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full motion-reduce:animate-none ${
-                    countdown.isPaused ? "bg-muted" : "animate-pulse bg-primary"
-                  }`}
-                />
-                {countdown.isPaused ? "Paused" : "In progress"}
-              </span>
-              <time
-                dateTime={formatIsoDuration(remainingMs)}
-                aria-label={`${formatSpokenTime(remainingMs)} remaining`}
-                className="font-mono text-3xl font-semibold tracking-tight text-ink tabular-nums"
-              >
-                {formatTime(remainingMs)}
-              </time>
-            </div>
-            <div
-              role="progressbar"
-              aria-label="Time remaining"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progress)}
-              aria-valuetext={`${formatSpokenTime(remainingMs)} remaining`}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-line/60"
-            >
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-brand-pink transition-[width] duration-500 ease-linear motion-reduce:transition-none"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={countdown.isPaused ? handleResume : handlePause}
-                className={secondaryButtonClasses}
-              >
-                {countdown.isPaused ? "Resume" : "Pause"}
-              </button>
-              <button
-                type="button"
-                onClick={handleFinish}
-                className={primaryButtonClasses}
-              >
-                I did it
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                className={secondaryButtonClasses}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {timeUp ? (
-          <div className="flex flex-col gap-3 rounded-2xl border border-brand-amber/45 bg-brand-amber/10 p-4">
-            <p className="text-base font-semibold text-ink">
-              Time&apos;s up! Did you do it?
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={handleFinish}
-                className={primaryButtonClasses}
-              >
-                I did it
-              </button>
-              <button
-                type="button"
-                onClick={handleAddFiveMinutes}
-                className={secondaryButtonClasses}
-              >
-                Add 5 minutes
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                className={secondaryButtonClasses}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {status === "done" ? (
-          <div className="flex flex-col gap-3 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-surface/40 to-brand-pink/10 p-4">
-            <p className="flex items-start gap-2 text-base font-semibold text-ink">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-brand-pink text-on-accent"
-              >
-                <CheckIcon className="h-3 w-3" />
-              </span>
-              <span>{doneMessage}</span>
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={handleAnother}
-                className={primaryButtonClasses}
-              >
-                Show me another
-              </button>
-            </div>
-          </div>
-        ) : null}
-      </article>
-    </div>
+        </div>
+      ) : null}
+    </article>
   );
 }

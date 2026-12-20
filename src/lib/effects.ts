@@ -6,13 +6,10 @@
 export const MAX_RIPPLES = 4;
 export const RIPPLE_LIFETIME_MS = 2400;
 
-/** Ripple colours, cycled in order so each tap feels a little different. */
+/** The two background glow colours, cycled in order. */
 export const RIPPLE_COLORS = [
   "var(--color-glow-violet)",
   "var(--color-glow-pink)",
-  "var(--color-glow-peach)",
-  "var(--color-glow-amber)",
-  "var(--color-glow-sky)",
 ] as const;
 
 export interface Ripple {

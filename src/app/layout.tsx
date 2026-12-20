@@ -44,16 +44,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNav />
         <OfflineNotice />
         {children}
-        <footer className="mx-auto w-full max-w-xl px-4 pt-4 pb-8 sm:px-6">
-          <div className="rounded-2xl border border-line/50 bg-surface/70 px-4 py-3 text-center text-xs leading-relaxed text-muted shadow-card backdrop-blur-md">
-            <p>
-              Free, no sign-up. Your activities, saves and streak stay on this
-              device.
-            </p>
-            <p className="mt-1">
-              Psst — click or tap anywhere to ripple the background.
-            </p>
-          </div>
+        <footer className="mx-auto w-full max-w-2xl px-4 pt-4 pb-8 text-xs leading-relaxed text-muted sm:px-6">
+          <p>
+            Free, no sign-up. Your activities, saves and streak stay on this
+            device.
+          </p>
+          <p className="mt-2">
+            Psst — click or tap anywhere to ripple the background.
+          </p>
         </footer>
         <ServiceWorkerRegistrar />
       </body>

@@ -20,27 +20,25 @@ function isCurrentPath(pathname: string, href: string): boolean {
 }
 
 const baseLinkClasses =
-  "inline-flex min-h-10 items-center justify-center rounded-full px-3 text-sm font-medium transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none";
+  "relative inline-flex min-h-12 flex-col items-center justify-center gap-1 px-0 text-xs font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none";
 
 /** Shared top navigation used on every page. */
 export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/50 bg-canvas/70 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <span
           aria-hidden="true"
-          className="flex w-fit items-center gap-2 px-1 pt-1 text-sm font-semibold tracking-tight text-ink sm:pt-0"
+          className="flex w-fit items-center gap-2 text-base font-bold tracking-tight text-ink"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-brand-pink text-on-accent shadow-sm ring-1 ring-primary/20">
-            <SparklesIcon className="h-4 w-4" />
-          </span>
+          <SparklesIcon className="h-6 w-6 text-primary" />
           Unbored
         </span>
         <nav
           aria-label="Main"
-          className="-mx-1 flex flex-wrap items-center gap-1"
+          className="flex flex-wrap items-center justify-end gap-3"
         >
           {NAV_ITEMS.map((item) => {
             const current = isCurrentPath(pathname, item.href);
@@ -50,12 +48,16 @@ export function SiteNav() {
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={`${baseLinkClasses} ${
-                  current
-                    ? "bg-gradient-to-r from-primary to-brand-pink text-on-accent shadow-card"
-                    : "text-muted hover:bg-surface/70 hover:text-ink"
+                  current ? "text-ink" : "text-muted hover:text-ink"
                 }`}
               >
                 {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`h-1 w-4 rounded-full ${
+                    current ? "bg-primary" : "bg-transparent"
+                  }`}
+                />
               </Link>
             );
           })}
