@@ -15,7 +15,7 @@ export function OfflineNotice() {
     <div
       role="status"
       aria-live="polite"
-      className="border-b border-amber-200/80 bg-amber-50/90 px-4 py-2 text-center text-sm font-medium text-amber-950"
+      className="border-b border-brand-amber/50 bg-surface/90 px-4 py-2 text-center text-sm font-medium text-streak-ink backdrop-blur-md"
     >
       <span className="inline-flex items-center justify-center gap-2">
         <WifiOffIcon className="h-4 w-4 shrink-0" />

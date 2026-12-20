@@ -35,6 +35,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   document.title = ORIGINAL_TITLE;
 });
 
@@ -338,6 +339,36 @@ describe("ActivityCard", () => {
     expect(
       screen.getByRole("button", { name: "Let's do it" }),
     ).toBeInTheDocument();
+  });
+
+  it("shows a confetti burst after tapping I did it", async () => {
+    const user = userEvent.setup();
+    render(<ActivityCard activity={activity} onAnother={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    expect(screen.queryByTestId("confetti-burst")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "I did it" }));
+
+    expect(screen.getByTestId("confetti-burst")).toBeInTheDocument();
+  });
+
+  it("does not show confetti when reduced motion is requested", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    );
+    const user = userEvent.setup();
+    render(<ActivityCard activity={activity} onAnother={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    await user.click(screen.getByRole("button", { name: "I did it" }));
+
+    expect(screen.queryByTestId("confetti-burst")).not.toBeInTheDocument();
   });
 
   it("renders extra actions next to the suggested actions only", async () => {

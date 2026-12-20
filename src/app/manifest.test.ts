@@ -13,9 +13,9 @@ describe("web app manifest", () => {
     expect(value.display).toBe("standalone");
   });
 
-  it("uses the stone background and teal theme colour", () => {
-    expect(value.background_color).toBe("#fafaf9");
-    expect(value.theme_color).toBe("#0f766e");
+  it("uses the warm cream background and violet theme colour", () => {
+    expect(value.background_color).toBe("#fff7ed");
+    expect(value.theme_color).toBe("#7c3aed");
   });
 
   it("lists 192, 512 and maskable PNG icons", () => {

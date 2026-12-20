@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function SavedPage() {
   return (
-    <div className="flex flex-1 flex-col text-stone-900">
+    <div className="flex flex-1 flex-col text-ink">
       <SavedScreen />
     </div>
   );

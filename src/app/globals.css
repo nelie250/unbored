@@ -3,23 +3,104 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Semantic colours — every component uses these, never raw palette values. */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-brand-pink: var(--brand-pink);
+  --color-brand-amber: var(--brand-amber);
+  --color-accent-ink: var(--accent-ink);
+  --color-streak-ink: var(--streak-ink);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+  --color-focus: var(--focus);
+  --color-on-accent: var(--on-accent);
+  --color-on-danger: var(--on-danger);
+  --color-glow-violet: var(--glow-violet);
+  --color-glow-pink: var(--glow-pink);
+  --color-glow-peach: var(--glow-peach);
+  --color-glow-amber: var(--glow-amber);
+  --color-glow-sky: var(--glow-sky);
+
+  --shadow-card: var(--card-shadow);
+  --shadow-lift: var(--lift-shadow);
 }
 
+/* "Morning" — warm cream, soft pastels. */
 :root {
   color-scheme: light;
-  --canvas: #fbfaf8;
+
+  --canvas: #fff7ed;
+  --surface: #ffffff;
   --ink: #1c1917;
+  --muted: #57534e;
+  --line: #5a514c;
+
+  --primary: #7c3aed;
+  --brand-pink: #db2777;
+  --brand-amber: #f59e0b;
+  --accent-ink: #5b21b6;
+  --streak-ink: #7c2d12;
+  --danger: #b91c1c;
+  --on-danger: #ffffff;
+  --scrim: rgb(28 25 23 / 0.45);
+  --focus: #7c3aed;
+  --on-accent: #ffffff;
+
+  --glow-violet: #a78bfa;
+  --glow-pink: #f472b6;
+  --glow-peach: #fdba74;
+  --glow-amber: #fbbf24;
+  --glow-sky: #7dd3fc;
+
+  --card-shadow: 0 18px 40px -24px rgb(76 29 149 / 0.28);
+  --lift-shadow: 0 24px 50px -26px rgb(219 39 119 / 0.35);
+  --blob-opacity: 0.5;
+  --grain-opacity: 0.35;
+
+  --headline-from: #6d28d9;
+  --headline-via: #be185d;
+  --headline-to: #92400e;
+  --headline-solid: #6d28d9;
+}
+
+/* "Night" — deep plum with luminous glows. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --canvas: #0f0a1f;
+    --surface: #1e1535;
+    --ink: #faf5ff;
+    --muted: #c4b5fd;
+    --line: #ddd6fe;
+
+    --accent-ink: #ddd6fe;
+    --streak-ink: #fde68a;
+    --danger: #fecaca;
+    --on-danger: #2e0a0a;
+    --scrim: rgb(5 2 12 / 0.65);
+    --focus: #a78bfa;
+
+    --card-shadow: 0 18px 44px -24px rgb(0 0 0 / 0.7);
+    --lift-shadow: 0 24px 54px -24px rgb(167 139 250 / 0.35);
+    --blob-opacity: 0.8;
+    --grain-opacity: 0.2;
+
+    --headline-from: #c4b5fd;
+    --headline-via: #f9a8d4;
+    --headline-to: #fbbf24;
+    --headline-solid: #faf5ff;
+  }
 }
 
 html {
   background-color: var(--canvas);
   scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 body {
@@ -31,65 +112,283 @@ body {
 }
 
 /*
- * Ambient background: a soft, warm light that stays still while pages scroll.
- * Painted with gradients so there are no image downloads and nothing to load.
+ * Static base wash. It sits under the animated aurora (and is all that shows
+ * when JavaScript or motion is unavailable), so it stays simple and cheap.
  */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: -3;
   pointer-events: none;
   background-image:
     radial-gradient(
-      46rem 34rem at 108% -6%,
-      rgba(13, 148, 136, 0.15),
-      transparent 62%
+      60rem 40rem at 105% -10%,
+      color-mix(in srgb, var(--glow-violet) 26%, transparent),
+      transparent 65%
     ),
     radial-gradient(
-      42rem 30rem at -10% 2%,
-      rgba(245, 158, 11, 0.12),
-      transparent 60%
+      50rem 38rem at -10% 4%,
+      color-mix(in srgb, var(--glow-peach) 30%, transparent),
+      transparent 65%
     ),
     radial-gradient(
-      36rem 30rem at 50% 118%,
-      rgba(56, 189, 248, 0.1),
-      transparent 62%
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.9),
-      rgba(255, 255, 255, 0) 22rem
+      56rem 42rem at 50% 116%,
+      color-mix(in srgb, var(--glow-sky) 24%, transparent),
+      transparent 65%
     );
   background-repeat: no-repeat;
 }
 
-/* A very faint dot grid, faded out towards the middle of the page. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
+/* ---------------------------------------------------------------------------
+ * Sunset aurora background
+ * Only transforms and opacity are animated, so the layers stay on the GPU.
+ * ------------------------------------------------------------------------- */
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
   background-image: radial-gradient(
-    rgba(28, 25, 23, 0.16) 1px,
-    transparent 1px
+    circle at 50% 50%,
+    var(--blob-color) 0%,
+    transparent 68%
   );
-  background-size: 24px 24px;
-  opacity: 0.35;
-  -webkit-mask-image: radial-gradient(
-    ellipse 75% 55% at 50% 0%,
-    #000 0%,
-    transparent 72%
-  );
-  mask-image: radial-gradient(
-    ellipse 75% 55% at 50% 0%,
-    #000 0%,
-    transparent 72%
-  );
+  opacity: var(--blob-opacity);
+  will-change: transform;
+  animation-duration: var(--blob-duration, 44s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.aurora-blob--violet {
+  --blob-color: var(--glow-violet);
+  --blob-duration: 42s;
+  width: 72vmax;
+  height: 72vmax;
+  top: -26vmax;
+  left: -18vmax;
+  animation-name: aurora-drift-a;
+}
+
+.aurora-blob--pink {
+  --blob-color: var(--glow-pink);
+  --blob-duration: 51s;
+  width: 64vmax;
+  height: 64vmax;
+  top: -18vmax;
+  right: -22vmax;
+  animation-name: aurora-drift-b;
+}
+
+.aurora-blob--peach {
+  --blob-color: var(--glow-peach);
+  --blob-duration: 57s;
+  width: 70vmax;
+  height: 70vmax;
+  bottom: -30vmax;
+  left: -6vmax;
+  animation-name: aurora-drift-c;
+}
+
+.aurora-blob--amber {
+  --blob-color: var(--glow-amber);
+  --blob-duration: 36s;
+  width: 46vmax;
+  height: 46vmax;
+  right: -12vmax;
+  bottom: 8vmax;
+  opacity: calc(var(--blob-opacity) * 0.8);
+  animation-name: aurora-drift-d;
+}
+
+@keyframes aurora-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 7vh, 0) scale(1.12);
+  }
+}
+
+@keyframes aurora-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-7vw, 6vh, 0) scale(1);
+  }
+}
+
+@keyframes aurora-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5vw, -6vh, 0) scale(1.14);
+  }
+}
+
+@keyframes aurora-drift-d {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-4vw, -5vh, 0) scale(1.1);
+  }
+}
+
+/* Inline SVG grain: no image files, no requests, no animation. */
+.aurora-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23grain)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Pause every looping layer while the tab is hidden. */
+html[data-paused="true"] .aurora-blob,
+html[data-paused="true"] .aurora-ripple__ring,
+html[data-paused="true"] .confetti-piece {
+  animation-play-state: paused;
+}
+
+.aurora-ripple {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.aurora-ripple__ring {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ripple-color, var(--glow-violet));
+  border-radius: 9999px;
+  opacity: 0;
+  transform: scale(0.25);
+  animation: aurora-ripple 2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.aurora-ripple__ring--2 {
+  animation-delay: 0.2s;
+}
+
+.aurora-ripple__ring--3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes aurora-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(14);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Confetti (self-contained CSS, triggered by "I did it")
+ * ------------------------------------------------------------------------- */
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background-color: var(--confetti-color, var(--glow-violet));
+  opacity: 0;
+  animation: confetti-burst 1.2s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+  animation-delay: var(--confetti-delay, 0ms);
+  will-change: transform, opacity;
+}
+
+.confetti-piece--round {
+  border-radius: 9999px;
+}
+
+@keyframes confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.5) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(-50% + var(--confetti-x, 0px)),
+        var(--confetti-y, -80px),
+        0
+      )
+      scale(1) rotate(var(--confetti-rotate, 120deg));
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Headline gradient, with a solid high-contrast fallback.
+ * ------------------------------------------------------------------------- */
+
+.headline-gradient {
+  color: var(--headline-solid);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .headline-gradient {
+    background-image: linear-gradient(
+      100deg,
+      var(--headline-from) 0%,
+      var(--headline-via) 52%,
+      var(--headline-to) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 ::selection {
-  background-color: #99f6e4;
-  color: #134e4a;
+  background-color: var(--primary);
+  color: var(--on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .aurora-blob {
+    animation: none;
+  }
+
+  .aurora,
+  .aurora-ripple,
+  .confetti {
+    display: none;
+  }
+
+  .confetti-piece {
+    animation: none;
+  }
 }

@@ -21,13 +21,13 @@ const ACTIVITY_BY_ID = new Map(
 const VALID_ACTIVITY_IDS: ReadonlySet<string> = new Set(ACTIVITY_BY_ID.keys());
 
 const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-teal-700 to-teal-800 px-4 text-sm font-semibold text-white shadow-sm shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-4 text-sm font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-focus/50 hover:bg-surface active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const primaryLinkClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-teal-700 to-teal-800 px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-5 text-base font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function SavedScreen() {
   const { savedIds, removeSaved, pruneSaved } = useSavedActivities();
@@ -49,11 +49,11 @@ export function SavedScreen() {
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">
+      <header className="flex flex-col gap-3 rounded-3xl border border-line/50 bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Saved
         </h1>
-        <p className="max-w-lg text-lg leading-relaxed text-stone-600">
+        <p className="max-w-lg text-lg leading-relaxed text-muted">
           Activities you kept for later, newest first.
         </p>
       </header>
@@ -75,14 +75,14 @@ export function SavedScreen() {
           </button>
         </section>
       ) : savedActivities.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-3xl border border-white/70 bg-white/85 p-6 shadow-xl ring-1 shadow-stone-900/[0.04] ring-stone-900/[0.03] backdrop-blur-sm sm:p-8">
+        <div className="flex flex-col items-start gap-4 rounded-3xl border border-line/60 bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8">
           <span
             aria-hidden="true"
-            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-brand-pink/15 text-accent-ink shadow-sm"
           >
             <BookmarkIcon className="h-5 w-5" />
           </span>
-          <p className="leading-relaxed text-stone-700">
+          <p className="leading-relaxed text-muted">
             Nothing saved yet. Tap Save on any suggestion to keep it here.
           </p>
           <Link href="/" className={primaryLinkClasses}>
@@ -98,28 +98,28 @@ export function SavedScreen() {
               <li key={activity.id}>
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-3 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-sm ring-1 shadow-stone-900/[0.04] ring-stone-900/[0.02] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-white hover:shadow-lg hover:shadow-stone-900/[0.06] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
+                  className="flex flex-col gap-3 rounded-3xl border border-line/60 bg-surface/70 p-5 shadow-card backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 hover:border-focus/40 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
                 >
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200/70 bg-teal-50 px-2.5 py-1 text-xs font-semibold tracking-wide text-teal-800">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-semibold tracking-wide text-accent-ink">
                       <span
                         aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-teal-600"
+                        className="h-1.5 w-1.5 rounded-full bg-primary"
                       />
                       {CATEGORY_LABELS[activity.category]}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700">
-                      <ClockIcon className="h-3.5 w-3.5 text-stone-500" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-line/60 bg-surface/80 px-2.5 py-1 text-xs font-medium text-muted">
+                      <ClockIcon className="h-3.5 w-3.5 text-muted" />
                       {activity.minutes} min
                     </span>
                   </div>
                   <h2
                     id={titleId}
-                    className="text-xl font-semibold tracking-tight text-stone-950 sm:text-2xl"
+                    className="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
                   >
                     {activity.title}
                   </h2>
-                  <p className="text-[15px] leading-relaxed text-stone-600">
+                  <p className="text-[15px] leading-relaxed text-muted">
                     {activity.description}
                   </p>
                   <div className="flex flex-wrap gap-2.5 pt-1">

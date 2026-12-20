@@ -3,10 +3,10 @@
 import { useEffect, useId, useRef } from "react";
 
 const cancelButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:border-stone-400 hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm transition-transform duration-150 hover:border-focus/50 hover:bg-surface focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none";
 
 const confirmButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white shadow-sm shadow-red-800/20 transition-all duration-150 hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-danger px-4 text-sm font-semibold text-on-danger shadow-sm transition-transform duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -89,7 +89,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onCancel();
@@ -102,18 +102,15 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="flex w-full max-w-sm flex-col gap-3 rounded-3xl border border-white/60 bg-white p-6 shadow-2xl shadow-stone-950/20 sm:p-7"
+        className="flex w-full max-w-sm flex-col gap-3 rounded-3xl border border-line/60 bg-surface p-6 shadow-lift backdrop-blur-md sm:p-7"
       >
         <h2
           id={titleId}
-          className="text-lg font-semibold tracking-tight text-stone-950"
+          className="text-lg font-semibold tracking-tight text-ink"
         >
           {title}
         </h2>
-        <p
-          id={descriptionId}
-          className="text-sm leading-relaxed text-stone-600"
-        >
+        <p id={descriptionId} className="text-sm leading-relaxed text-muted">
           {description}
         </p>
         <div className="flex flex-wrap justify-end gap-2.5 pt-2">
