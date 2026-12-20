@@ -10,6 +10,12 @@ import {
   ClockIcon,
   SparklesIcon,
 } from "@/components/Icons";
+import {
+  containerClasses,
+  primaryActionClasses,
+  secondaryButtonClasses,
+  solidButtonClasses,
+} from "@/components/ui";
 import { activities } from "@/data/activities";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
 import { savedIdsNewestFirst } from "@/lib/saved";
@@ -19,15 +25,6 @@ const ACTIVITY_BY_ID = new Map(
   activities.map((activity) => [activity.id, activity]),
 );
 const VALID_ACTIVITY_IDS: ReadonlySet<string> = new Set(ACTIVITY_BY_ID.keys());
-
-const primaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-4 text-sm font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-
-const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-focus/50 hover:bg-surface active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-
-const primaryLinkClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-5 text-base font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function SavedScreen() {
   const { savedIds, removeSaved, pruneSaved } = useSavedActivities();
@@ -48,12 +45,10 @@ export function SavedScreen() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <header className="flex flex-col gap-3 rounded-3xl border border-line/50 bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8">
-        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          Saved
-        </h1>
-        <p className="max-w-lg text-lg leading-relaxed text-muted">
+    <main className={`${containerClasses} gap-8`}>
+      <header className="flex flex-col gap-4">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Saved</h1>
+        <p className="text-base leading-relaxed text-muted">
           Activities you kept for later, newest first.
         </p>
       </header>
@@ -75,58 +70,53 @@ export function SavedScreen() {
           </button>
         </section>
       ) : savedActivities.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-3xl border border-line/60 bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8">
-          <span
-            aria-hidden="true"
-            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-brand-pink/15 text-accent-ink shadow-sm"
-          >
-            <BookmarkIcon className="h-5 w-5" />
-          </span>
-          <p className="leading-relaxed text-muted">
+        <div className="flex flex-col items-start gap-4">
+          <BookmarkIcon className="h-6 w-6 text-primary" />
+          <p className="text-base leading-relaxed text-muted">
             Nothing saved yet. Tap Save on any suggestion to keep it here.
           </p>
-          <Link href="/" className={primaryLinkClasses}>
-            <SparklesIcon className="h-5 w-5" />
+          <Link href="/" className={primaryActionClasses}>
+            <SparklesIcon className="h-4 w-4" />
             Surprise me
           </Link>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-8">
           {savedActivities.map((activity) => {
             const titleId = `saved-activity-${activity.id}`;
             return (
               <li key={activity.id}>
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-3 rounded-3xl border border-line/60 bg-surface/70 p-5 shadow-card backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 hover:border-focus/40 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-6"
+                  className="flex flex-col gap-4"
                 >
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-semibold tracking-wide text-accent-ink">
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                    <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
                       <span
                         aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-primary"
+                        className="h-2 w-2 rounded-full bg-primary"
                       />
                       {CATEGORY_LABELS[activity.category]}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-line/60 bg-surface/80 px-2.5 py-1 text-xs font-medium text-muted">
-                      <ClockIcon className="h-3.5 w-3.5 text-muted" />
+                    <span className="inline-flex items-center gap-2 text-muted">
+                      <ClockIcon className="h-4 w-4" />
                       {activity.minutes} min
                     </span>
                   </div>
                   <h2
                     id={titleId}
-                    className="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+                    className="text-2xl font-bold tracking-tight text-ink"
                   >
                     {activity.title}
                   </h2>
-                  <p className="text-[15px] leading-relaxed text-muted">
+                  <p className="text-base leading-relaxed text-muted">
                     {activity.description}
                   </p>
-                  <div className="flex flex-wrap gap-2.5 pt-1">
+                  <div className="flex flex-wrap gap-4 pt-2">
                     <button
                       type="button"
                       onClick={() => setActiveActivity(activity)}
-                      className={primaryButtonClasses}
+                      className={solidButtonClasses}
                     >
                       <SparklesIcon className="h-4 w-4" />
                       Do it now

@@ -8,11 +8,11 @@ import {
 } from "@/lib/effects";
 
 describe("ambient ripple helpers", () => {
-  it("cycles through every glow colour in order", () => {
+  it("cycles through both glow colours in order", () => {
     expect(rippleColorFor(0)).toBe(RIPPLE_COLORS[0]);
     expect(rippleColorFor(1)).toBe(RIPPLE_COLORS[1]);
-    expect(rippleColorFor(RIPPLE_COLORS.length)).toBe(RIPPLE_COLORS[0]);
-    expect(rippleColorFor(RIPPLE_COLORS.length + 2)).toBe(RIPPLE_COLORS[2]);
+    expect(rippleColorFor(2)).toBe(RIPPLE_COLORS[0]);
+    expect(rippleColorFor(3)).toBe(RIPPLE_COLORS[1]);
   });
 
   it("caps the number of ripples that can exist at once", () => {

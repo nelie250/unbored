@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type RefObject } from "react";
 
 import { SparklesIcon } from "@/components/Icons";
+import { primaryActionClasses } from "@/components/ui";
 import type { PickerFilters } from "@/lib/picker";
 import {
   BUDGETS,
@@ -64,12 +65,24 @@ interface ChipProps {
   value: string;
   label: string;
   checked: boolean;
+  highlighted?: boolean;
   onSelect: () => void;
 }
 
-function Chip({ name, value, label, checked, onSelect }: ChipProps) {
+function Chip({
+  name,
+  value,
+  label,
+  checked,
+  highlighted = checked,
+  onSelect,
+}: ChipProps) {
+  const selectedClasses = highlighted
+    ? "bg-primary text-on-accent"
+    : "bg-chip text-ink hover:bg-surface/60";
+
   return (
-    <label className="cursor-pointer">
+    <label className="block h-full cursor-pointer">
       <input
         type="radio"
         name={name}
@@ -78,15 +91,18 @@ function Chip({ name, value, label, checked, onSelect }: ChipProps) {
         onChange={onSelect}
         className="peer sr-only"
       />
-      <span className="inline-flex min-h-11 items-center rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-medium text-ink transition-transform duration-150 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-primary peer-checked:to-brand-pink peer-checked:text-on-accent peer-checked:shadow-card peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas hover:border-focus/50 hover:bg-surface motion-reduce:transition-none">
+      <span
+        className={`flex min-h-12 w-full items-center justify-center rounded-full px-2 text-center text-xs font-medium transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas peer-focus-visible:outline-none motion-reduce:transition-none ${selectedClasses}`}
+      >
         {label}
       </span>
     </label>
   );
 }
 
-const chipGroupClasses = "flex flex-wrap gap-2";
-const legendClasses = "mb-3 text-base font-semibold text-ink";
+const gridThreeClasses = "grid grid-cols-3 gap-3";
+const gridFourClasses = "grid grid-cols-4 gap-2";
+const legendClasses = "text-base font-semibold text-ink";
 
 export interface PickFormProps {
   /** Answers the form starts with (from the URL). */
@@ -97,6 +113,17 @@ export interface PickFormProps {
 
 export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
   const [answers, setAnswers] = useState<PickerFilters>(initialFilters);
+  const [touched, setTouched] = useState<
+    Partial<Record<keyof PickerFilters, boolean>>
+  >({});
+
+  function selectAnswer<T extends keyof PickerFilters>(
+    name: T,
+    value: PickerFilters[T],
+  ) {
+    setAnswers((previous) => ({ ...previous, [name]: value }));
+    setTouched((previous) => ({ ...previous, [name]: true }));
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,19 +136,18 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       action="/pick"
       method="get"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6 rounded-3xl border border-line/60 bg-surface/70 p-5 shadow-card backdrop-blur-md sm:p-6"
+      className="flex flex-col gap-8"
     >
-      <fieldset className="min-w-0">
+      <fieldset className="flex min-w-0 flex-col gap-4">
         <legend className={legendClasses}>How are you feeling?</legend>
-        <div className={chipGroupClasses}>
+        <div className={gridThreeClasses}>
           <Chip
             name="mood"
             value="any"
             label="Any"
             checked={answers.mood === undefined}
-            onSelect={() =>
-              setAnswers((previous) => ({ ...previous, mood: undefined }))
-            }
+            highlighted={touched.mood === true && answers.mood === undefined}
+            onSelect={() => selectAnswer("mood", undefined)}
           />
           {MOOD_OPTIONS.map((option) => (
             <Chip
@@ -130,25 +156,22 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
               value={option.value}
               label={option.label}
               checked={answers.mood === option.value}
-              onSelect={() =>
-                setAnswers((previous) => ({ ...previous, mood: option.value }))
-              }
+              onSelect={() => selectAnswer("mood", option.value)}
             />
           ))}
         </div>
       </fieldset>
 
-      <fieldset className="min-w-0">
+      <fieldset className="flex min-w-0 flex-col gap-4">
         <legend className={legendClasses}>How much time do you have?</legend>
-        <div className={chipGroupClasses}>
+        <div className={gridThreeClasses}>
           <Chip
             name="time"
             value="any"
             label="Any"
             checked={answers.time === undefined}
-            onSelect={() =>
-              setAnswers((previous) => ({ ...previous, time: undefined }))
-            }
+            highlighted={touched.time === true && answers.time === undefined}
+            onSelect={() => selectAnswer("time", undefined)}
           />
           {TIME_OPTIONS.map((option) => (
             <Chip
@@ -157,25 +180,24 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
               value={String(option.value)}
               label={option.label}
               checked={answers.time === option.value}
-              onSelect={() =>
-                setAnswers((previous) => ({ ...previous, time: option.value }))
-              }
+              onSelect={() => selectAnswer("time", option.value)}
             />
           ))}
         </div>
       </fieldset>
 
-      <fieldset className="min-w-0">
+      <fieldset className="flex min-w-0 flex-col gap-4">
         <legend className={legendClasses}>Alone or with people?</legend>
-        <div className={chipGroupClasses}>
+        <div className={gridFourClasses}>
           <Chip
             name="social"
             value="any"
             label="Any"
             checked={answers.social === undefined}
-            onSelect={() =>
-              setAnswers((previous) => ({ ...previous, social: undefined }))
+            highlighted={
+              touched.social === true && answers.social === undefined
             }
+            onSelect={() => selectAnswer("social", undefined)}
           />
           {SOCIAL_OPTIONS.map((option) => (
             <Chip
@@ -184,28 +206,24 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
               value={option.value}
               label={option.label}
               checked={answers.social === option.value}
-              onSelect={() =>
-                setAnswers((previous) => ({
-                  ...previous,
-                  social: option.value,
-                }))
-              }
+              onSelect={() => selectAnswer("social", option.value)}
             />
           ))}
         </div>
       </fieldset>
 
-      <fieldset className="min-w-0">
+      <fieldset className="flex min-w-0 flex-col gap-4">
         <legend className={legendClasses}>What is your budget?</legend>
-        <div className={chipGroupClasses}>
+        <div className={gridThreeClasses}>
           <Chip
             name="budget"
             value="any"
             label="Any"
             checked={answers.budget === undefined}
-            onSelect={() =>
-              setAnswers((previous) => ({ ...previous, budget: undefined }))
+            highlighted={
+              touched.budget === true && answers.budget === undefined
             }
+            onSelect={() => selectAnswer("budget", undefined)}
           />
           {BUDGET_OPTIONS.map((option) => (
             <Chip
@@ -214,12 +232,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
               value={option.value}
               label={option.label}
               checked={answers.budget === option.value}
-              onSelect={() =>
-                setAnswers((previous) => ({
-                  ...previous,
-                  budget: option.value,
-                }))
-              }
+              onSelect={() => selectAnswer("budget", option.value)}
             />
           ))}
         </div>
@@ -227,9 +240,9 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
 
       <button
         type="submit"
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-5 text-base font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        className={`${primaryActionClasses} sticky bottom-0 z-20 w-full sm:static`}
       >
-        <SparklesIcon className="h-5 w-5" />
+        <SparklesIcon className="h-4 w-4" />
         Pick for me
       </button>
     </form>

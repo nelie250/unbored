@@ -52,7 +52,7 @@ describe("AmbientBackground", () => {
     expect(layer).not.toBeNull();
     expect(layer).toHaveAttribute("aria-hidden", "true");
     expect(layer).toHaveClass("pointer-events-none");
-    expect(document.querySelectorAll(".aurora-blob")).toHaveLength(4);
+    expect(document.querySelectorAll(".aurora-blob")).toHaveLength(2);
     expect(document.querySelector(".aurora-grain")).not.toBeNull();
   });
 
@@ -77,7 +77,7 @@ describe("AmbientBackground", () => {
       RIPPLE_COLORS[1],
     );
     expect(colored[2].style.getPropertyValue("--ripple-color")).toBe(
-      RIPPLE_COLORS[2],
+      RIPPLE_COLORS[0],
     );
   });
 

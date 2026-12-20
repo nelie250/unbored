@@ -2,11 +2,10 @@
 
 import { useEffect, useId, useRef } from "react";
 
-const cancelButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm transition-transform duration-150 hover:border-focus/50 hover:bg-surface focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none";
-
-const confirmButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-danger px-4 text-sm font-semibold text-on-danger shadow-sm transition-transform duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none";
+import {
+  dangerSolidButtonClasses,
+  secondaryButtonClasses,
+} from "@/components/ui";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -102,30 +101,27 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="flex w-full max-w-sm flex-col gap-3 rounded-3xl border border-line/60 bg-surface p-6 shadow-lift backdrop-blur-md sm:p-7"
+        className="flex w-full max-w-2xl flex-col gap-4 rounded-3xl border border-line bg-surface p-6 shadow-lift backdrop-blur-md sm:p-8"
       >
-        <h2
-          id={titleId}
-          className="text-lg font-semibold tracking-tight text-ink"
-        >
+        <h2 id={titleId} className="text-2xl font-bold tracking-tight text-ink">
           {title}
         </h2>
-        <p id={descriptionId} className="text-sm leading-relaxed text-muted">
+        <p id={descriptionId} className="text-base leading-relaxed text-muted">
           {description}
         </p>
-        <div className="flex flex-wrap justify-end gap-2.5 pt-2">
+        <div className="flex flex-wrap justify-end gap-4 pt-4">
           <button
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className={cancelButtonClasses}
+            className={secondaryButtonClasses}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={confirmButtonClasses}
+            className={dangerSolidButtonClasses}
           >
             {confirmLabel}
           </button>

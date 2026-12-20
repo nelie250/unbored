@@ -19,12 +19,7 @@ import {
   type Ripple,
 } from "@/lib/effects";
 
-const BLOBS = [
-  "aurora-blob--violet",
-  "aurora-blob--pink",
-  "aurora-blob--peach",
-  "aurora-blob--amber",
-] as const;
+const BLOBS = ["aurora-blob--violet", "aurora-blob--pink"] as const;
 
 function subscribeVisibility(onChange: () => void): () => void {
   document.addEventListener("visibilitychange", onChange);
@@ -40,10 +35,9 @@ function getServerHiddenSnapshot(): boolean {
 }
 
 /**
- * Decorative "sunset aurora" background. Four soft colour blobs drift on slow
- * CSS transform loops over a static gradient wash, with an inline-SVG grain
- * on top. Clicking or tapping anywhere spawns 3-ring ripples that cycle
- * through the glow colours.
+ * Decorative background with two soft corner glows drifting on slow CSS
+ * transform loops, plus very subtle inline-SVG grain. Clicking or tapping
+ * anywhere spawns thin, faint 3-ring ripples in the two glow colours.
  *
  * - Purely decorative: `pointer-events-none`, hidden from assistive tech.
  * - Caps concurrent ripples and clears their timers on unmount.
