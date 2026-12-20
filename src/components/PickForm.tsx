@@ -78,7 +78,7 @@ function Chip({ name, value, label, checked, onSelect }: ChipProps) {
         onChange={onSelect}
         className="peer sr-only"
       />
-      <span className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-stone-50 px-4 text-sm font-medium text-stone-800 transition-all duration-150 peer-checked:border-teal-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:shadow-md peer-checked:shadow-teal-800/20 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white hover:border-stone-400 hover:bg-stone-100 motion-reduce:transition-none">
+      <span className="inline-flex min-h-11 items-center rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-medium text-ink transition-transform duration-150 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-primary peer-checked:to-brand-pink peer-checked:text-on-accent peer-checked:shadow-card peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas hover:border-focus/50 hover:bg-surface motion-reduce:transition-none">
         {label}
       </span>
     </label>
@@ -86,7 +86,7 @@ function Chip({ name, value, label, checked, onSelect }: ChipProps) {
 }
 
 const chipGroupClasses = "flex flex-wrap gap-2";
-const legendClasses = "mb-3 text-base font-semibold text-stone-900";
+const legendClasses = "mb-3 text-base font-semibold text-ink";
 
 export interface PickFormProps {
   /** Answers the form starts with (from the URL). */
@@ -109,7 +109,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       action="/pick"
       method="get"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6 rounded-3xl border border-white/70 bg-white/85 p-5 shadow-xl ring-1 shadow-stone-900/[0.06] ring-stone-900/[0.03] backdrop-blur-sm sm:p-6"
+      className="flex flex-col gap-6 rounded-3xl border border-line/60 bg-surface/70 p-5 shadow-card backdrop-blur-md sm:p-6"
     >
       <fieldset className="min-w-0">
         <legend className={legendClasses}>How are you feeling?</legend>
@@ -227,7 +227,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
 
       <button
         type="submit"
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-teal-700 to-teal-800 px-5 text-base font-semibold text-white shadow-lg shadow-teal-900/25 transition-all duration-150 hover:-translate-y-0.5 hover:from-teal-800 hover:to-teal-900 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-5 text-base font-semibold text-on-accent shadow-card transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
         <SparklesIcon className="h-5 w-5" />
         Pick for me

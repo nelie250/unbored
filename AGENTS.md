@@ -63,7 +63,30 @@ Do not add any other dependency without asking the developer first.
 - Accessibility: semantic HTML, real `<button>`s, visible focus styles, labels on
   every form control, colour contrast AA, works with keyboard only.
 - Mobile-first layout; looks good from 360px wide up.
-- Calm, friendly visual style; stone/neutral base colours with one accent colour.
+- Visual style: warm, playful "Sunset aurora" palette. All colours live as
+  semantic tokens in `src/app/globals.css` (`@theme inline` + light/dark custom
+  properties); components use only those tokens (e.g. `bg-surface`, `text-ink`,
+  `text-muted`, `from-primary to-brand-pink`), never raw Tailwind palette
+  colours or hex values.
+  - Light "Morning" (default): cream base `#FFF7ED`, white surface at ~70%
+    opacity, ink `#1C1917`, muted `#57534E`.
+  - Dark "Night" (`prefers-color-scheme: dark`): deep plum base `#0F0A1F`,
+    surface `#1E1535` at ~70%, ink `#FAF5FF`, muted `#C4B5FD`.
+  - Primary action: violet `#7C3AED` to pink `#DB2777` gradient with white text.
+    Celebration/streak: amber `#F59E0B`. Background glows: violet `#A78BFA`,
+    pink `#F472B6`, peach `#FDBA74`, amber `#FBBF24`, sky `#7DD3FC`.
+  - Cards use translucent `bg-surface` with `backdrop-blur`, soft shadow
+    (`shadow-card`), `rounded-3xl`, and a thin gradient border on the active
+    card. Secondary buttons are outlined pills; primary buttons use the
+    gradient with a gentle hover lift and visible `ring-focus` focus rings.
+  - Animated background layers live in `AmbientBackground` / `globals.css`
+    (drifting blobs, grain, click ripples, confetti). Animate only transform
+    and opacity, pause when the tab is hidden, and turn everything off under
+    `prefers-reduced-motion: reduce` (static gradient only).
+  - Keep every text/background pair at WCAG AA (4.5:1 normal, 3:1 large/UI)
+    in both themes, including muted text over translucent cards. Functional
+    borders and focus rings need 3:1; small muted-text badges use
+    `bg-surface/80` so bright aurora patches cannot reduce their contrast.
 
 ## Data model (Phase 1)
 

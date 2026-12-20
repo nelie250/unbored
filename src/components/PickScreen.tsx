@@ -14,7 +14,7 @@ import {
 import type { PickerFilters } from "@/lib/picker";
 
 const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-800 shadow-sm shadow-stone-900/5 transition-all duration-150 hover:-translate-y-0.5 hover:border-stone-400 hover:bg-stone-50 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-line/70 bg-surface/70 px-4 text-sm font-semibold text-ink shadow-sm backdrop-blur-sm transition-transform duration-150 hover:-translate-y-0.5 hover:border-focus/50 hover:bg-surface active:translate-y-0 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export function PickScreen() {
   const router = useRouter();
@@ -59,11 +59,11 @@ export function PickScreen() {
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-stone-950 sm:text-4xl">
+      <header className="flex flex-col gap-3 rounded-3xl border border-line/50 bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8">
+        <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Help me pick
         </h1>
-        <p className="max-w-lg text-lg leading-relaxed text-stone-600">
+        <p className="max-w-lg text-lg leading-relaxed text-muted">
           Answer as many questions as you like and we will find something that
           fits. Every question is optional.
         </p>
@@ -84,7 +84,7 @@ export function PickScreen() {
         {result ? (
           <>
             {result.relaxed ? (
-              <p className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-sm text-amber-900">
+              <p className="rounded-2xl border border-brand-amber/45 bg-surface/80 px-4 py-3 text-sm text-streak-ink backdrop-blur-md">
                 Nothing matched exactly, so here&apos;s the closest idea.
               </p>
             ) : null}

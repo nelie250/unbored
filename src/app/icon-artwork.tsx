@@ -23,7 +23,7 @@ export function AppIconArtwork({
         position: "relative",
         overflow: "hidden",
         background:
-          "linear-gradient(145deg, #0f766e 0%, #115e59 55%, #134e4a 100%)",
+          "linear-gradient(145deg, #7c3aed 0%, #c026d3 50%, #db2777 100%)",
       }}
     >
       <div
@@ -46,7 +46,7 @@ export function AppIconArtwork({
           width: Math.round(size * 0.58),
           height: Math.round(size * 0.58),
           borderRadius: size,
-          background: "rgba(45, 212, 191, 0.22)",
+          background: "rgba(251, 191, 36, 0.28)",
           display: "flex",
         }}
       />
@@ -57,7 +57,7 @@ export function AppIconArtwork({
         />
         <path
           d="M48 38l2.7 6.8L57.5 47l-6.8 2.7L48 56.5l-2.7-6.8L38.5 47l6.8-2.7L48 38z"
-          fill="#99f6e4"
+          fill="#fde68a"
         />
       </svg>
     </div>
