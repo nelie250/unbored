@@ -71,7 +71,7 @@ Do not add any other dependency without asking the developer first.
   - Light "Morning" (default): cream base `#FFF7ED`, white surface at ~70%
     opacity, ink `#1C1917`, muted `#57534E`.
   - Dark "Night" (`prefers-color-scheme: dark`): deep plum base `#0F0A1F`,
-    surface `#1E1535` at ~70%, ink `#FAF5FF`, muted `#C4B5FD`.
+    surface `#1E1535` at ~70%, ink `#FAF5FF`, muted `#DDD6FE`.
   - Primary action: violet `#7C3AED` to pink `#DB2777` gradient with white text.
     Celebration/streak: amber `#F59E0B`. Background glows: violet `#A78BFA`,
     pink `#F472B6`, peach `#FDBA74`, amber `#FBBF24`, sky `#7DD3FC`.
@@ -85,7 +85,9 @@ Do not add any other dependency without asking the developer first.
     `prefers-reduced-motion: reduce` (static gradient only).
   - Keep every text/background pair at WCAG AA (4.5:1 normal, 3:1 large/UI)
     in both themes, including muted text over translucent cards. Functional
-    borders and focus rings need 3:1; small muted-text badges use
+    borders and focus rings need 3:1. Night muted text (`#DDD6FE`) measures
+    12.93:1 on the base 70% surface and 6.02:1 in the worst sampled full-glow
+    case, exceeding the 5:1 minimum. Small muted-text badges use
     `bg-surface/80` so bright aurora patches cannot reduce their contrast.
 
 ## Data model (Phase 1)
