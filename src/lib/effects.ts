@@ -7,10 +7,7 @@ export const MAX_RIPPLES = 4;
 export const RIPPLE_LIFETIME_MS = 2400;
 
 /** The two background glow colours, cycled in order. */
-export const RIPPLE_COLORS = [
-  "var(--color-glow-violet)",
-  "var(--color-glow-pink)",
-] as const;
+export const RIPPLE_COLORS = ["var(--glow-start)", "var(--glow-end)"] as const;
 
 export interface Ripple {
   id: number;

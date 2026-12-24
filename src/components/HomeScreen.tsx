@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { ActivityCard } from "@/components/ActivityCard";
+import { ActivityDeck } from "@/components/ActivityDeck";
 import { FlameIcon, SlidersIcon, SparklesIcon } from "@/components/Icons";
 import {
   containerClasses,
@@ -20,10 +21,10 @@ export function HomeScreen() {
     <main className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
-          <h1 className="text-6xl font-bold tracking-tight text-ink sm:text-7xl">
+          <h1 className="text-6xl font-extrabold tracking-tighter text-ink sm:text-8xl">
             Unbored
           </h1>
-          <p className="text-base leading-relaxed text-muted">
+          <p className="text-xl text-muted sm:text-2xl">
             Stop scrolling, start something.
           </p>
         </div>
@@ -49,7 +50,7 @@ export function HomeScreen() {
           </button>
           <Link
             href="/pick"
-            className={`${secondaryButtonClasses} w-full sm:w-auto`}
+            className={`${secondaryButtonClasses} min-h-16 w-full sm:w-auto`}
           >
             <SlidersIcon className="h-4 w-4" />
             Help me pick
@@ -69,9 +70,12 @@ export function HomeScreen() {
             onAnother={() => pick()}
           />
         ) : (
-          <p className="text-base leading-relaxed text-muted">
-            Press Surprise me and we will hand you something to do.
-          </p>
+          <>
+            <ActivityDeck />
+            <p className="text-center text-base leading-relaxed text-muted">
+              Press Surprise me and we will hand you something to do.
+            </p>
+          </>
         )}
       </section>
     </main>

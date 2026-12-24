@@ -19,7 +19,7 @@ import {
   type Ripple,
 } from "@/lib/effects";
 
-const BLOBS = ["aurora-blob--violet", "aurora-blob--pink"] as const;
+const BLOBS = ["aurora-blob--start", "aurora-blob--end"] as const;
 
 function subscribeVisibility(onChange: () => void): () => void {
   document.addEventListener("visibilitychange", onChange);

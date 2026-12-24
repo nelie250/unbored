@@ -1,8 +1,11 @@
 export const containerClasses =
   "mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12";
 
+export const pageTitleClasses =
+  "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl";
+
 export const primaryActionClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-brand-pink px-6 text-base font-semibold text-on-accent transition-transform duration-150 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "inline-flex min-h-16 items-center justify-center gap-2 rounded-full bg-action px-8 text-base font-bold text-on-action transition-transform duration-150 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export const solidButtonClasses =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-on-accent transition-transform duration-150 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
@@ -17,4 +20,4 @@ export const dangerSolidButtonClasses =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-danger px-6 text-base font-semibold text-on-danger transition-transform duration-150 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 export const cardClasses =
-  "activity-card relative flex flex-col gap-6 overflow-hidden rounded-3xl border border-line bg-surface/70 p-6 shadow-card backdrop-blur-md sm:p-8";
+  "activity-card tone-card relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-tone p-6 shadow-card sm:p-8";

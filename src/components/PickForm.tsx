@@ -92,7 +92,7 @@ function Chip({
         className="peer sr-only"
       />
       <span
-        className={`flex min-h-12 w-full items-center justify-center rounded-full px-2 text-center text-xs font-medium transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas peer-focus-visible:outline-none motion-reduce:transition-none ${selectedClasses}`}
+        className={`flex min-h-12 w-full items-center justify-center rounded-full px-2 text-center text-sm font-medium transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas peer-focus-visible:outline-none motion-reduce:transition-none ${selectedClasses}`}
       >
         {label}
       </span>
@@ -101,7 +101,7 @@ function Chip({
 }
 
 const gridThreeClasses = "grid grid-cols-3 gap-3";
-const gridFourClasses = "grid grid-cols-4 gap-2";
+const gridFourClasses = "grid grid-cols-2 gap-3 sm:grid-cols-4";
 const legendClasses = "mb-4 text-base font-semibold text-ink";
 
 export interface PickFormProps {

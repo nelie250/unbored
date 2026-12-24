@@ -14,8 +14,8 @@ describe("web app manifest", () => {
   });
 
   it("uses the warm cream background and violet theme colour", () => {
-    expect(value.background_color).toBe("#fff7ed");
-    expect(value.theme_color).toBe("#7c3aed");
+    expect(value.background_color).toBe("#f6f8f4");
+    expect(value.theme_color).toBe("#0b6b4b");
   });
 
   it("lists 192, 512 and maskable PNG icons", () => {

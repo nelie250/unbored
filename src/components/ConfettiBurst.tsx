@@ -20,7 +20,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -150,
     delay: 0,
     size: 8,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
   },
   {
     x: -64,
@@ -28,7 +28,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 110,
     delay: 40,
     size: 4,
-    color: "var(--color-brand-pink)",
+    color: "var(--action)",
     round: true,
   },
   {
@@ -37,7 +37,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 210,
     delay: 90,
     size: 12,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
   },
   {
     x: -6,
@@ -45,7 +45,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -90,
     delay: 20,
     size: 8,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
     round: true,
   },
   {
@@ -54,7 +54,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 160,
     delay: 70,
     size: 8,
-    color: "var(--color-brand-pink)",
+    color: "var(--action)",
   },
   {
     x: 62,
@@ -62,7 +62,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -200,
     delay: 30,
     size: 4,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
     round: true,
   },
   {
@@ -71,7 +71,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 130,
     delay: 100,
     size: 12,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
   },
   {
     x: -112,
@@ -79,7 +79,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 240,
     delay: 60,
     size: 8,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
     round: true,
   },
   {
@@ -88,7 +88,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -120,
     delay: 10,
     size: 8,
-    color: "var(--color-brand-pink)",
+    color: "var(--action)",
   },
   {
     x: -84,
@@ -96,7 +96,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 190,
     delay: 120,
     size: 4,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
     round: true,
   },
   {
@@ -105,7 +105,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -170,
     delay: 50,
     size: 12,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
   },
   {
     x: -46,
@@ -113,7 +113,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 140,
     delay: 130,
     size: 8,
-    color: "var(--color-brand-pink)",
+    color: "var(--action)",
     round: true,
   },
   {
@@ -122,7 +122,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -220,
     delay: 80,
     size: 8,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
   },
   {
     x: -130,
@@ -130,7 +130,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 100,
     delay: 140,
     size: 4,
-    color: "var(--color-brand-pink)",
+    color: "var(--action)",
     round: true,
   },
   {
@@ -139,7 +139,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -140,
     delay: 110,
     size: 8,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
   },
   {
     x: -16,
@@ -147,7 +147,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 200,
     delay: 150,
     size: 4,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
     round: true,
   },
   {
@@ -156,7 +156,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: -160,
     delay: 90,
     size: 8,
-    color: "var(--color-brand-pink)",
+    color: "var(--action)",
   },
   {
     x: 72,
@@ -164,7 +164,7 @@ const PIECES: ConfettiPiece[] = [
     rotate: 220,
     delay: 160,
     size: 4,
-    color: "var(--color-primary)",
+    color: "var(--primary)",
     round: true,
   },
 ];

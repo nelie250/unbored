@@ -12,6 +12,7 @@ import {
 } from "@/components/Icons";
 import {
   containerClasses,
+  pageTitleClasses,
   primaryActionClasses,
   secondaryButtonClasses,
   solidButtonClasses,
@@ -47,7 +48,7 @@ export function SavedScreen() {
   return (
     <main className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Saved</h1>
+        <h1 className={pageTitleClasses}>Saved</h1>
         <p className="text-base leading-relaxed text-muted">
           Activities you kept for later, newest first.
         </p>
@@ -81,21 +82,20 @@ export function SavedScreen() {
           </Link>
         </div>
       ) : (
-        <ul className="flex flex-col gap-8">
+        <ul className="flex flex-col divide-y divide-line">
           {savedActivities.map((activity) => {
             const titleId = `saved-activity-${activity.id}`;
             return (
-              <li key={activity.id}>
+              <li key={activity.id} className="py-8 first:pt-0">
                 <article
                   aria-labelledby={titleId}
                   className="flex flex-col gap-4"
                 >
-                  <div className="flex flex-wrap items-center gap-4 text-xs">
-                    <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-primary"
-                      />
+                  <div className="flex flex-wrap items-center gap-4 text-sm">
+                    <span
+                      data-tone={activity.category}
+                      className="rounded-full bg-tone px-3 py-1 font-semibold text-tone-ink"
+                    >
                       {CATEGORY_LABELS[activity.category]}
                     </span>
                     <span className="inline-flex items-center gap-2 text-muted">

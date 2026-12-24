@@ -5,7 +5,11 @@ import { useEffect, useRef } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { PickForm } from "@/components/PickForm";
-import { containerClasses, secondaryButtonClasses } from "@/components/ui";
+import {
+  containerClasses,
+  pageTitleClasses,
+  secondaryButtonClasses,
+} from "@/components/ui";
 import { useActivityPicker } from "@/hooks/useActivityPicker";
 import {
   filtersToQueryString,
@@ -58,9 +62,7 @@ export function PickScreen() {
   return (
     <main className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
-          Help me pick
-        </h1>
+        <h1 className={pageTitleClasses}>Help me pick</h1>
         <p className="text-base leading-relaxed text-muted">
           Answer as many questions as you like and we will find something that
           fits. Every question is optional.

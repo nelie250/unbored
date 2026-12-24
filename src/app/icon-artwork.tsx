@@ -22,7 +22,7 @@ export function AppIconArtwork({
         justifyContent: "center",
         position: "relative",
         overflow: "hidden",
-        background: "#7c3aed",
+        background: "#ffc82e",
       }}
     >
       <div
@@ -33,7 +33,7 @@ export function AppIconArtwork({
           width: glowSize,
           height: glowSize,
           borderRadius: size,
-          background: "rgba(255, 255, 255, 0.10)",
+          background: "rgba(255, 255, 255, 0.28)",
           display: "flex",
         }}
       />
@@ -45,18 +45,18 @@ export function AppIconArtwork({
           width: Math.round(size * 0.58),
           height: Math.round(size * 0.58),
           borderRadius: size,
-          background: "rgba(219, 39, 119, 0.28)",
+          background: "rgba(255, 255, 255, 0.18)",
           display: "flex",
         }}
       />
       <svg width={markSize} height={markSize} viewBox="0 0 64 64" fill="none">
         <path
           d="M27 5l5.2 14.8L47 25l-14.8 5.2L27 45l-5.2-14.8L7 25l14.8-5.2L27 5z"
-          fill="#ffffff"
+          fill="#12241c"
         />
         <path
           d="M48 38l2.7 6.8L57.5 47l-6.8 2.7L48 56.5l-2.7-6.8L38.5 47l6.8-2.7L48 38z"
-          fill="#f472b6"
+          fill="#0b6b4b"
         />
       </svg>
     </div>

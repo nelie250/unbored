@@ -18,6 +18,7 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { useHistory } from "@/hooks/useHistory";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
+import { CATEGORY_LABELS } from "@/lib/categories";
 import { cardStatusReducer } from "@/lib/cardState";
 import { formatStreakMessage } from "@/lib/streak";
 import {
@@ -26,17 +27,9 @@ import {
   formatSpokenTime,
   formatTime,
 } from "@/lib/timer";
-import type { Activity, Category } from "@/types/activity";
+import type { Activity } from "@/types/activity";
 
-export const CATEGORY_LABELS: Record<Category, string> = {
-  create: "Create",
-  learn: "Learn",
-  move: "Move",
-  connect: "Connect",
-  explore: "Explore",
-  relax: "Relax",
-  help: "Help",
-};
+export { CATEGORY_LABELS };
 
 const ADD_TIME_MINUTES = 5;
 const CONFETTI_LIFETIME_MS = 1400;
@@ -193,9 +186,13 @@ export function ActivityCard({
   }
 
   return (
-    <article data-status={status} className={cardClasses}>
+    <article
+      data-status={status}
+      data-tone={activity.category}
+      className={cardClasses}
+    >
       {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
-      <div className="flex flex-wrap items-center gap-4 text-xs">
+      <div className="flex flex-wrap items-center gap-4 text-sm">
         <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
           <span
             aria-hidden="true"
@@ -208,7 +205,7 @@ export function ActivityCard({
           {activity.minutes} min
         </span>
       </div>
-      <h2 className="text-2xl font-bold tracking-tight text-ink">
+      <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl">
         {activity.title}
       </h2>
       <p className="text-base leading-relaxed text-muted">

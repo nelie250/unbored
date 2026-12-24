@@ -12,6 +12,7 @@ import {
 } from "@/components/Icons";
 import {
   containerClasses,
+  pageTitleClasses,
   dangerButtonClasses,
   primaryActionClasses,
 } from "@/components/ui";
@@ -44,7 +45,7 @@ export function HistoryScreen() {
   return (
     <main className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">History</h1>
+        <h1 className={pageTitleClasses}>History</h1>
         <p className="text-base leading-relaxed text-muted">
           Everything you have finished, newest first.
         </p>
@@ -64,7 +65,7 @@ export function HistoryScreen() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs font-medium text-muted">
+            <p className="text-sm font-medium text-muted">
               {entries.length}{" "}
               {entries.length === 1
                 ? "activity completed"
@@ -101,12 +102,10 @@ export function HistoryScreen() {
                         <p className="text-base font-semibold text-ink">
                           {titleForActivity(entry.activityId)}
                         </p>
-                        <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
                           <span>{entry.minutesSpent} min</span>
                           {entry.finishedEarly ? (
-                            <span className="text-xs text-muted">
-                              Finished early
-                            </span>
+                            <span>Finished early</span>
                           ) : null}
                         </div>
                       </div>

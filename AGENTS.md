@@ -63,51 +63,38 @@ Do not add any other dependency without asking the developer first.
 - Accessibility: semantic HTML, real `<button>`s, visible focus styles, labels on
   every form control, colour contrast AA, works with keyboard only.
 - Mobile-first layout; looks good from 360px wide up.
-- Visual style: clean, calm "Sunset aurora" hierarchy. Keep the semantic
-  palette tokens in `src/app/globals.css` (`@theme inline` + light/dark custom
-  properties); components use only those tokens, never raw Tailwind palette
-  colours or hex values.
-  - Light "Morning" (default): cream base `#FFF7ED`, white surface at ~70%
-    opacity, ink `#1C1917`, muted `#57534E`.
-  - Dark "Night" (`prefers-color-scheme: dark`): deep plum base `#0F0A1F`,
-    surface `#1E1535` at ~70%, ink `#FAF5FF`, muted `#DDD6FE`.
-  - One gradient per screen, reserved for the `Surprise me` / `Pick for me`
-    action (violet `#7C3AED` to pink `#DB2777`, white text). Every other
-    control, logo, nav item, headline, chip, card and icon uses solid colours.
-    The Home headline uses solid `text-ink`: white in Night and dark ink in
-    Morning so it remains readable in both themes.
-  - At most one card per screen: the activity card. Hero, intro text, hints,
-    empty states, lists and footer sit directly on the background. No dashed
-    boxes, nested cards or gradient card borders.
-  - Background uses only two glows: violet in the top-left and pink in the
-    bottom-right, mostly off-screen at low opacity so they never overlap in
-    the middle. No peach, amber or sky glows; amber is only the small streak
-    accent. Keep grain very subtle and click ripples thin and faint.
-  - Borders are hairline 1px `border-line`: black at ~8% in Morning and white
-    at ~10% in Night. No thick outlines on chips or buttons; focus rings stay
-    visible in both themes.
-  - Use only the 4/8/12/16/24/32/48/64px spacing scale (Tailwind 1/2/3/4/6/8/
-    12/16) and the 12/16/24/48/60/72px type scale (`text-xs`, `text-base`,
-    `text-2xl`, `text-5xl`, `text-6xl`, `text-7xl`).
-  - Use one `max-w-2xl` container for nav and content. Brand is left, links
-    right; the active link is solid text plus a small dot/underline, not a
-    gradient pill.
-  - Home has a large solid headline, tagline and two actions, with no eyebrow
-    or dashed placeholder. A picked activity is the single card with a short
-    fade/slide-in, disabled for reduced motion. Pick uses plain question
-    sections, 3x2 mood/time grids, one-row people/budget grids, subtle filled
-    unselected chips and solid violet selected chips; `Any` is not highlighted
-    by default. On mobile, `Pick for me` is a sticky full-width button. Saved
-    and History use plain lists, not cards.
-  - Animated background layers live in `AmbientBackground` / `globals.css`.
-    Animate only transform and opacity, pause when the tab is hidden, and use
-    a static two-glow gradient under `prefers-reduced-motion: reduce`.
-  - Keep text at WCAG AA (4.5:1 normal, 3:1 large text) in both themes. Night
-    muted text (`#DDD6FE`) measures 12.93:1 on the base 70% surface and 11.62:1
-    over the two-glow card treatment; Morning muted text measures 7.51:1 and
-    7.17:1 respectively. Selected chip text is 5.70:1 on solid violet. Hairline
-    borders are decorative and are not relied on for 3:1 UI contrast; focus
-    rings and solid control fills provide the accessible boundaries.
+- Visual style: bright, playful and uncluttered. A calm neutral page, one yellow
+  action, and solid-colour activity cards. Tokens live in
+  `src/app/globals.css` (`@theme inline` + light/dark custom properties);
+  components use only those tokens, never raw palette colours or hex values.
+  - Light "Morning" (default): canvas `#F6F8F4`, ink `#12241C`, muted
+    `#4C5F55`, deep green `primary` `#0B6B4B`.
+  - Dark "Night" (`prefers-color-scheme: dark`): canvas `#0C1512`, ink
+    `#EFF6F1`, muted `#A8BBB1`, mint `primary` `#5FD8A4`.
+  - No gradients on controls or text. `action` yellow `#FFC82E` with dark text
+    is reserved for `Surprise me` / `Pick for me` and the logo mark; selected
+    chips and other solid controls use `primary`.
+  - Each category has one solid `tone`, set with `data-tone`. Coloured cards add
+    `.tone-card`, which switches the text and button tokens to dark ink in both
+    themes.
+  - At most one real card per screen: the activity card. Before the first pick,
+    Home shows the decorative `ActivityDeck` in its place. Saved and History are
+    plain lists with hairline dividers; Saved uses small tone tags. No dashed
+    boxes or nested cards.
+  - Background: two faint corner glows (`glow-start`, `glow-end`), mostly
+    off-screen and never meeting in the middle. Grain and ripples stay faint.
+  - Hairline 1px `border-line` borders only; focus rings stay visible.
+  - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
+    `text-8xl`; `text-xs` is for the footer and notices only.
+  - One `max-w-2xl` container for nav and content. Nav stays on one row; below
+    `sm` the brand shows only its mark. The active link has a small underline.
+  - Pick uses plain question sections and even chip grids with no chip alone on
+    a row; `Any` is not highlighted by default. On mobile, `Pick for me` is a
+    sticky full-width button.
+  - Animate only transform and opacity, pause when the tab is hidden, and turn
+    motion off under `prefers-reduced-motion: reduce`.
+  - Keep text at WCAG AA (4.5:1 normal, 3:1 large text) in both themes and on
+    every category tone.
 
 ## Data model (Phase 1)
 

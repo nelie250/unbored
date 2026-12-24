@@ -12,7 +12,10 @@
   --color-line: var(--line);
   --color-chip: var(--chip);
   --color-primary: var(--primary);
-  --color-brand-pink: var(--brand-pink);
+  --color-action: var(--action);
+  --color-on-action: var(--on-action);
+  --color-tone: var(--tone);
+  --color-tone-ink: var(--tone-ink);
   --color-brand-amber: var(--brand-amber);
   --color-accent-ink: var(--accent-ink);
   --color-streak-ink: var(--streak-ink);
@@ -21,68 +24,114 @@
   --color-focus: var(--focus);
   --color-on-accent: var(--on-accent);
   --color-on-danger: var(--on-danger);
-  --color-glow-violet: var(--glow-violet);
-  --color-glow-pink: var(--glow-pink);
+  --color-glow-start: var(--glow-start);
+  --color-glow-end: var(--glow-end);
 
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
 }
 
-/* "Morning" — warm cream with restrained ink and hairline details. */
+/* "Morning": crisp, faintly green neutrals with a deep green accent. */
 :root {
   color-scheme: light;
 
-  --canvas: #fff7ed;
+  --canvas: #f6f8f4;
   --surface: #ffffff;
-  --ink: #1c1917;
-  --muted: #57534e;
-  --line: rgb(0 0 0 / 0.08);
-  --chip: rgb(28 25 23 / 0.06);
+  --ink: #12241c;
+  --muted: #4c5f55;
+  --line: rgb(18 36 28 / 0.1);
+  --chip: #e5ece5;
 
-  --primary: #7c3aed;
-  --brand-pink: #db2777;
-  --brand-amber: #f59e0b;
-  --accent-ink: #5b21b6;
-  --streak-ink: #7c2d12;
-  --danger: #b91c1c;
-  --on-danger: #ffffff;
-  --scrim: rgb(28 25 23 / 0.45);
-  --focus: #7c3aed;
+  --primary: #0b6b4b;
   --on-accent: #ffffff;
+  --action: #ffc82e;
+  --on-action: #12241c;
+  --brand-amber: #e08a00;
+  --accent-ink: #0b6b4b;
+  --streak-ink: #7a4300;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --scrim: rgb(18 36 28 / 0.45);
+  --focus: #0b6b4b;
 
-  --glow-violet: #a78bfa;
-  --glow-pink: #f472b6;
+  --tone: #8fe0cf;
+  --tone-ink: #12241c;
 
-  --card-shadow: 0 24px 48px -24px rgb(76 29 149 / 0.28);
-  --lift-shadow: 0 24px 48px -24px rgb(219 39 119 / 0.35);
+  --glow-start: #3dae7f;
+  --glow-end: #e0a800;
+
+  --card-shadow: 0 24px 48px -24px rgb(18 36 28 / 0.35);
+  --lift-shadow: 0 24px 48px -24px rgb(18 36 28 / 0.45);
   --blob-opacity: 0.16;
-  --grain-opacity: 0.08;
+  --grain-opacity: 0.04;
 }
 
-/* "Night" — deep plum with two restrained corner glows. */
+/* "Night": near-black green with a mint accent. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
-    --canvas: #0f0a1f;
-    --surface: #1e1535;
-    --ink: #faf5ff;
-    --muted: #ddd6fe;
+    --canvas: #0c1512;
+    --surface: #16231e;
+    --ink: #eff6f1;
+    --muted: #a8bbb1;
     --line: rgb(255 255 255 / 0.1);
-    --chip: rgb(255 255 255 / 0.06);
+    --chip: #1d2c26;
 
-    --accent-ink: #ddd6fe;
-    --streak-ink: #fde68a;
-    --danger: #fecaca;
-    --on-danger: #2e0a0a;
-    --scrim: rgb(5 2 12 / 0.65);
-    --focus: #a78bfa;
+    --primary: #5fd8a4;
+    --on-accent: #06231a;
+    --brand-amber: #ffc82e;
+    --accent-ink: #5fd8a4;
+    --streak-ink: #ffdb7a;
+    --danger: #ffb4ab;
+    --on-danger: #3b0906;
+    --scrim: rgb(4 9 7 / 0.7);
+    --focus: #5fd8a4;
+
+    --glow-start: #2fa37a;
+    --glow-end: #2b8fa3;
 
     --card-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
-    --lift-shadow: 0 24px 48px -24px rgb(167 139 250 / 0.35);
-    --blob-opacity: 0.24;
-    --grain-opacity: 0.06;
+    --lift-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.8);
+    --blob-opacity: 0.2;
   }
+}
+
+/* One solid colour per activity category, shared by both themes. */
+[data-tone="create"] {
+  --tone: #ffb3a7;
+}
+[data-tone="learn"] {
+  --tone: #b4ccff;
+}
+[data-tone="move"] {
+  --tone: #c5e86c;
+}
+[data-tone="connect"] {
+  --tone: #ffc2dd;
+}
+[data-tone="explore"] {
+  --tone: #8fe0cf;
+}
+[data-tone="relax"] {
+  --tone: #cfc3ff;
+}
+[data-tone="help"] {
+  --tone: #ffd98a;
+}
+
+/* Coloured cards are light in both themes, so they carry dark-ink tokens. */
+.tone-card {
+  --canvas: var(--tone);
+  --surface: #ffffff;
+  --ink: #12241c;
+  --muted: #33443b;
+  --line: rgb(18 36 28 / 0.16);
+  --chip: rgb(255 255 255 / 0.45);
+  --primary: #12241c;
+  --on-accent: #ffffff;
+  --accent-ink: #12241c;
+  --focus: #12241c;
 }
 
 html {
@@ -127,8 +176,8 @@ body::before {
   animation-direction: alternate;
 }
 
-.aurora-blob--violet {
-  --blob-color: var(--glow-violet);
+.aurora-blob--start {
+  --blob-color: var(--glow-start);
   --blob-duration: 48s;
   width: 40vmax;
   height: 40vmax;
@@ -137,8 +186,8 @@ body::before {
   animation-name: aurora-drift-a;
 }
 
-.aurora-blob--pink {
-  --blob-color: var(--glow-pink);
+.aurora-blob--end {
+  --blob-color: var(--glow-end);
   --blob-duration: 56s;
   width: 40vmax;
   height: 40vmax;
@@ -192,14 +241,14 @@ html[data-paused="true"] .confetti-piece {
 
 .aurora-ripple__ring {
   position: absolute;
-  top: -8px;
-  left: -8px;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--ripple-color, var(--glow-violet));
+  top: -112px;
+  left: -112px;
+  width: 224px;
+  height: 224px;
+  border: 1px solid var(--ripple-color, var(--glow-start));
   border-radius: 9999px;
   opacity: 0;
-  transform: scale(0.25);
+  transform: scale(0.02);
   animation: aurora-ripple 2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
@@ -214,14 +263,14 @@ html[data-paused="true"] .confetti-piece {
 @keyframes aurora-ripple {
   0% {
     opacity: 0;
-    transform: scale(0.25);
+    transform: scale(0.02);
   }
   12% {
     opacity: 0.35;
   }
   100% {
     opacity: 0;
-    transform: scale(14);
+    transform: scale(1);
   }
 }
 
@@ -243,7 +292,7 @@ html[data-paused="true"] .confetti-piece {
   width: 8px;
   height: 8px;
   border-radius: 4px;
-  background-color: var(--confetti-color, var(--glow-violet));
+  background-color: var(--confetti-color, var(--glow-start));
   opacity: 0;
   animation: confetti-burst 1.2s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
   animation-delay: var(--confetti-delay, 0ms);
@@ -275,17 +324,17 @@ html[data-paused="true"] .confetti-piece {
 
 /* The activity card enters gently; reduced motion disables this animation. */
 .activity-card {
-  animation: activity-enter 240ms ease-out both;
+  animation: activity-enter 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 @keyframes activity-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(24px) rotate(-2deg);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -303,12 +352,12 @@ html[data-paused="true"] .confetti-piece {
     background-image:
       radial-gradient(
         40vmax 40vmax at 0% 0%,
-        color-mix(in srgb, var(--glow-violet) 16%, transparent),
+        color-mix(in srgb, var(--glow-start) 16%, transparent),
         transparent 70%
       ),
       radial-gradient(
         40vmax 40vmax at 100% 100%,
-        color-mix(in srgb, var(--glow-pink) 16%, transparent),
+        color-mix(in srgb, var(--glow-end) 16%, transparent),
         transparent 70%
       );
     background-repeat: no-repeat;
