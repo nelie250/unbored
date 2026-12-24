@@ -102,7 +102,7 @@ function Chip({
 
 const gridThreeClasses = "grid grid-cols-3 gap-3";
 const gridFourClasses = "grid grid-cols-4 gap-2";
-const legendClasses = "text-base font-semibold text-ink";
+const legendClasses = "mb-4 text-base font-semibold text-ink";
 
 export interface PickFormProps {
   /** Answers the form starts with (from the URL). */
@@ -138,7 +138,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       onSubmit={handleSubmit}
       className="flex flex-col gap-8"
     >
-      <fieldset className="flex min-w-0 flex-col gap-4">
+      <fieldset className="min-w-0">
         <legend className={legendClasses}>How are you feeling?</legend>
         <div className={gridThreeClasses}>
           <Chip
@@ -162,7 +162,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
         </div>
       </fieldset>
 
-      <fieldset className="flex min-w-0 flex-col gap-4">
+      <fieldset className="min-w-0">
         <legend className={legendClasses}>How much time do you have?</legend>
         <div className={gridThreeClasses}>
           <Chip
@@ -186,7 +186,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
         </div>
       </fieldset>
 
-      <fieldset className="flex min-w-0 flex-col gap-4">
+      <fieldset className="min-w-0">
         <legend className={legendClasses}>Alone or with people?</legend>
         <div className={gridFourClasses}>
           <Chip
@@ -212,7 +212,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
         </div>
       </fieldset>
 
-      <fieldset className="flex min-w-0 flex-col gap-4">
+      <fieldset className="min-w-0">
         <legend className={legendClasses}>What is your budget?</legend>
         <div className={gridThreeClasses}>
           <Chip
