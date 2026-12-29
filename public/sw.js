@@ -4,7 +4,7 @@ const CACHE_PREFIX = "unbored-";
 const CACHE_VERSION = "v1";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
-const APP_SHELL_URLS = ["/", "/pick", "/saved", "/history", OFFLINE_URL];
+const APP_SHELL_URLS = ["/", "/pick", "/saved", "/history", "/unwind", OFFLINE_URL];
 const ICON_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
