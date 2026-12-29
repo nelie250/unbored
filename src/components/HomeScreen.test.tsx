@@ -73,6 +73,10 @@ describe("HomeScreen", () => {
       "href",
       "/pick",
     );
+    expect(screen.getByRole("link", { name: "Unwind" })).toHaveAttribute(
+      "href",
+      "/unwind",
+    );
     expect(
       screen.queryByRole("button", { name: "Skip" }),
     ).not.toBeInTheDocument();
