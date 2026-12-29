@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 
+import { CategoryArt } from "@/components/CategoryArt";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import {
   BookmarkIcon,
@@ -192,18 +193,24 @@ export function ActivityCard({
       className={cardClasses}
     >
       {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
-      <div className="flex flex-wrap items-center gap-4 text-sm">
-        <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-primary"
-          />
-          {CATEGORY_LABELS[activity.category]}
-        </span>
-        <span className="inline-flex items-center gap-2 text-muted">
-          <ClockIcon className="h-4 w-4" />
-          {activity.minutes} min
-        </span>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-primary"
+            />
+            {CATEGORY_LABELS[activity.category]}
+          </span>
+          <span className="inline-flex items-center gap-2 text-muted">
+            <ClockIcon className="h-4 w-4" />
+            {activity.minutes} min
+          </span>
+        </div>
+        <CategoryArt
+          category={activity.category}
+          className="h-14 w-14 shrink-0 sm:h-18 sm:w-18"
+        />
       </div>
       <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl">
         {activity.title}
