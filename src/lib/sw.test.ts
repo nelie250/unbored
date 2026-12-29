@@ -69,7 +69,14 @@ describe("cachingStrategyForUrl", () => {
 describe("service worker cache constants", () => {
   it("pre-caches every app shell page and the offline fallback", () => {
     expect(APP_SHELL_URLS).toEqual(
-      expect.arrayContaining(["/", "/pick", "/saved", "/history", "/offline"]),
+      expect.arrayContaining([
+        "/",
+        "/pick",
+        "/saved",
+        "/history",
+        "/unwind",
+        "/offline",
+      ]),
     );
     expect(APP_SHELL_URLS).toContain(OFFLINE_URL);
     expect(CACHE_NAME).toMatch(/^unbored-v\d+$/);
