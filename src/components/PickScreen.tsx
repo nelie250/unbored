@@ -64,8 +64,7 @@ export function PickScreen() {
       <header className="flex flex-col gap-4">
         <h1 className={pageTitleClasses}>Help me pick</h1>
         <p className="text-base leading-relaxed text-muted">
-          Answer as many questions as you like and we will find something that
-          fits. Every question is optional.
+          Answer what you like. Every question is optional.
         </p>
       </header>
 
