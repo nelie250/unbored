@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
       "Stop scrolling, start something. Get a random activity or let Unbored help you pick one.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f6f8f4",
+    background_color: "#d6f1e1",
     theme_color: "#0b6b4b",
     icons: [
       {
