@@ -4,7 +4,13 @@ import Link from "next/link";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { ActivityDeck } from "@/components/ActivityDeck";
-import { FlameIcon, SlidersIcon, SparklesIcon } from "@/components/Icons";
+import {
+  FlameIcon,
+  FlowerIcon,
+  SlidersIcon,
+  SparklesIcon,
+} from "@/components/Icons";
+import { MoodFace } from "@/components/MoodFace";
 import {
   containerClasses,
   primaryActionClasses,
@@ -22,7 +28,17 @@ export function HomeScreen() {
       <header className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <h1 className="text-6xl font-extrabold tracking-tighter text-ink sm:text-8xl">
-            Unbored
+            <span className="sr-only">Unbored</span>
+            {/* The "o" is bored until there is something to do. */}
+            <span aria-hidden="true" className="inline-flex items-baseline">
+              Unb
+              <MoodFace
+                key={result ? "happy" : "bored"}
+                face={result ? "happy" : "bored"}
+                className="face-pop mx-[0.03em] h-[0.6em] w-[0.6em] translate-y-[0.05em]"
+              />
+              red
+            </span>
           </h1>
           <p className="text-xl text-muted sm:text-2xl">
             Stop scrolling, start something.
@@ -54,6 +70,13 @@ export function HomeScreen() {
           >
             <SlidersIcon className="h-4 w-4" />
             Help me pick
+          </Link>
+          <Link
+            href="/unwind"
+            className={`${secondaryButtonClasses} min-h-16 w-full sm:w-auto`}
+          >
+            <FlowerIcon className="h-4 w-4" />
+            Unwind
           </Link>
         </div>
       </header>
