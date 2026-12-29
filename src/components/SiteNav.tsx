@@ -27,7 +27,7 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+    <header className="site-nav sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
         <span
           aria-hidden="true"
