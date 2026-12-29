@@ -43,6 +43,15 @@ export function SlidersIcon(props: IconProps) {
   );
 }
 
+export function FlowerIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="2.500" />
+      <path d="M12 9.5c-4-3-2.500-6.500 0-6.500s4 3.500 0 6.500zM12 14.500c-4 3-2.500 6.500 0 6.500s4-3.500 0-6.500zM9.500 12c-3-4-6.500-2.500-6.500 0s3.500 4 6.500 0zM14.500 12c3-4 6.500-2.500 6.500 0s-3.500 4-6.500 0z" />
+    </Icon>
+  );
+}
+
 export function ClockIcon(props: IconProps) {
   return (
     <Icon {...props}>
