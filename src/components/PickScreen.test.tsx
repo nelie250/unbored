@@ -121,7 +121,7 @@ describe("PickScreen", () => {
 
     const social = group("Alone or with people?");
     expect(within(social).getByRole("radio", { name: "Any" })).toBeChecked();
-    for (const label of ["Alone", "With people", "Either"]) {
+    for (const label of ["Alone", "With people"]) {
       expect(
         within(social).getByRole("radio", { name: label }),
       ).not.toBeChecked();
@@ -233,6 +233,20 @@ describe("PickScreen", () => {
     expect(["with-people", "either"]).toContain(activity.social);
     expect(activity.budget).toBe("free");
     expect(screen.queryByText(RELAXED_NOTE)).not.toBeInTheDocument();
+  });
+
+  it("shows Any for an older shared link that uses social=either", async () => {
+    nav.go("/pick?mood=tired&social=either");
+    render(<PickScreen />);
+
+    expect(
+      await screen.findByRole("heading", { level: 2 }),
+    ).toBeInTheDocument();
+    const social = group("Alone or with people?");
+    expect(within(social).getByRole("radio", { name: "Any" })).toBeChecked();
+    expect(
+      within(social).queryByRole("radio", { name: "Either" }),
+    ).not.toBeInTheDocument();
   });
 
   it("ignores invalid URL params and keeps Any selected", () => {
