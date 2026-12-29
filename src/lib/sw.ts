@@ -8,6 +8,7 @@ export const APP_SHELL_URLS = [
   "/pick",
   "/saved",
   "/history",
+  "/unwind",
   "/offline",
 ] as const;
 
