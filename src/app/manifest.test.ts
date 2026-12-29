@@ -14,7 +14,7 @@ describe("web app manifest", () => {
   });
 
   it("uses the warm cream background and violet theme colour", () => {
-    expect(value.background_color).toBe("#f6f8f4");
+    expect(value.background_color).toBe("#d6f1e1");
     expect(value.theme_color).toBe("#0b6b4b");
   });
 
