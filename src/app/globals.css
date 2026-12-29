@@ -26,21 +26,24 @@
   --color-on-danger: var(--on-danger);
   --color-glow-start: var(--glow-start);
   --color-glow-end: var(--glow-end);
+  --color-scene-near: var(--scene-near);
+  --color-scene-far: var(--scene-far);
+  --color-art-paper: var(--art-paper);
 
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
 }
 
-/* "Morning": crisp, faintly green neutrals with a deep green accent. */
+/* "Morning": fresh mint with a deep green accent. */
 :root {
   color-scheme: light;
 
-  --canvas: #f6f8f4;
+  --canvas: #d6f1e1;
   --surface: #ffffff;
   --ink: #12241c;
-  --muted: #4c5f55;
-  --line: rgb(18 36 28 / 0.1);
-  --chip: #e5ece5;
+  --muted: #3d5347;
+  --line: rgb(18 36 28 / 0.14);
+  --chip: #bfe3cf;
 
   --primary: #0b6b4b;
   --on-accent: #ffffff;
@@ -62,21 +65,23 @@
 
   --card-shadow: 0 24px 48px -24px rgb(18 36 28 / 0.35);
   --lift-shadow: 0 24px 48px -24px rgb(18 36 28 / 0.45);
-  --blob-opacity: 0.16;
+  --scene-near: #b9e3ca;
+  --scene-far: #c8ead6;
+  --art-paper: #ffffff;
   --grain-opacity: 0.04;
 }
 
-/* "Night": near-black green with a mint accent. */
+/* "Night": rich forest green with a mint accent. */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
-    --canvas: #0c1512;
-    --surface: #16231e;
+    --canvas: #0f3a2d;
+    --surface: #174a3b;
     --ink: #eff6f1;
-    --muted: #a8bbb1;
-    --line: rgb(255 255 255 / 0.1);
-    --chip: #1d2c26;
+    --muted: #bdd6c9;
+    --line: rgb(255 255 255 / 0.16);
+    --chip: #1c5444;
 
     --primary: #5fd8a4;
     --on-accent: #06231a;
@@ -93,7 +98,8 @@
 
     --card-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
     --lift-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.8);
-    --blob-opacity: 0.2;
+    --scene-near: #0a2c22;
+    --scene-far: #154838;
   }
 }
 
@@ -134,6 +140,34 @@
   --focus: #12241c;
 }
 
+/* Unwind is always a night scene, so the light can glow. */
+.unwind-scene {
+  --canvas: #061c17;
+  --ink: #eff6f1;
+  --muted: #bdd6c9;
+  --line: rgb(255 255 255 / 0.2);
+  --chip: #14372d;
+  --surface: #1c5444;
+  --focus: #5fd8a4;
+}
+
+/* A soft shade, so lines of light never cross the words sharply. */
+.unwind-title {
+  --shade: color-mix(in srgb, var(--canvas) 72%, transparent);
+  background-color: var(--shade);
+  box-shadow: 0 0 20px 14px var(--shade);
+}
+
+/* It covers the page background, so do not spend frames drawing that. */
+body:has(.unwind-scene) :is(.aurora, .site-footer) {
+  display: none;
+}
+
+body:has(.unwind-scene) .site-nav {
+  background-color: var(--canvas);
+  backdrop-filter: none;
+}
+
 html {
   background-color: var(--canvas);
   scroll-behavior: smooth;
@@ -157,43 +191,45 @@ body::before {
 }
 
 /* ---------------------------------------------------------------------------
- * Two restrained corner glows. Only transform and opacity are animated.
+ * Background scene: two big flat circles, hills and floating stickers.
+ * Only transform and opacity are animated.
  * ------------------------------------------------------------------------- */
 
 .aurora-blob {
   position: absolute;
   border-radius: 9999px;
-  background-image: radial-gradient(
-    circle at 50% 50%,
-    var(--blob-color) 0%,
-    transparent 68%
-  );
-  opacity: var(--blob-opacity);
-  will-change: transform;
-  animation-duration: var(--blob-duration, 48s);
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
+  background-color: var(--scene-far);
+  animation: 24s ease-in-out infinite alternate;
 }
 
 .aurora-blob--start {
-  --blob-color: var(--glow-start);
-  --blob-duration: 48s;
-  width: 40vmax;
-  height: 40vmax;
-  top: -28vmax;
-  left: -28vmax;
+  width: 44vmax;
+  height: 44vmax;
+  top: -20vmax;
+  left: -18vmax;
   animation-name: aurora-drift-a;
 }
 
 .aurora-blob--end {
-  --blob-color: var(--glow-end);
-  --blob-duration: 56s;
-  width: 40vmax;
-  height: 40vmax;
-  right: -28vmax;
-  bottom: -28vmax;
+  width: 30vmax;
+  height: 30vmax;
+  top: 18vh;
+  right: -16vmax;
   animation-name: aurora-drift-b;
+}
+
+.sticker {
+  position: absolute;
+  animation: sticker-float 9s ease-in-out infinite alternate;
+}
+
+@keyframes sticker-float {
+  from {
+    transform: translateY(-10px) rotate(-7deg);
+  }
+  to {
+    transform: translateY(14px) rotate(7deg);
+  }
 }
 
 @keyframes aurora-drift-a {
@@ -201,7 +237,7 @@ body::before {
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    transform: translate3d(2vw, 2vh, 0) scale(1.04);
+    transform: translate3d(4vw, 3vh, 0) scale(1.08);
   }
 }
 
@@ -210,7 +246,7 @@ body::before {
     transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    transform: translate3d(-2vw, -2vh, 0) scale(1.04);
+    transform: translate3d(-4vw, -4vh, 0) scale(1.1);
   }
 }
 
@@ -227,6 +263,7 @@ body::before {
 
 /* Pause every looping layer while the tab is hidden. */
 html[data-paused="true"] .aurora-blob,
+html[data-paused="true"] .sticker,
 html[data-paused="true"] .aurora-ripple__ring,
 html[data-paused="true"] .confetti-piece {
   animation-play-state: paused;
@@ -322,19 +359,65 @@ html[data-paused="true"] .confetti-piece {
   }
 }
 
-/* The activity card enters gently; reduced motion disables this animation. */
+/* ---------------------------------------------------------------------------
+ * Entrances. They fill backwards only, so nothing keeps a transform afterwards.
+ * ------------------------------------------------------------------------- */
+
+/* A new activity turns over like a playing card. */
 .activity-card {
-  animation: activity-enter 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: activity-flip 520ms cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
 }
 
-@keyframes activity-enter {
+@keyframes activity-flip {
   from {
     opacity: 0;
-    transform: translateY(24px) rotate(-2deg);
+    transform: perspective(1200px) rotateY(-75deg) scale(0.92);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: perspective(1200px) rotateY(0deg) scale(1);
+  }
+}
+
+.page-enter {
+  animation: page-enter 360ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* The Home deck starts as one pile and fans out. */
+.deck-card {
+  animation: deck-fan 620ms cubic-bezier(0.3, 1.4, 0.5, 1) 160ms backwards;
+}
+
+@keyframes deck-fan {
+  from {
+    transform: translateX(var(--fan-from, 0)) scale(0.9);
+  }
+}
+
+.breath-word {
+  animation: breath-word 900ms ease-out backwards;
+}
+
+@keyframes breath-word {
+  from {
+    opacity: 0;
+  }
+}
+
+.face-pop {
+  animation: face-pop 420ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes face-pop {
+  from {
+    transform: scale(0.3) rotate(-120deg);
   }
 }
 
@@ -348,27 +431,16 @@ html[data-paused="true"] .confetti-piece {
     scroll-behavior: auto;
   }
 
-  body::before {
-    background-image:
-      radial-gradient(
-        40vmax 40vmax at 0% 0%,
-        color-mix(in srgb, var(--glow-start) 16%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        40vmax 40vmax at 100% 100%,
-        color-mix(in srgb, var(--glow-end) 16%, transparent),
-        transparent 70%
-      );
-    background-repeat: no-repeat;
-  }
-
   .aurora-blob,
-  .activity-card {
+  .sticker,
+  .activity-card,
+  .page-enter,
+  .deck-card,
+  .breath-word,
+  .face-pop {
     animation: none;
   }
 
-  .aurora,
   .aurora-ripple,
   .confetti {
     display: none;
