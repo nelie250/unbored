@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Unbored
 
-## Getting Started
+**Stop scrolling, start something.** Unbored gives you one small, real thing to do when you are bored. There is no sign-up, and it works offline.
 
-First, run the development server:
+![Unbored home page with the Surprise me and Help me pick buttons](docs/images/home.png)
+
+## Features
+
+- **Surprise me:** get a random activity straight away. It avoids the last five you saw.
+- **Help me pick:** choose your mood, how much time you have, who you are with and your budget. If nothing fits every answer, it shows the closest match.
+- **Do it, skip it or save it:** start a countdown you can pause, ask for another idea, or keep one for later.
+- **History and daily streak:** see what you have finished and how many days in a row you have been active.
+- **Works offline:** you can install it like an app and use it without a connection.
+- **Private:** your saved activities, history and streak stay in your own browser.
+- **Easy on the eyes:** light and dark themes, and less movement if your device asks for reduced motion.
+
+There are 30 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
+
+| A suggested activity                                                                 | Help me pick                                                             |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| ![An activity card with buttons to start, skip or save it](docs/images/activity.png) | ![The Help me pick form with mood and time chosen](docs/images/pick.png) |
+
+## Built with
+
+- [Next.js](https://nextjs.org) (App Router), React and TypeScript
+- Tailwind CSS
+- Vitest and React Testing Library
+- A service worker for offline use, and `localStorage` for saved data
+
+There is no backend.
+
+## Run it locally
+
+You need Node.js 20.9 or newer.
 
 ```bash
+git clone https://github.com/nelie250/unbored.git
+cd unbored
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Offline mode only works in the production version:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+| Command              | What it does                    |
+| -------------------- | ------------------------------- |
+| `npm test`           | Run all the tests once          |
+| `npm run test:watch` | Run the tests again as you edit |
+| `npm run lint`       | Check the code with ESLint      |
+| `npm run format`     | Format the code with Prettier   |
 
-To learn more about Next.js, take a look at the following resources:
+## Code layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Folder           | What is in it                                                                  |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `src/app`        | Pages                                                                          |
+| `src/components` | Interface components                                                           |
+| `src/hooks`      | React hooks for the timer, history and saved activities                        |
+| `src/lib`        | The main logic, such as picking, streaks and storage, kept separate from React |
+| `src/data`       | The list of activities                                                         |
+| `src/types`      | Shared TypeScript types                                                        |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To add an activity, add an entry to `src/data/activities.ts` and run `npm test`. The tests check that every activity is valid and has its own ID.
 
-## Deploy on Vercel
+## Next steps
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- End-to-end tests with Playwright
+- A public live version
