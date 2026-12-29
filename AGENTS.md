@@ -63,34 +63,48 @@ Do not add any other dependency without asking the developer first.
 - Accessibility: semantic HTML, real `<button>`s, visible focus styles, labels on
   every form control, colour contrast AA, works with keyboard only.
 - Mobile-first layout; looks good from 360px wide up.
-- Visual style: bright, playful and uncluttered. A calm neutral page, one yellow
-  action, and solid-colour activity cards. Tokens live in
+- Visual style: bright and playful. A green page with a flat, illustrated
+  scene, one yellow action, and solid-colour cards. Tokens live in
   `src/app/globals.css` (`@theme inline` + light/dark custom properties);
   components use only those tokens, never raw palette colours or hex values.
-  - Light "Morning" (default): canvas `#F6F8F4`, ink `#12241C`, muted
-    `#4C5F55`, deep green `primary` `#0B6B4B`.
-  - Dark "Night" (`prefers-color-scheme: dark`): canvas `#0C1512`, ink
-    `#EFF6F1`, muted `#A8BBB1`, mint `primary` `#5FD8A4`.
+  - Light "Morning" (default): canvas `#D6F1E1`, ink `#12241C`, muted
+    `#3D5347`, deep green `primary` `#0B6B4B`.
+  - Dark "Night" (`prefers-color-scheme: dark`): canvas `#0F3A2D`, ink
+    `#EFF6F1`, muted `#BDD6C9`, mint `primary` `#5FD8A4`.
   - No gradients on controls or text. `action` yellow `#FFC82E` with dark text
     is reserved for `Surprise me` / `Pick for me` and the logo mark; selected
     chips and other solid controls use `primary`.
   - Each category has one solid `tone`, set with `data-tone`. Coloured cards add
     `.tone-card`, which switches the text and button tokens to dark ink in both
     themes.
-  - At most one real card per screen: the activity card. Before the first pick,
+  - At most one activity card per screen. Before the first pick,
     Home shows the decorative `ActivityDeck` in its place. Saved and History are
     plain lists with hairline dividers; Saved uses small tone tags. No dashed
     boxes or nested cards.
-  - Background: two faint corner glows (`glow-start`, `glow-end`), mostly
-    off-screen and never meeting in the middle. Grain and ripples stay faint.
+  - Background: two big flat circles and two hills in `scene-near` and
+    `scene-far`, close to the canvas so text stays readable. Four category
+    stickers float beside the content from `lg` up. Grain and ripples stay faint.
+  - Illustrations come from `CategoryArt` (inline SVG, no image files), one per
+    category, always decorative.
+  - Unwind (`/unwind`) is a full-height night scene in both themes: a canvas
+    mandala that draws itself, breathes (4s in, 6s out) and mirrors touch. Logic
+    is in `src/lib/unwind.ts`, drawing in `src/lib/unwindDraw.ts`. Nothing may
+    flash, sound stays off until asked for, and reduced motion gets one still
+    picture.
+  - Entrances: pages rise, the Home deck fans out, a new activity flips over and
+    the Home face pops. They run once and fill backwards only.
   - Hairline 1px `border-line` borders only; focus rings stay visible.
   - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
     `text-8xl`; `text-xs` is for the footer and notices only.
   - One `max-w-2xl` container for nav and content. Nav stays on one row; below
     `sm` the brand shows only its mark. The active link has a small underline.
-  - Pick uses plain question sections and even chip grids with no chip alone on
-    a row; `Any` is not highlighted by default. On mobile, `Pick for me` is a
+  - Pick shows each question as a solid tone panel (`.tone-card`) holding one
+    compact bar of radio options. `Any` comes first and looks quietly selected
+    by default; a real answer uses `primary`. Selection is styled with
+    `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
     sticky full-width button.
+  - Faces come from `MoodFace` and are always decorative: one per mood on Pick,
+    and the "o" of the Home title, which is bored until an activity is shown.
   - Animate only transform and opacity, pause when the tab is hidden, and turn
     motion off under `prefers-reduced-motion: reduce`.
   - Keep text at WCAG AA (4.5:1 normal, 3:1 large text) in both themes and on
