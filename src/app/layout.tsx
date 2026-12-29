@@ -28,8 +28,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c1512" },
+    { media: "(prefers-color-scheme: light)", color: "#d6f1e1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f3a2d" },
   ],
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNav />
         <OfflineNotice />
         {children}
-        <footer className="mx-auto w-full max-w-2xl px-4 pt-4 pb-8 text-xs leading-relaxed text-muted sm:px-6">
+        <footer className="site-footer mx-auto w-full max-w-2xl px-4 pt-4 pb-8 text-xs leading-relaxed text-muted sm:px-6">
           <p>
             Free, no sign-up. Your activities, saves and streak stay on this
             device.
