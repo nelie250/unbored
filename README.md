@@ -2,6 +2,8 @@
 
 **Stop scrolling, start something.** Unbored gives you one small, real thing to do when you are bored. There is no sign-up, and it works offline.
 
+**[Open Unbored](https://unbored-nelie.netlify.app/)**
+
 ![Unbored home page with the Surprise me and Help me pick buttons](docs/images/home.png)
 
 ## Features
@@ -73,4 +75,3 @@ To add an activity, add an entry to `src/data/activities.ts` and run `npm test`.
 ## Next steps
 
 - End-to-end tests with Playwright
-- A public live version
