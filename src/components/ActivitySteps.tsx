@@ -1,6 +1,7 @@
-import { useId } from "react";
+import { useId, type Ref } from "react";
 
 import { ChevronDownIcon } from "@/components/Icons";
+import { focusTargetClasses } from "@/components/ui";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { formatStepProgress } from "@/lib/checklist";
 
@@ -68,6 +69,8 @@ interface StepChecklistProps {
   ticked: readonly number[];
   onToggle: (index: number) => void;
   tip?: string;
+  /** Receives focus when the activity starts. */
+  headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** The steps as checkboxes while the activity is in progress. */
@@ -76,13 +79,19 @@ export function StepChecklist({
   ticked,
   onToggle,
   tip,
+  headingRef,
 }: StepChecklistProps) {
   const headingId = useId();
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id={headingId} className={headingClasses}>
+        <h3
+          ref={headingRef}
+          id={headingId}
+          tabIndex={-1}
+          className={`${headingClasses} ${focusTargetClasses}`}
+        >
           Your steps
         </h3>
         <p

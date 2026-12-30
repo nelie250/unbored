@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { ActivityDeck } from "@/components/ActivityDeck";
@@ -13,6 +14,7 @@ import {
 import { MoodFace } from "@/components/MoodFace";
 import {
   containerClasses,
+  mainProps,
   primaryActionClasses,
   secondaryButtonClasses,
 } from "@/components/ui";
@@ -22,9 +24,21 @@ import { useHistory } from "@/hooks/useHistory";
 export function HomeScreen() {
   const { result, pick } = useActivityPicker();
   const { streak } = useHistory();
+  // "Surprise me" stays on the page and keeps focus; the card's buttons do not.
+  const [fromCard, setFromCard] = useState(false);
+
+  function handleSurprise() {
+    setFromCard(false);
+    pick();
+  }
+
+  function handleAnother() {
+    setFromCard(true);
+    pick();
+  }
 
   return (
-    <main className={`${containerClasses} gap-8`}>
+    <main {...mainProps} className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-6">
         <div className="flex flex-col gap-4">
           <h1 className="text-6xl font-extrabold tracking-tighter text-ink sm:text-8xl">
@@ -58,7 +72,7 @@ export function HomeScreen() {
         <div className="flex flex-col gap-4 sm:flex-row">
           <button
             type="button"
-            onClick={() => pick()}
+            onClick={handleSurprise}
             className={`${primaryActionClasses} w-full sm:w-auto`}
           >
             <SparklesIcon className="h-4 w-4" />
@@ -90,7 +104,8 @@ export function HomeScreen() {
           <ActivityCard
             key={result.activity.id}
             activity={result.activity}
-            onAnother={() => pick()}
+            onAnother={handleAnother}
+            focusOnMount={fromCard}
           />
         ) : (
           <>

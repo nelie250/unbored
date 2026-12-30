@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SparklesIcon, WifiOffIcon } from "@/components/Icons";
 import {
   containerClasses,
+  mainProps,
   pageTitleClasses,
   solidButtonClasses,
 } from "@/components/ui";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className={`${containerClasses} gap-8`}>
+    <main {...mainProps} className={`${containerClasses} gap-8`}>
       <div className="flex flex-col items-start gap-4">
         <WifiOffIcon className="h-6 w-6 text-primary" />
         <h1 className={pageTitleClasses}>You&apos;re offline</h1>

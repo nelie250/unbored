@@ -626,3 +626,90 @@ describe("ActivityCard steps", () => {
     },
   );
 });
+
+describe("ActivityCard keyboard focus", () => {
+  const button = (name: string) => screen.getByRole("button", { name });
+
+  async function press(user: ReturnType<typeof userEvent.setup>, name: string) {
+    button(name).focus();
+    await user.keyboard("{Enter}");
+  }
+
+  it("never drops focus while moving through the card", async () => {
+    const user = userEvent.setup();
+    render(<ActivityCard activity={activity} onAnother={vi.fn()} />);
+    const title = screen.getByRole("heading", { level: 2 });
+    expect(document.body).toHaveFocus();
+
+    await press(user, "Let's do it");
+    expect(screen.getByRole("heading", { name: "Your steps" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getAllByRole("checkbox")[0]).toHaveFocus();
+
+    await press(user, "Pause");
+    expect(button("Resume")).toHaveFocus();
+
+    await press(user, "Cancel");
+    expect(button("Let's do it")).toHaveFocus();
+
+    await press(user, "Let's do it");
+    await press(user, "I did it");
+    expect(
+      screen.getByText("Nice! Your streak has started.").closest("p"),
+    ).toHaveFocus();
+    await user.tab();
+    expect(button("Show me another")).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(title).toHaveFocus();
+
+    await press(user, "Skip");
+    expect(title).toHaveFocus();
+  });
+
+  it("focuses the title on mount only when asked to", () => {
+    const { unmount } = render(
+      <ActivityCard activity={activity} onAnother={vi.fn()} />,
+    );
+    expect(document.body).toHaveFocus();
+    unmount();
+
+    render(
+      <ActivityCard activity={activity} onAnother={vi.fn()} focusOnMount />,
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+  });
+
+  function runOutOfTime(focused: string | null) {
+    vi.useFakeTimers();
+    render(<ActivityCard activity={timedActivity} onAnother={vi.fn()} />);
+    fireEvent.click(button("Let's do it"));
+    if (focused) {
+      act(() => button(focused).focus());
+    } else {
+      act(() => screen.getAllByRole("checkbox")[0].focus());
+    }
+    act(() => {
+      vi.advanceTimersByTime(5 * 60 * 1000 + 1000);
+    });
+    expect(screen.getByText("Time's up! Did you do it?")).toBeInTheDocument();
+  }
+
+  it("moves from Pause to I did it when time runs out, and back", () => {
+    runOutOfTime("Pause");
+    expect(button("I did it")).toHaveFocus();
+
+    fireEvent.click(button("Add 5 minutes"));
+    expect(button("Pause")).toHaveFocus();
+  });
+
+  it("leaves focus alone elsewhere when time runs out", () => {
+    runOutOfTime(null);
+    expect(screen.getAllByRole("checkbox")[0]).toHaveFocus();
+  });
+
+  it("keeps focus on I did it when time runs out", () => {
+    runOutOfTime("I did it");
+    expect(button("I did it")).toHaveFocus();
+  });
+});

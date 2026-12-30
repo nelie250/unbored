@@ -62,6 +62,8 @@ Do not add any other dependency without asking the developer first.
   try/catch, and must be safe during server rendering (`typeof window` check).
 - Accessibility: semantic HTML, real `<button>`s, visible focus styles, labels on
   every form control, colour contrast AA, works with keyboard only.
+- When a pressed button disappears, move focus somewhere sensible. Every page's
+  `<main>` spreads `mainProps`, which is where the skip link lands.
 - Mobile-first layout; looks good from 360px wide up.
 - Visual style: bright and playful. A green page with a flat, illustrated
   scene, one yellow action, and solid-colour cards. Tokens live in

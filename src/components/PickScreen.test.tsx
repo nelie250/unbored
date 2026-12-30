@@ -446,4 +446,24 @@ describe("PickScreen", () => {
     ).toBeInTheDocument();
     expect(nav.push).not.toHaveBeenCalled();
   });
+
+  it("moves focus to the result after Pick for me and Skip", async () => {
+    const user = userEvent.setup();
+    render(<PickScreen />);
+
+    await user.click(screen.getByRole("radio", { name: "Tired" }));
+    await user.click(screen.getByRole("button", { name: "Pick for me" }));
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+  });
+
+  it("leaves focus alone when opened from a shared link", async () => {
+    nav.go("/pick?mood=tired&time=15");
+    render(<PickScreen />);
+
+    await screen.findByRole("heading", { level: 2 });
+    expect(document.body).toHaveFocus();
+  });
 });

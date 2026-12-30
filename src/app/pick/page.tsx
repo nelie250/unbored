@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { PickScreen } from "@/components/PickScreen";
-import { containerClasses } from "@/components/ui";
+import { containerClasses, mainProps } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Help me pick",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 function PickFallback() {
   return (
-    <main className={`${containerClasses} gap-8`}>
+    <main {...mainProps} className={`${containerClasses} gap-8`}>
       <p className="w-fit text-base text-muted">Loading…</p>
     </main>
   );

@@ -12,8 +12,9 @@ import {
 } from "@/components/Icons";
 import {
   containerClasses,
-  pageTitleClasses,
   dangerButtonClasses,
+  mainProps,
+  pageTitleClasses,
   primaryActionClasses,
 } from "@/components/ui";
 import { activities } from "@/data/activities";
@@ -43,7 +44,7 @@ export function HistoryScreen() {
   }, [clearHistory]);
 
   return (
-    <main className={`${containerClasses} gap-8`}>
+    <main {...mainProps} className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
         <h1 className={pageTitleClasses}>History</h1>
         <p className="text-base leading-relaxed text-muted">

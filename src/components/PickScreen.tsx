@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { PickForm } from "@/components/PickForm";
 import {
   containerClasses,
+  mainProps,
   pageTitleClasses,
   secondaryButtonClasses,
 } from "@/components/ui";
@@ -24,6 +25,9 @@ export function PickScreen() {
   const filters = parsePickFilters(searchParams);
   const filterKey = filtersToQueryString(filters);
   const { result, pick, pickAnother, reset } = useActivityPicker();
+  // Any press here replaces the button (new answers also rebuild the form), so
+  // focus moves to the result. Opening a shared link leaves focus alone.
+  const [focusResult, setFocusResult] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const handledKeyRef = useRef<string | null>(null);
 
@@ -42,12 +46,19 @@ export function PickScreen() {
   }, [filters, filterKey, pick, reset]);
 
   function handleSubmit(nextFilters: PickerFilters) {
+    setFocusResult(true);
     handledKeyRef.current = filtersToQueryString(nextFilters);
     pick(nextFilters);
     router.push(pickHref(nextFilters));
   }
 
+  function handleAnother() {
+    setFocusResult(true);
+    pickAnother();
+  }
+
   function handleChangeAnswers() {
+    setFocusResult(false);
     reset();
     const form = formRef.current;
     if (!form) {
@@ -60,7 +71,7 @@ export function PickScreen() {
   }
 
   return (
-    <main className={`${containerClasses} gap-8`}>
+    <main {...mainProps} className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
         <h1 className={pageTitleClasses}>Help me pick</h1>
         <p className="text-base leading-relaxed text-muted">
@@ -90,7 +101,8 @@ export function PickScreen() {
             <ActivityCard
               key={`${filterKey}:${result.activity.id}`}
               activity={result.activity}
-              onAnother={() => pickAnother()}
+              onAnother={handleAnother}
+              focusOnMount={focusResult}
               extraActions={
                 <button
                   type="button"

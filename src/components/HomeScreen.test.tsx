@@ -258,4 +258,18 @@ describe("HomeScreen", () => {
       JSON.parse(localStorage.getItem(SAVED_ACTIVITY_IDS_KEY) ?? "[]"),
     ).toEqual([]);
   });
+
+  it("keeps focus on Surprise me, and moves it to the title on Skip", async () => {
+    const user = userEvent.setup();
+    render(<HomeScreen />);
+
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    expect(screen.getByRole("button", { name: "Surprise me" })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+    expect(screen.getByRole("button", { name: "Surprise me" })).toHaveFocus();
+  });
 });

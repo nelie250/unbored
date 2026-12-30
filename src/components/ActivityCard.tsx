@@ -17,6 +17,7 @@ import {
 } from "@/components/Icons";
 import {
   cardClasses,
+  focusTargetClasses,
   secondaryButtonClasses,
   solidButtonClasses,
 } from "@/components/ui";
@@ -49,10 +50,18 @@ const chipClasses =
 /** An outline, so it never hides the focus ring. */
 const readyClasses = "outline-2 outline-offset-4 outline-primary";
 
+/** What to focus once the button that was just pressed has gone. */
+type FocusTarget = "title" | "accept" | "steps" | "pause" | "done";
+
 export interface ActivityCardProps {
   activity: Activity;
   /** Picks a fresh activity (Skip and "Show me another"). */
   onAnother: () => void;
+  /**
+   * Moves focus to the title when the card appears. Set it when the button
+   * that opened this card has gone, such as Skip on the previous card.
+   */
+  focusOnMount?: boolean;
   /** Extra buttons shown next to the suggested-state actions. */
   extraActions?: ReactNode;
 }
@@ -67,6 +76,7 @@ export interface ActivityCardProps {
 export function ActivityCard({
   activity,
   onAnother,
+  focusOnMount = false,
   extraActions,
 }: ActivityCardProps) {
   const [status, dispatch] = useReducer(cardStatusReducer, "suggested");
@@ -82,6 +92,15 @@ export function ActivityCard({
   const reducedMotion = usePrefersReducedMotion();
   const [celebrating, setCelebrating] = useState(false);
   const confettiTimer = useRef<number | null>(null);
+
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const acceptRef = useRef<HTMLButtonElement>(null);
+  const stepsRef = useRef<HTMLHeadingElement>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
+  const finishRef = useRef<HTMLButtonElement>(null);
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  const pauseHasFocus = useRef(false);
+  const nextFocus = useRef<FocusTarget | null>(focusOnMount ? "title" : null);
 
   const inProgress = status === "in-progress";
   const timeUp = inProgress && countdown.isFinished;
@@ -99,6 +118,32 @@ export function ActivityCard({
       document.title = originalTitle;
     };
   }, [ticking, remainingMs]);
+
+  // Buttons disappear as the status changes. Without this, keyboard users
+  // would be sent back to the top of the page after every press.
+  useEffect(() => {
+    const target = nextFocus.current;
+    if (target === null) {
+      return;
+    }
+    nextFocus.current = null;
+    const refs = {
+      title: titleRef,
+      accept: acceptRef,
+      steps: stepsRef,
+      pause: pauseRef,
+      done: doneRef,
+    };
+    refs[target].current?.focus();
+  });
+
+  // Pause also goes when time runs out; only move focus if it was there.
+  useEffect(() => {
+    if (timeUp && pauseHasFocus.current) {
+      pauseHasFocus.current = false;
+      finishRef.current?.focus();
+    }
+  }, [timeUp]);
 
   // Clear a pending confetti timer if the card goes away mid-celebration.
   useEffect(() => {
@@ -120,6 +165,7 @@ export function ActivityCard({
     countdown.start();
     setTickedSteps([]);
     dispatch("accept");
+    nextFocus.current = "steps";
     setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement(
       `Timer started: ${activity.minutes} ${
@@ -140,6 +186,7 @@ export function ActivityCard({
 
   function handleAddFiveMinutes() {
     countdown.addMinutes(ADD_TIME_MINUTES);
+    nextFocus.current = "pause";
     setAnnouncement(`Timer resumed with ${ADD_TIME_MINUTES} more minutes.`);
   }
 
@@ -182,6 +229,7 @@ export function ActivityCard({
     );
     countdown.reset();
     dispatch("finish");
+    nextFocus.current = "done";
     setAnnouncement("");
     startConfetti();
   }
@@ -189,6 +237,7 @@ export function ActivityCard({
   function handleCancel() {
     countdown.reset();
     dispatch("cancel");
+    nextFocus.current = "accept";
     setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement("");
     stopConfetti();
@@ -197,24 +246,13 @@ export function ActivityCard({
   function handleAnother() {
     countdown.reset();
     dispatch("new");
+    nextFocus.current = "title";
     setTickedSteps([]);
     setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement("");
     stopConfetti();
     onAnother();
   }
-
-  // Ticking every step only highlights this button; finishing stays a choice.
-  const finishButton = (
-    <button
-      type="button"
-      data-ready={stepsDone}
-      onClick={handleFinish}
-      className={`${solidButtonClasses} ${stepsDone ? readyClasses : ""}`}
-    >
-      {stepsDone ? <CheckIcon className="h-4 w-4" /> : null}I did it
-    </button>
-  );
 
   return (
     <article
@@ -242,7 +280,11 @@ export function ActivityCard({
           className="h-14 w-14 shrink-0 sm:h-18 sm:w-18"
         />
       </div>
-      <h2 className="text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl">
+      <h2
+        ref={titleRef}
+        tabIndex={-1}
+        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
+      >
         {activity.title}
       </h2>
       <p className="text-base leading-relaxed text-muted">
@@ -273,6 +315,7 @@ export function ActivityCard({
       {status === "suggested" ? (
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <button
+            ref={acceptRef}
             type="button"
             onClick={handleAccept}
             className={solidButtonClasses}
@@ -359,31 +402,45 @@ export function ActivityCard({
               setTickedSteps((current) => toggleStep(current, index))
             }
             tip={activity.tip}
+            headingRef={stepsRef}
           />
           <div className="flex flex-wrap gap-4">
-            {timeUp ? (
-              <>
-                {finishButton}
-                <button
-                  type="button"
-                  onClick={handleAddFiveMinutes}
-                  className={secondaryButtonClasses}
-                >
-                  Add 5 minutes
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={countdown.isPaused ? handleResume : handlePause}
-                  className={secondaryButtonClasses}
-                >
-                  {countdown.isPaused ? "Resume" : "Pause"}
-                </button>
-                {finishButton}
-              </>
+            {timeUp ? null : (
+              <button
+                ref={pauseRef}
+                type="button"
+                onClick={countdown.isPaused ? handleResume : handlePause}
+                onFocus={() => {
+                  pauseHasFocus.current = true;
+                }}
+                onBlur={() => {
+                  pauseHasFocus.current = false;
+                }}
+                className={secondaryButtonClasses}
+              >
+                {countdown.isPaused ? "Resume" : "Pause"}
+              </button>
             )}
+            {/* Ticking every step only highlights this button; finishing stays
+                a choice. It stays mounted when time runs out, keeping focus. */}
+            <button
+              ref={finishRef}
+              type="button"
+              data-ready={stepsDone}
+              onClick={handleFinish}
+              className={`${solidButtonClasses} ${stepsDone ? readyClasses : ""}`}
+            >
+              {stepsDone ? <CheckIcon className="h-4 w-4" /> : null}I did it
+            </button>
+            {timeUp ? (
+              <button
+                type="button"
+                onClick={handleAddFiveMinutes}
+                className={secondaryButtonClasses}
+              >
+                Add 5 minutes
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={handleCancel}
@@ -397,7 +454,11 @@ export function ActivityCard({
 
       {status === "done" ? (
         <div className="flex flex-col gap-4 border-t border-line pt-6">
-          <p className="flex items-start gap-4 text-base font-semibold text-ink">
+          <p
+            ref={doneRef}
+            tabIndex={-1}
+            className={`flex items-start gap-4 text-base font-semibold text-ink ${focusTargetClasses}`}
+          >
             <span
               aria-hidden="true"
               className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-on-accent"

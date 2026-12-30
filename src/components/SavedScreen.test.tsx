@@ -201,4 +201,29 @@ describe("SavedScreen", () => {
       screen.queryByRole("button", { name: "Remove" }),
     ).not.toBeInTheDocument();
   });
+
+  it("keeps focus when opening, closing and removing", async () => {
+    const user = userEvent.setup();
+    writeSavedActivityIds([first.id, second.id]);
+    render(<SavedScreen />);
+    expect(document.body).toHaveFocus();
+    const title = (name: string) =>
+      screen.getByRole("heading", { level: 2, name });
+
+    // Newest first, so the last row is the first activity.
+    await user.click(screen.getAllByRole("button", { name: "Do it now" })[1]);
+    expect(title(first.title)).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Back to saved" }));
+    expect(title(first.title)).toHaveFocus();
+
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+
+    // Unsaving inside the card means there is no row to go back to.
+    await user.click(screen.getByRole("button", { name: "Do it now" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "Back to saved" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+  });
 });

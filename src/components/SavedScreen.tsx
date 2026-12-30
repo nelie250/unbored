@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard, CATEGORY_LABELS } from "@/components/ActivityCard";
 import {
@@ -12,6 +12,8 @@ import {
 } from "@/components/Icons";
 import {
   containerClasses,
+  focusTargetClasses,
+  mainProps,
   pageTitleClasses,
   primaryActionClasses,
   secondaryButtonClasses,
@@ -27,9 +29,31 @@ const ACTIVITY_BY_ID = new Map(
 );
 const VALID_ACTIVITY_IDS: ReadonlySet<string> = new Set(ACTIVITY_BY_ID.keys());
 
+function rowTitleId(activityId: string): string {
+  return `saved-activity-${activityId}`;
+}
+
 export function SavedScreen() {
   const { savedIds, removeSaved, pruneSaved } = useSavedActivities();
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
+
+  const pageTitleRef = useRef<HTMLHeadingElement>(null);
+  const lastOpenedId = useRef<string | null>(null);
+
+  // After closing the card, go back to the row it came from. If that activity
+  // is no longer saved, use the page title.
+  useEffect(() => {
+    if (activeActivity) {
+      lastOpenedId.current = activeActivity.id;
+      return;
+    }
+    if (lastOpenedId.current === null) {
+      return;
+    }
+    const row = document.getElementById(rowTitleId(lastOpenedId.current));
+    lastOpenedId.current = null;
+    (row ?? pageTitleRef.current)?.focus();
+  }, [activeActivity]);
 
   const hasUnknownSavedIds = savedIds.some((id) => !VALID_ACTIVITY_IDS.has(id));
 
@@ -46,9 +70,15 @@ export function SavedScreen() {
   });
 
   return (
-    <main className={`${containerClasses} gap-8`}>
+    <main {...mainProps} className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
-        <h1 className={pageTitleClasses}>Saved</h1>
+        <h1
+          ref={pageTitleRef}
+          tabIndex={-1}
+          className={`${pageTitleClasses} ${focusTargetClasses}`}
+        >
+          Saved
+        </h1>
         <p className="text-base leading-relaxed text-muted">
           Activities you kept for later, newest first.
         </p>
@@ -60,6 +90,7 @@ export function SavedScreen() {
             key={activeActivity.id}
             activity={activeActivity}
             onAnother={() => setActiveActivity(null)}
+            focusOnMount
           />
           <button
             type="button"
@@ -84,7 +115,7 @@ export function SavedScreen() {
       ) : (
         <ul className="flex flex-col divide-y divide-line">
           {savedActivities.map((activity) => {
-            const titleId = `saved-activity-${activity.id}`;
+            const titleId = rowTitleId(activity.id);
             return (
               <li key={activity.id} className="py-8 first:pt-0">
                 <article
@@ -105,7 +136,8 @@ export function SavedScreen() {
                   </div>
                   <h2
                     id={titleId}
-                    className="text-2xl font-bold tracking-tight text-ink"
+                    tabIndex={-1}
+                    className={`text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
                   >
                     {activity.title}
                   </h2>
@@ -123,7 +155,10 @@ export function SavedScreen() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => removeSaved(activity.id)}
+                      onClick={() => {
+                        removeSaved(activity.id);
+                        pageTitleRef.current?.focus();
+                      }}
                       className={secondaryButtonClasses}
                     >
                       Remove

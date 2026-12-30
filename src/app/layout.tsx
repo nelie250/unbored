@@ -5,6 +5,7 @@ import "./globals.css";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { OfflineNotice } from "@/components/OfflineNotice";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { SkipLink } from "@/components/SkipLink";
 import { SiteNav } from "@/components/SiteNav";
 
 const geistSans = Geist({
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col text-ink">
+        <SkipLink />
         <AmbientBackground />
         <SiteNav />
         <OfflineNotice />

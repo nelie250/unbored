@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { secondaryButtonClasses } from "@/components/ui";
+import { mainProps, secondaryButtonClasses } from "@/components/ui";
 import { useCalmSound } from "@/hooks/useCalmSound";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
@@ -201,7 +201,10 @@ export function UnwindScreen() {
   }, [chime, reducedMotion]);
 
   return (
-    <main className="unwind-scene relative flex h-[calc(100svh-65px)] min-h-120 shrink-0 touch-none scroll-mt-20 flex-col items-center justify-between overflow-hidden bg-canvas px-4 py-6 text-ink select-none">
+    <main
+      {...mainProps}
+      className="unwind-scene relative flex h-[calc(100svh-65px)] min-h-120 shrink-0 touch-none scroll-mt-20 flex-col items-center justify-between overflow-hidden bg-canvas px-4 py-6 text-ink outline-none select-none"
+    >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
