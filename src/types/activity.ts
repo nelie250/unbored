@@ -60,4 +60,9 @@ export interface Activity {
   steps: string[];
   /** One optional practical tip. */
   tip?: string;
+  /**
+   * Marks the tip as safety advice, so it is shown before accepting. Tips on
+   * outside activities are always shown then and do not need this.
+   */
+  tipIsSafety?: true;
 }

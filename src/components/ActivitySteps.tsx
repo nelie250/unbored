@@ -54,6 +54,14 @@ export function StepsPreview({ steps }: { steps: readonly string[] }) {
   );
 }
 
+export function ActivityTip({ tip }: { tip: string }) {
+  return (
+    <p className="text-base leading-relaxed text-ink">
+      <span className="font-semibold">Tip:</span> {tip}
+    </p>
+  );
+}
+
 interface StepChecklistProps {
   steps: readonly string[];
   /** Indexes of the ticked steps. */
@@ -108,11 +116,7 @@ export function StepChecklist({
           );
         })}
       </ul>
-      {tip ? (
-        <p className="text-base leading-relaxed text-ink">
-          <span className="font-semibold">Tip:</span> {tip}
-        </p>
-      ) : null}
+      {tip ? <ActivityTip tip={tip} /> : null}
     </div>
   );
 }

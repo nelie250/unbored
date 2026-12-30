@@ -19,9 +19,9 @@
 
 There are 130 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
 
-| A suggested activity                                                                 | Help me pick                                                             |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| ![An activity card with buttons to start, skip or save it](docs/images/activity.png) | ![The Help me pick form with mood and time chosen](docs/images/pick.png) |
+| A suggested activity                                                                                             | Help me pick                                                             |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ![An activity card with its steps, a safety tip and buttons to start, skip or save it](docs/images/activity.png) | ![The Help me pick form with mood and time chosen](docs/images/pick.png) |
 
 ## Built with
 

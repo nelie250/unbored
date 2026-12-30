@@ -604,4 +604,25 @@ describe("ActivityCard steps", () => {
     await user.click(screen.getByRole("button", { name: "Let's do it" }));
     expect(screen.queryByText("Tip:")).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["an outside tip", { place: "outside" }, true],
+    ["a safety tip at home", { place: "home", tipIsSafety: true }, true],
+    ["an ordinary tip at home", { place: "home" }, false],
+  ] as const)(
+    "decides whether to show %s before accepting",
+    async (_name, overrides, shownEarly) => {
+      const user = userEvent.setup();
+      render(
+        <ActivityCard
+          activity={{ ...stepActivity, ...overrides }}
+          onAnother={vi.fn()}
+        />,
+      );
+      expect(screen.queryAllByText("Tip:")).toHaveLength(shownEarly ? 1 : 0);
+
+      await user.click(screen.getByRole("button", { name: "Let's do it" }));
+      expect(screen.getAllByText("Tip:")).toHaveLength(1);
+    },
+  );
 });

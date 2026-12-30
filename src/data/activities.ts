@@ -190,6 +190,7 @@ export const activities: Activity[] = [
       "Finish with one long, slow breath.",
     ],
     tip: "Stop if anything hurts. It should feel easy.",
+    tipIsSafety: true,
   },
   {
     id: "take-a-brisk-walk-around-the-block",
@@ -435,6 +436,7 @@ export const activities: Activity[] = [
       "Repeat five times, then notice how you feel.",
     ],
     tip: "Skip the hold if it feels uncomfortable.",
+    tipIsSafety: true,
   },
   {
     id: "sit-with-a-warm-drink",
@@ -490,6 +492,7 @@ export const activities: Activity[] = [
       "Look for shapes, colours or birds.",
     ],
     tip: "Keep your eyes away from the sun itself.",
+    tipIsSafety: true,
   },
   {
     id: "offer-a-neighbour-a-hand",
@@ -1062,6 +1065,7 @@ export const activities: Activity[] = [
       "Swap legs for the next chorus.",
     ],
     tip: "Keep one hand near the wall in case you wobble.",
+    tipIsSafety: true,
   },
   {
     id: "walk-like-five-animals",
@@ -1197,6 +1201,7 @@ export const activities: Activity[] = [
       "Lie still for a minute at the end.",
     ],
     tip: "Ease out of any pose that hurts.",
+    tipIsSafety: true,
   },
   {
     id: "no-equipment-workout",
@@ -1217,6 +1222,7 @@ export const activities: Activity[] = [
       "Finish with a few slow stretches.",
     ],
     tip: "Stop and rest if you feel unwell.",
+    tipIsSafety: true,
   },
   {
     id: "living-room-obstacle-course",
@@ -1237,6 +1243,7 @@ export const activities: Activity[] = [
       "Time yourself, then try to go faster.",
     ],
     tip: "Keep every obstacle low and on the ground.",
+    tipIsSafety: true,
   },
   {
     id: "ball-game-in-the-park",
@@ -1425,6 +1432,7 @@ export const activities: Activity[] = [
       "Reply to one with a kind comment or a question.",
     ],
     tip: "Keep personal details like your address private.",
+    tipIsSafety: true,
   },
   {
     id: "set-up-a-weekly-call",
@@ -1767,6 +1775,7 @@ export const activities: Activity[] = [
       "Smell it, taste it slowly and give it a score.",
     ],
     tip: "Check the ingredients if you have any allergies.",
+    tipIsSafety: true,
   },
   {
     id: "visit-the-place-you-always-pass",
@@ -2160,6 +2169,7 @@ export const activities: Activity[] = [
       "Arrange it nicely and deliver it.",
     ],
     tip: "Check for allergies before you start.",
+    tipIsSafety: true,
   },
   {
     id: "help-someone-with-their-phone",
@@ -2179,6 +2189,7 @@ export const activities: Activity[] = [
       "Write down the steps so they can do it again.",
     ],
     tip: "They should type their own passwords, not you.",
+    tipIsSafety: true,
   },
   {
     id: "read-aloud-to-someone",
@@ -2234,6 +2245,7 @@ export const activities: Activity[] = [
       "Complete a few tasks at an easy pace.",
     ],
     tip: "A good project never asks you for money.",
+    tipIsSafety: true,
   },
   {
     id: "group-volunteering-session",
@@ -2352,6 +2364,7 @@ export const activities: Activity[] = [
       "Rest, then see if you can add one more.",
     ],
     tip: "Avoid chairs with wheels, and go at a comfortable speed.",
+    tipIsSafety: true,
   },
   {
     id: "shadow-box-to-three-songs",
@@ -2372,6 +2385,7 @@ export const activities: Activity[] = [
       "Shake out your arms between songs.",
     ],
     tip: "Leave plenty of space around you and keep your elbows soft.",
+    tipIsSafety: true,
   },
   {
     id: "movement-bingo",
@@ -2470,5 +2484,6 @@ export const activities: Activity[] = [
       "Dance it through twice with the music.",
     ],
     tip: "Clear the floor and wear shoes or bare feet, not socks.",
+    tipIsSafety: true,
   },
 ];

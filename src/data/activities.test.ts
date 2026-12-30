@@ -212,6 +212,10 @@ function validateActivity(activity: Activity): string[] {
     problems.push("tip is empty; leave it out instead");
   }
 
+  if (activity.tipIsSafety && activity.tip === undefined) {
+    problems.push("tipIsSafety is set but there is no tip");
+  }
+
   return problems;
 }
 

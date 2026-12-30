@@ -101,7 +101,8 @@ Do not add any other dependency without asking the developer first.
   - The activity card shows place and energy as small `bg-chip` chips. Its steps
     are a closed `<details>` below `sm` and a plain list from `sm` up. In
     progress they become a checklist; ticking them all outlines `I did it` but
-    never finishes the activity.
+    never finishes the activity. Outside and safety tips show before accepting;
+    other tips wait for the in-progress view.
   - Pick shows each question as a solid tone panel (`.tone-card`) holding one
     compact bar of radio options. `Any` comes first and looks quietly selected
     by default; a real answer uses `primary`. Selection is styled with
@@ -139,6 +140,7 @@ interface Activity {
   energy: Energy;
   steps: string[]; // 2-4 short imperative steps, each under 80 characters
   tip?: string; // one optional practical tip
+  tipIsSafety?: true; // safety advice, shown before accepting
 }
 ```
 
@@ -159,7 +161,7 @@ interface Activity {
 - Low-energy and tired options are restful, not chores. Tired activities are never
   high energy.
 - Outside activities with a risk (walking, traffic, getting lost) carry a short
-  safety tip.
+  safety tip. Mark safety tips on other activities with `tipIsSafety: true`.
 - No duplicates or near-duplicates.
 - Keep the set balanced (checked in `src/data/activities.test.ts`): at least 15
   activities per mood, 12 per category and 10 per time slot; every place and

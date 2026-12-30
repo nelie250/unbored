@@ -2,7 +2,11 @@
 
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 
-import { StepChecklist, StepsPreview } from "@/components/ActivitySteps";
+import {
+  ActivityTip,
+  StepChecklist,
+  StepsPreview,
+} from "@/components/ActivitySteps";
 import { CategoryArt } from "@/components/CategoryArt";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import {
@@ -25,6 +29,7 @@ import { cardStatusReducer } from "@/lib/cardState";
 import { allStepsDone, toggleStep } from "@/lib/checklist";
 import { ENERGY_LABELS, PLACE_LABELS } from "@/lib/labels";
 import { formatStreakMessage } from "@/lib/streak";
+import { tipBeforeAccepting } from "@/lib/tips";
 import {
   MINUTE_MS,
   formatIsoDuration,
@@ -69,6 +74,7 @@ export function ActivityCard({
   const [doneMessage, setDoneMessage] = useState(DEFAULT_DONE_MESSAGE);
   const [tickedSteps, setTickedSteps] = useState<number[]>([]);
   const stepsDone = allStepsDone(tickedSteps, activity.steps.length);
+  const earlyTip = tipBeforeAccepting(activity);
   const countdown = useCountdown({ minutes: activity.minutes });
   const { addEntry } = useHistory();
   const { isSaved, toggleSaved } = useSavedActivities();
@@ -251,6 +257,9 @@ export function ActivityCard({
         <li className={chipClasses}>{ENERGY_LABELS[activity.energy]}</li>
       </ul>
       {status === "suggested" ? <StepsPreview steps={activity.steps} /> : null}
+      {status === "suggested" && earlyTip ? (
+        <ActivityTip tip={earlyTip} />
+      ) : null}
 
       <p
         role="status"
