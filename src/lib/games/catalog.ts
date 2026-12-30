@@ -1,9 +1,11 @@
 import type { Category } from "@/types/activity";
-import type { GameDifficulty } from "@/types/games";
+import type { GameDifficulty, GameId, GameKey } from "@/types/games";
 
 export interface GameInfo {
   /** Kebab-case; a playable game lives at `/play/<id>`. */
-  id: string;
+  id: GameId;
+  /** What its saved results are filed under. */
+  key: GameKey;
   name: string;
   /** One short line. */
   description: string;
@@ -19,6 +21,7 @@ export interface GameInfo {
 export const GAMES: readonly GameInfo[] = [
   {
     id: "memory-match",
+    key: "memory",
     name: "Memory Match",
     description: "Turn over two cards at a time and find every pair.",
     time: "1-5 min",
@@ -28,6 +31,7 @@ export const GAMES: readonly GameInfo[] = [
   },
   {
     id: "word-scramble",
+    key: "wordScramble",
     name: "Word Scramble",
     description: "Put the mixed-up letters back in order.",
     time: "2-5 min",
@@ -37,6 +41,7 @@ export const GAMES: readonly GameInfo[] = [
   },
   {
     id: "tile-slide",
+    key: "tileSlide",
     name: "Tile Slide",
     description: "Slide the tiles around until the numbers line up.",
     time: "3-10 min",
@@ -46,6 +51,7 @@ export const GAMES: readonly GameInfo[] = [
   },
   {
     id: "mini-sudoku",
+    key: "miniSudoku",
     name: "Mini Sudoku",
     description: "Fill a small grid so that no number repeats.",
     time: "2-10 min",
@@ -55,6 +61,7 @@ export const GAMES: readonly GameInfo[] = [
   },
   {
     id: "goodnight-windows",
+    key: "goodnightWindows",
     name: "Goodnight Windows",
     description: "Switch off every window. Each press changes its neighbours.",
     time: "1-10 min",
@@ -63,6 +70,19 @@ export const GAMES: readonly GameInfo[] = [
     playable: true,
   },
 ];
+
+/** The game with this page id, if there is one. */
+export function gameById(id: string): GameInfo | undefined {
+  return GAMES.find((game) => game.id === id);
+}
+
+export function gameByKey(key: GameKey): GameInfo {
+  const game = GAMES.find((item) => item.key === key);
+  if (!game) {
+    throw new Error(`No game is listed for "${key}"`);
+  }
+  return game;
+}
 
 export function gameHref(game: Pick<GameInfo, "id">): string {
   return `/play/${game.id}`;

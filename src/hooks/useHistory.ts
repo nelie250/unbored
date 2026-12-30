@@ -15,7 +15,7 @@ export interface AddHistoryResult {
 }
 
 export interface UseHistoryResult {
-  /** Completed activities, oldest first. */
+  /** Completed activities and games, oldest first. */
   entries: readonly HistoryEntry[];
   /** Current streak, longest streak and completions for today. */
   streak: StreakSummary;
@@ -116,6 +116,7 @@ export function useHistory(): UseHistoryResult {
       completedAt,
       minutesSpent: draft.minutesSpent,
       finishedEarly: draft.finishedEarly,
+      ...(draft.play ? { play: draft.play } : {}),
     };
 
     const current = readHistory();

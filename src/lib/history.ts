@@ -1,4 +1,5 @@
 import { localDayNumber, toLocalDayKey } from "@/lib/calendar";
+import { sanitizeGamePlay } from "@/lib/games/records";
 import type { HistoryEntry } from "@/types/history";
 
 /** Oldest entries are dropped once history grows past this size. */
@@ -23,8 +24,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Checks that an unknown value is a complete, valid history entry. */
-export function isValidHistoryEntry(value: unknown): value is HistoryEntry {
+/**
+ * Checks that an unknown value is a complete, valid history entry. The optional
+ * `play` is not checked, because `sanitizeHistory` leaves out a broken one.
+ */
+export function isValidHistoryEntry(
+  value: unknown,
+): value is Omit<HistoryEntry, "play"> & { play?: unknown } {
   if (!isRecord(value)) {
     return false;
   }
@@ -46,6 +52,8 @@ export function isValidHistoryEntry(value: unknown): value is HistoryEntry {
 
 /**
  * Validates stored history data and returns clean entries.
+ * Entries saved before games were recorded have no `play` and stay as they are.
+ * One with a `play` that makes no sense stays without it, so its day still counts.
  * Bad entries are dropped, extra fields are stripped, and only the latest
  * `MAX_HISTORY_ENTRIES` entries are kept.
  */
@@ -56,12 +64,14 @@ export function sanitizeHistory(value: unknown): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
   for (const item of value) {
     if (isValidHistoryEntry(item)) {
+      const play = sanitizeGamePlay(item.play);
       entries.push({
         id: item.id,
         activityId: item.activityId,
         completedAt: item.completedAt,
         minutesSpent: item.minutesSpent,
         finishedEarly: item.finishedEarly,
+        ...(play ? { play } : {}),
       });
     }
   }

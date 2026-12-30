@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { activities } from "@/data/activities";
+import { GAMES } from "@/lib/games/catalog";
 import {
   BUDGETS,
   CATEGORIES,
@@ -12,7 +13,7 @@ import {
   type Activity,
 } from "@/types/activity";
 
-const MIN_ACTIVITY_COUNT = 130;
+const MIN_ACTIVITY_COUNT = 136;
 const MIN_PER_MOOD = 15;
 const MIN_PER_CATEGORY = 12;
 const MIN_PER_TIME_SLOT = 10;
@@ -303,6 +304,12 @@ describe("activities", () => {
     expect(underused(ENERGIES, 1, (a, value) => a.energy === value)).toEqual(
       [],
     );
+  });
+
+  it("offers every playable game, and no other", () => {
+    const offered = activities.flatMap(({ play }) => (play ? [play] : []));
+    const playable = GAMES.filter((game) => game.playable);
+    expect(new Set(offered)).toEqual(new Set(playable.map((game) => game.id)));
   });
 
   it("is mostly free", () => {

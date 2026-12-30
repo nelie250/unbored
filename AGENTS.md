@@ -148,6 +148,7 @@ interface Activity {
   steps: string[]; // 2-4 short imperative steps, each under 80 characters
   tip?: string; // one optional practical tip
   tipIsSafety?: true; // safety advice, shown before accepting
+  play?: GameId; // a game: the card says "Play now" and opens it, no timer
 }
 ```
 
@@ -189,6 +190,11 @@ interface Activity {
 - No new dependencies.
 - Deal or generate after a press, never while rendering (server and client must
   agree).
+- Finishing any game adds a history entry with `play` (game, level and result),
+  through `useGameSession.complete`, and counts for the streak. Old entries have
+  no `play` and must keep loading as they are.
+- Every playable game has at least one activity with `play` in
+  `src/data/activities.ts`, so Surprise me and Help me pick can suggest it.
 - Best results go through `src/lib/storage.ts` under `unbored:v1:games`. Give new
   fields a default in `sanitizeGameRecords`, so older saved data keeps working.
 - Word Scramble words are in `src/data/words.ts`: everyday, spelled the same in

@@ -1,3 +1,5 @@
+import type { GameId } from "@/types/games";
+
 export const MOODS = [
   "bored",
   "tired",
@@ -65,4 +67,6 @@ export interface Activity {
    * outside activities are always shown then and do not need this.
    */
   tipIsSafety?: true;
+  /** The game this is about; the card then opens it instead of a timer. */
+  play?: GameId;
 }

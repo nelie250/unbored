@@ -19,14 +19,21 @@ import {
 } from "@/components/ui";
 import { activities } from "@/data/activities";
 import { useHistory } from "@/hooks/useHistory";
+import { gameById } from "@/lib/games/catalog";
+import { formatPlay } from "@/lib/games/play";
 import { groupHistoryByDay } from "@/lib/history";
+import type { HistoryEntry } from "@/types/history";
 
 const ACTIVITY_TITLES = new Map(
   activities.map((activity) => [activity.id, activity.title]),
 );
 
-function titleForActivity(activityId: string): string {
-  return ACTIVITY_TITLES.get(activityId) ?? "Unknown activity";
+function titleFor({ activityId, play }: HistoryEntry): string {
+  return play
+    ? formatPlay(play)
+    : (ACTIVITY_TITLES.get(activityId) ??
+        gameById(activityId)?.name ??
+        "Unknown activity");
 }
 
 export function HistoryScreen() {
@@ -56,7 +63,8 @@ export function HistoryScreen() {
         <div className="flex flex-col items-start gap-4">
           <ClockIcon className="h-6 w-6 text-primary" />
           <p className="text-base leading-relaxed text-muted">
-            Nothing here yet. Finish an activity and it will show up here.
+            Nothing here yet. Finish an activity or a game and it will show up
+            here.
           </p>
           <Link href="/" className={primaryActionClasses}>
             <SparklesIcon className="h-4 w-4" />
@@ -101,7 +109,7 @@ export function HistoryScreen() {
                       <CheckIcon className="mt-1 h-6 w-6 shrink-0 text-primary" />
                       <div className="flex min-w-0 flex-1 flex-col gap-2">
                         <p className="text-base font-semibold text-ink">
-                          {titleForActivity(entry.activityId)}
+                          {titleFor(entry)}
                         </p>
                         <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
                           <span>{entry.minutesSpent} min</span>

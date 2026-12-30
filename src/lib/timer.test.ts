@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   MINUTE_MS,
+  wholeMinutes,
   addTime,
   createTimer,
   elapsedMsAt,
@@ -17,6 +18,14 @@ import {
 
 const T0 = 1_000_000;
 const FIVE_MINUTES = 5 * MINUTE_MS;
+
+describe("wholeMinutes", () => {
+  it("rounds to the nearest minute, but never below one", () => {
+    expect(wholeMinutes(0)).toBe(1);
+    expect(wholeMinutes(1.4 * MINUTE_MS)).toBe(1);
+    expect(wholeMinutes(1.5 * MINUTE_MS)).toBe(2);
+  });
+});
 
 describe("timer math", () => {
   it("starts running with the full duration remaining", () => {

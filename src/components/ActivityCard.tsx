@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 
 import {
@@ -28,14 +29,15 @@ import { useSavedActivities } from "@/hooks/useSavedActivities";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { cardStatusReducer } from "@/lib/cardState";
 import { allStepsDone, toggleStep } from "@/lib/checklist";
+import { gameHref } from "@/lib/games/catalog";
 import { ENERGY_LABELS, PLACE_LABELS } from "@/lib/labels";
 import { formatStreakMessage } from "@/lib/streak";
 import { tipBeforeAccepting } from "@/lib/tips";
 import {
-  MINUTE_MS,
   formatIsoDuration,
   formatSpokenTime,
   formatTime,
+  wholeMinutes,
 } from "@/lib/timer";
 import type { Activity } from "@/types/activity";
 
@@ -214,7 +216,7 @@ export function ActivityCard({
 
   function handleFinish() {
     const elapsedMs = Math.max(0, countdown.durationMs - countdown.remainingMs);
-    const minutesSpent = Math.max(1, Math.round(elapsedMs / MINUTE_MS));
+    const minutesSpent = wholeMinutes(elapsedMs);
     const finishedEarly = !countdown.isFinished;
     const result = addEntry({
       activityId: activity.id,
@@ -314,15 +316,26 @@ export function ActivityCard({
 
       {status === "suggested" ? (
         <div className="flex flex-wrap items-center gap-4 pt-2">
-          <button
-            ref={acceptRef}
-            type="button"
-            onClick={handleAccept}
-            className={solidButtonClasses}
-          >
-            <SparklesIcon className="h-4 w-4" />
-            Let&apos;s do it
-          </button>
+          {activity.play ? (
+            // A game keeps its own time and records itself when it is finished.
+            <Link
+              href={gameHref({ id: activity.play })}
+              className={solidButtonClasses}
+            >
+              <SparklesIcon className="h-4 w-4" />
+              Play now
+            </Link>
+          ) : (
+            <button
+              ref={acceptRef}
+              type="button"
+              onClick={handleAccept}
+              className={solidButtonClasses}
+            >
+              <SparklesIcon className="h-4 w-4" />
+              Let&apos;s do it
+            </button>
+          )}
           <button
             type="button"
             onClick={handleAnother}

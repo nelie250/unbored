@@ -4,6 +4,7 @@ import {
   GAME_LEVELS,
   type GameKey,
   type GameLevel,
+  type GamePlay,
   type GameRecords,
   type GameResult,
   type GameResults,
@@ -40,9 +41,12 @@ function sanitizeMoves(value: Record<string, unknown>): MovesResult | null {
   return isCount(moves, 1) && isTime(timeMs) ? { moves, timeMs } : null;
 }
 
-function sanitizeWords(value: Record<string, unknown>): WordsResult | null {
+function sanitizeWords(
+  value: Record<string, unknown>,
+  minSolved: number,
+): WordsResult | null {
   const { solved, hints, timeMs } = value;
-  return isCount(solved, 1, WORDS_PER_ROUND) &&
+  return isCount(solved, minSolved, WORDS_PER_ROUND) &&
     isCount(hints, 0) &&
     isTime(timeMs)
     ? { solved, hints, timeMs }
@@ -98,7 +102,8 @@ export function sanitizeGameRecords(value: unknown): GameRecords {
     wordScramble: sanitizeLevels(
       saved.wordScramble,
       GAME_LEVELS.wordScramble,
-      sanitizeWords,
+      // A round without a word solved is never a best.
+      (result) => sanitizeWords(result, 1),
     ),
     miniSudoku: sanitizeLevels(
       saved.miniSudoku,
@@ -111,6 +116,39 @@ export function sanitizeGameRecords(value: unknown): GameRecords {
       sanitizePar,
     ),
   };
+}
+
+function sanitizeResult(
+  game: GameKey,
+  value: Record<string, unknown>,
+): GameResult | null {
+  switch (game) {
+    case "memory":
+    case "tileSlide":
+      return sanitizeMoves(value);
+    case "wordScramble":
+      return sanitizeWords(value, 0);
+    case "miniSudoku":
+      return sanitizePuzzle(value);
+    case "goodnightWindows":
+      return sanitizePar(value);
+  }
+}
+
+function isGameKey(value: unknown): value is GameKey {
+  return typeof value === "string" && Object.hasOwn(GAME_LEVELS, value);
+}
+
+/** Turns a stored finished game into a valid one, or null if it is not. */
+export function sanitizeGamePlay(value: unknown): GamePlay | null {
+  if (!isRecord(value) || !isGameKey(value.game) || !isRecord(value.result)) {
+    return null;
+  }
+  const { game } = value;
+  const levels: readonly GameLevel<GameKey>[] = GAME_LEVELS[game];
+  const level = levels.find((item) => item === value.level);
+  const result = sanitizeResult(game, value.result);
+  return level && result ? { game, level, result } : null;
 }
 
 /** What decides a result, most important first; lower is better. */
@@ -163,13 +201,13 @@ export function withResult<Key extends GameKey>(
     : records;
 }
 
-function formatHints(hints: number): string {
+export function formatHints(hints: number): string {
   return hints === 0
     ? "no hints"
     : `${hints} ${hints === 1 ? "hint" : "hints"}`;
 }
 
-function formatMoves(moves: number): string {
+export function formatMoves(moves: number): string {
   return `${moves} ${moves === 1 ? "move" : "moves"}`;
 }
 

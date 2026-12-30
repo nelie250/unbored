@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 
 import { useGameRecords } from "@/hooks/useGameRecords";
+import { useHistory } from "@/hooks/useHistory";
 import { useStopwatch } from "@/hooks/useStopwatch";
+import { gameByKey } from "@/lib/games/catalog";
+import { wholeMinutes } from "@/lib/timer";
 import type { GameKey, GameLevel, GameResults } from "@/types/games";
 
 /** Lets the last move be seen before the finish screen replaces the board. */
@@ -17,6 +20,7 @@ interface Finish<Key extends GameKey> {
 /** The clock, best results and finish of one game, shared by every game. */
 export function useGameSession<Key extends GameKey>(game: Key) {
   const { records, addResult } = useGameRecords();
+  const { addEntry } = useHistory();
   const stopwatch = useStopwatch();
   const [finish, setFinish] = useState<Finish<Key> | null>(null);
   const [finishShown, setFinishShown] = useState(false);
@@ -39,12 +43,21 @@ export function useGameSession<Key extends GameKey>(game: Key) {
     setFinishShown(false);
   }
 
-  /** Stops the clock and saves the result if it is a new best. */
+  /**
+   * Stops the clock, records the game in history, which counts for the streak,
+   * and saves the result if it is a new best.
+   */
   function complete(
     level: GameLevel<Key>,
     resultFor: (timeMs: number) => GameResults[Key],
   ) {
     const result = resultFor(stopwatch.stop());
+    addEntry({
+      activityId: gameByKey(game).id,
+      minutesSpent: wholeMinutes(result.timeMs),
+      finishedEarly: false,
+      play: { game, level, result },
+    });
     setFinish({ result, isNewBest: addResult(game, level, result) });
   }
 

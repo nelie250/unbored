@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LightsScreen } from "@/components/games/LightsScreen";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
-import { GAMES_KEY, readGameRecords } from "@/lib/storage";
+import { GAMES_KEY, readGameRecords, readHistory } from "@/lib/storage";
 
 /** The puzzle that Math.random = 0 gives. */
 const { lights, par } = createLightsGame("easy", () => 0);
@@ -128,6 +128,18 @@ describe("LightsScreen", () => {
         easy: { moves: par + 2, par, hints: 0, timeMs: 61_000 },
       },
     });
+    expect(readHistory()).toEqual([
+      expect.objectContaining({
+        activityId: "goodnight-windows",
+        minutesSpent: 1,
+        finishedEarly: false,
+        play: {
+          game: "goodnightWindows",
+          level: "easy",
+          result: { moves: par + 2, par, hints: 0, timeMs: 61_000 },
+        },
+      }),
+    ]);
 
     fireEvent.click(button("Play again"));
     expect(light(0)).toHaveFocus();

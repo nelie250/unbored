@@ -1,8 +1,15 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { GAMES, formatDifficulty, gameHref } from "@/lib/games/catalog";
+import {
+  GAMES,
+  formatDifficulty,
+  gameById,
+  gameByKey,
+  gameHref,
+} from "@/lib/games/catalog";
 import { APP_SHELL_URLS } from "@/lib/sw";
+import { GAME_IDS, GAME_LEVELS, type GameKey } from "@/types/games";
 
 describe("game catalog", () => {
   it("has unique kebab-case ids", () => {
@@ -22,6 +29,19 @@ describe("game catalog", () => {
         (APP_SHELL_URLS as readonly string[]).includes(gameHref(game)),
       ).toBe(game.playable);
     }
+  });
+
+  it("finds every game by its page id and by its key", () => {
+    expect(GAMES.map((game) => game.id).toSorted()).toEqual(
+      [...GAME_IDS].toSorted(),
+    );
+    for (const id of GAME_IDS) {
+      expect(gameById(id)?.id).toBe(id);
+    }
+    for (const key of Object.keys(GAME_LEVELS) as GameKey[]) {
+      expect(gameByKey(key).key).toBe(key);
+    }
+    expect(gameById("chess")).toBeUndefined();
   });
 
   it("describes the difficulty", () => {

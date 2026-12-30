@@ -7,6 +7,7 @@ import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { HomeScreen } from "@/components/HomeScreen";
 import { activities } from "@/data/activities";
 import { SAVED_ACTIVITY_IDS_KEY, writeHistory } from "@/lib/storage";
+import type { Activity } from "@/types/activity";
 import type { HistoryEntry } from "@/types/history";
 
 vi.mock("next/link", () => ({
@@ -48,12 +49,21 @@ function storedEntry(id: string, date: Date): HistoryEntry {
   };
 }
 
+/** Makes "Surprise me" hand out this activity. */
+function nextActivity(wanted: Activity | undefined) {
+  const index = activities.findIndex((activity) => activity === wanted);
+  vi.spyOn(Math, "random").mockReturnValue((index + 0.5) / activities.length);
+}
+
 beforeEach(() => {
   localStorage.clear();
+  // Always the first activity not shown lately, and never a game.
+  vi.spyOn(Math, "random").mockReturnValue(0);
 });
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("HomeScreen", () => {
@@ -142,6 +152,27 @@ describe("HomeScreen", () => {
       "aria-pressed",
       "false",
     );
+  });
+
+  it("links to the game instead of starting a timer", async () => {
+    const user = userEvent.setup();
+    const activity = activities.find((item) => item.play !== undefined);
+    nextActivity(activity);
+    render(<HomeScreen />);
+
+    await user.click(screen.getByRole("button", { name: "Surprise me" }));
+
+    expect(shownTitle()).toBe(activity?.title);
+    expect(screen.getByRole("link", { name: "Play now" })).toHaveAttribute(
+      "href",
+      `/play/${activity?.play}`,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Let's do it" }),
+    ).not.toBeInTheDocument();
+    for (const name of ["Skip", "Save"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
   });
 
   it('changes the activity when "Skip" is clicked', async () => {

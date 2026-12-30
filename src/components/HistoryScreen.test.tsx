@@ -119,12 +119,37 @@ describe("HistoryScreen", () => {
     expect(screen.getByText("4 activities completed")).toBeInTheDocument();
   });
 
+  it("shows finished games beside entries from before they were recorded", () => {
+    const at = new Date(2026, 11, 18, 9, 0, 0);
+    const old = makeEntry("old", activities[0].id, at, 5, true);
+    const game: HistoryEntry = {
+      ...makeEntry("game", "goodnight-windows", at, 3),
+      play: {
+        game: "goodnightWindows",
+        level: "hard",
+        result: { moves: 9, par: 7, hints: 0, timeMs: 180_000 },
+      },
+    };
+    const unreadable = makeEntry("unreadable", "tile-slide", at, 2);
+    writeHistory([old, game, unreadable]);
+
+    render(<HistoryScreen />);
+
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      `${activities[0].title}5 minFinished early`,
+      "Goodnight Windows · Hard · 2 over par3 min",
+      "Tile Slide2 min",
+    ]);
+    expect(screen.getByText("3 activities completed")).toBeInTheDocument();
+  });
+
   it("shows an empty state that links to Surprise me", () => {
     render(<HistoryScreen />);
 
     expect(
       screen.getByText(
-        "Nothing here yet. Finish an activity and it will show up here.",
+        "Nothing here yet. Finish an activity or a game and it will show up here.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Surprise me" })).toHaveAttribute(
@@ -179,7 +204,7 @@ describe("HistoryScreen", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "Nothing here yet. Finish an activity and it will show up here.",
+        "Nothing here yet. Finish an activity or a game and it will show up here.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Surprise me" })).toHaveAttribute(

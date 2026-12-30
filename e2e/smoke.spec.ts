@@ -4,6 +4,7 @@ import { activities } from "@/data/activities";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
 import { createSudokuGame } from "@/lib/games/sudoku";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
+import type { Activity } from "@/types/activity";
 
 /**
  * Replaces the page's Math.random with a small seeded generator, and returns
@@ -24,9 +25,23 @@ async function seedRandom(page: Page): Promise<() => number> {
   };
 }
 
+/** Makes "Surprise me" hand out one chosen activity, for the whole test. */
+async function nextActivity(page: Page, find: (item: Activity) => boolean) {
+  const index = activities.findIndex(find);
+  expect(index).toBeGreaterThanOrEqual(0);
+  await page.addInitScript(
+    (value) => {
+      Math.random = () => value;
+    },
+    (index + 0.5) / activities.length,
+  );
+  return activities[index];
+}
+
 test("Surprise me: accept, tick the steps, finish and see it in History", async ({
   page,
 }) => {
+  await nextActivity(page, (item) => item.play === undefined);
   await page.goto("/");
   await page.getByRole("button", { name: "Surprise me" }).click();
 
@@ -85,6 +100,7 @@ test("Help me pick: the suggestion fits the answers, and can be saved", async ({
 test("keyboard only: skip the navigation and start an activity", async ({
   page,
 }) => {
+  await nextActivity(page, (item) => item.play === undefined);
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(
@@ -136,7 +152,7 @@ test("works offline after one visit", async ({ page, context }) => {
 
   await page.goto("/");
   await page.getByRole("button", { name: "Surprise me" }).click();
-  await expect(page.getByRole("button", { name: "Let's do it" })).toBeVisible();
+  await expect(page.getByRole("article")).toBeVisible();
 });
 
 test("the footer and background come back after leaving Unwind", async ({
@@ -369,11 +385,13 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
   ).toContainText("with 1 hint");
 });
 
-test("Goodnight Windows: solve a fixed puzzle with the solver's moves", async ({
+test("Goodnight Windows: from Surprise me to a solved puzzle in History", async ({
   page,
 }) => {
-  await page.goto("/play");
-  await page.getByRole("link", { name: "Play Goodnight Windows" }).click();
+  await nextActivity(page, (item) => item.play === "goodnight-windows");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Surprise me" }).click();
+  await page.getByRole("link", { name: "Play now" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Goodnight Windows",
   );
@@ -420,6 +438,15 @@ test("Goodnight Windows: solve a fixed puzzle with the solver's moves", async ({
   await expect(page.getByRole("button", { name: /^Hard/ })).toContainText(
     `Best: ${par} moves, par ${par}`,
   );
+
+  await page.getByRole("link", { name: "History" }).click();
+  await expect(
+    page
+      .getByRole("region", { name: "Today" })
+      .getByText("Goodnight Windows · Hard · on par"),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(page.getByText("1-day streak")).toBeVisible();
 });
 
 test("no page scrolls sideways", async ({ page }) => {

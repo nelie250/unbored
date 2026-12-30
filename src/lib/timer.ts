@@ -1,6 +1,11 @@
 /** Milliseconds in one minute. */
 export const MINUTE_MS = 60_000;
 
+/** Time spent in whole minutes, for history; anything finished counts as one. */
+export function wholeMinutes(ms: number): number {
+  return Math.max(1, Math.round(ms / MINUTE_MS));
+}
+
 /**
  * A countdown based on timestamps, not on counting interval ticks.
  *

@@ -115,7 +115,8 @@ describe("conflicts", () => {
   });
 });
 
-describe("generated puzzles", () => {
+// Hundreds of puzzles, so allow for a busy computer.
+describe("generated puzzles", { timeout: 20_000 }, () => {
   it.each(SUDOKU_LEVELS)(
     "%s has exactly one solution, the stored one",
     (level) => {

@@ -38,6 +38,17 @@ export const GAME_LEVELS = {
 
 export type GameKey = keyof typeof GAME_LEVELS;
 
+/** Each game's page, at `/play/<id>`. */
+export const GAME_IDS = [
+  "memory-match",
+  "word-scramble",
+  "tile-slide",
+  "mini-sudoku",
+  "goodnight-windows",
+] as const;
+
+export type GameId = (typeof GAME_IDS)[number];
+
 export type GameLevel<Key extends GameKey> = (typeof GAME_LEVELS)[Key][number];
 
 /** How a game that is solved in moves went. */
@@ -81,6 +92,13 @@ export interface GameResults {
 
 /** How a finished game went. */
 export type GameResult = GameResults[GameKey];
+
+/** One finished game, as kept in history. */
+export interface GamePlay {
+  game: GameKey;
+  level: GameLevel<GameKey>;
+  result: GameResult;
+}
 
 /** Best results for every game, as kept in localStorage. */
 export type GameRecords = {

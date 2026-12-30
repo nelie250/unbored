@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WordScrambleScreen } from "@/components/games/WordScrambleScreen";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
-import { GAMES_KEY, readGameRecords } from "@/lib/storage";
+import { GAMES_KEY, readGameRecords, readHistory } from "@/lib/storage";
 
 const button = (name: RegExp | string) => screen.getByRole("button", { name });
 const rack = () =>
@@ -178,7 +178,7 @@ describe("WordScrambleScreen", () => {
     );
   });
 
-  it("does not save a round with every word skipped", () => {
+  it("keeps a round with every word skipped in history, but never as a best", () => {
     start();
     for (let word = 0; word < 10; word += 1) {
       fireEvent.click(button("Skip"));
@@ -189,6 +189,7 @@ describe("WordScrambleScreen", () => {
     ).toHaveFocus();
     expect(screen.getByText(/^No best on Easy yet/)).toBeInTheDocument();
     expect(readGameRecords().wordScramble).toEqual({});
+    expect(readHistory()[0].play?.result).toMatchObject({ solved: 0 });
   });
 
   it("renders on the server without a word", () => {

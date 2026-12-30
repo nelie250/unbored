@@ -1,7 +1,7 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { PickScreen } from "@/components/PickScreen";
@@ -91,6 +91,12 @@ function group(name: string) {
 beforeEach(() => {
   nav.reset();
   localStorage.clear();
+  // Always the first match not shown lately, and never a game.
+  vi.spyOn(Math, "random").mockReturnValue(0);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("PickScreen", () => {

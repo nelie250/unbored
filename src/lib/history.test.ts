@@ -5,6 +5,7 @@ import {
   appendHistoryEntry,
   formatHistoryDate,
   groupHistoryByDay,
+  sanitizeHistory,
 } from "@/lib/history";
 import type { HistoryEntry } from "@/types/history";
 
@@ -55,6 +56,50 @@ describe("appendHistoryEntry", () => {
     expect(next).toHaveLength(MAX_HISTORY_ENTRIES);
     expect(next[0].id).toBe("entry-1");
     expect(next[next.length - 1].id).toBe("newest");
+  });
+});
+
+describe("sanitizeHistory", () => {
+  // Exactly what the app stored before finished games were recorded.
+  const oldEntries = [
+    {
+      id: "one",
+      activityId: "sketch-object-closest",
+      completedAt: "2026-12-17T18:00:00.000Z",
+      minutesSpent: 12,
+      finishedEarly: true,
+    },
+    {
+      id: "two",
+      activityId: "fold-paper-airplane",
+      completedAt: "2026-12-18T09:00:00.000Z",
+      minutesSpent: 5,
+      finishedEarly: false,
+    },
+  ];
+  const play = {
+    game: "goodnightWindows",
+    level: "hard",
+    result: { moves: 9, par: 7, hints: 0, timeMs: 61_000 },
+  } as const;
+
+  it("leaves entries from before games were recorded exactly as they were", () => {
+    const entries = sanitizeHistory(oldEntries);
+    expect(entries).toStrictEqual(oldEntries);
+    expect(entries[0]).not.toHaveProperty("play");
+  });
+
+  it("keeps old entries and finished games side by side", () => {
+    const game = { ...oldEntries[1], id: "three", play };
+    expect(sanitizeHistory([...oldEntries, game])).toStrictEqual([
+      ...oldEntries,
+      game,
+    ]);
+  });
+
+  it("keeps an entry whose game makes no sense, without the game", () => {
+    const broken = { ...oldEntries[0], play: { ...play, level: "expert" } };
+    expect(sanitizeHistory([broken])).toStrictEqual([oldEntries[0]]);
   });
 });
 
