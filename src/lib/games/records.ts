@@ -1,5 +1,5 @@
 import { formatClock } from "@/lib/games/stopwatch";
-import { WORDS_PER_ROUND } from "@/lib/games/word-scramble";
+import { MIN_SOLVED_WORDS, WORDS_PER_ROUND } from "@/lib/games/word-scramble";
 import {
   GAME_LEVELS,
   type GameKey,
@@ -151,6 +151,14 @@ export function sanitizeGamePlay(value: unknown): GamePlay | null {
   return level && result ? { game, level, result } : null;
 }
 
+/**
+ * Whether a game counts as finished, for history, the streaks and the daily
+ * puzzle. Only a round of words can end without that, by skipping most of them.
+ */
+export function isFinished(result: GameResult): boolean {
+  return !("solved" in result) || result.solved >= MIN_SOLVED_WORDS;
+}
+
 /** What decides a result, most important first; lower is better. */
 function ranking(result: GameResult): number[] {
   if ("solved" in result) {
@@ -168,13 +176,13 @@ function ranking(result: GameResult): number[] {
  * Fewer moves win, or more words and then fewer hints, or just fewer hints for
  * a puzzle. With a par, fewer hints come first, because hints lead to par, and
  * then moves over par, because every puzzle has its own. Time decides a draw. A
- * round without a single word solved is never a best.
+ * game that does not count as finished is never a best.
  */
 export function isBetterResult(
   result: GameResult,
   best: GameResult | undefined,
 ): boolean {
-  if ("solved" in result && result.solved === 0) {
+  if (!isFinished(result)) {
     return false;
   }
   if (best === undefined) {

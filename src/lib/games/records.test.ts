@@ -116,7 +116,7 @@ describe("game records", () => {
     expect(isBetterResult({ solved: 7, hints: 0, timeMs: 1 }, words)).toBe(
       false,
     );
-    expect(isBetterResult({ solved: 0, hints: 0, timeMs: 1 }, undefined)).toBe(
+    expect(isBetterResult({ solved: 2, hints: 0, timeMs: 1 }, undefined)).toBe(
       false,
     );
   });

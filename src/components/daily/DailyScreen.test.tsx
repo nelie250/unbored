@@ -88,6 +88,44 @@ describe("DailyScreen", () => {
     expect([...(first ?? "")].toSorted()).toEqual([...words[1]].toSorted());
   });
 
+  it("needs 3 solved words to finish a Word Scramble day", () => {
+    // A Tuesday: Word Scramble, Medium.
+    vi.setSystemTime(new Date(2026, 11, 29, 12));
+    const { words } = createWordScrambleGame(
+      "medium",
+      seededRandom("2026-12-29"),
+    );
+    const playRound = (solved: number) => {
+      words.forEach((word, index) => {
+        if (index < solved) {
+          for (const key of [...word, "Enter"]) {
+            fireEvent.keyDown(document.body, { key });
+          }
+        } else {
+          fireEvent.click(button("Skip"));
+        }
+      });
+      wait(800);
+    };
+    render(<DailyScreen />);
+    start();
+    playRound(2);
+    expect(
+      screen.getByText("Solve at least 3 words to finish"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share result" })).toBeNull();
+    expect(readDailyRecords().completed).toEqual({});
+    expect(readHistory()).toEqual([]);
+
+    // The same words again.
+    fireEvent.click(button("Play again"));
+    playRound(3);
+    expect(screen.getByRole("heading", { name: "Done today" })).toHaveFocus();
+    expect(screen.getByText("Puzzle streak: 1 day")).toBeInTheDocument();
+    expect(Object.keys(readDailyRecords().completed)).toEqual(["2026-12-29"]);
+    expect(readHistory()).toHaveLength(1);
+  });
+
   it("offers one level, and the same puzzle on a restart", () => {
     render(<DailyScreen />);
     expect(

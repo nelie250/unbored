@@ -193,6 +193,9 @@ interface Activity {
 - Finishing any game adds a history entry with `play` (game, level and result),
   through `useGameSession.complete`, and counts for the streak. Old entries have
   no `play` and must keep loading as they are.
+- A Word Scramble round only counts as finished (history, streaks, daily puzzle,
+  best result) with at least 3 of 10 words solved: `isFinished` in
+  `src/lib/games/records.ts`.
 - Every playable game has at least one activity with `play` in
   `src/data/activities.ts`, so Surprise me and Help me pick can suggest it.
 - Best results go through `src/lib/storage.ts` under `unbored:v1:games`. Give new
@@ -209,7 +212,9 @@ interface Activity {
 
 - The user's local date ("2026-12-31") is the seed (`src/lib/games/random.ts`),
   and the day of the week picks the game (`DAILY_ROTATION` in `src/lib/daily.ts`).
-  Changing either, a generator or the word lists changes the puzzle people get.
+- Changing a game generator or word list changes daily puzzles, and so does
+  changing the seed or the rotation. Avoid it without a reason, and note it in the
+  commit message.
 - Game screens take random numbers from `session.random`, never `Math.random`,
   for everything that makes the puzzle.
 - Read the date only through `useToday`, never while rendering on the server.

@@ -4,6 +4,8 @@ import { shuffle, type RandomSource } from "@/lib/games/shuffle";
 import { WORD_LEVELS, type WordLevel } from "@/types/games";
 
 export const WORDS_PER_ROUND = 10;
+/** A round with fewer solved words does not count as finished. */
+export const MIN_SOLVED_WORDS = 3;
 export const HINTS_PER_WORD = 2;
 
 export const WORD_LEVEL_INFO: Record<

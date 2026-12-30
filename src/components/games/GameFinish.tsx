@@ -10,7 +10,8 @@ import {
   solidButtonClasses,
 } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
-import { formatResult } from "@/lib/games/records";
+import { formatResult, isFinished } from "@/lib/games/records";
+import { MIN_SOLVED_WORDS } from "@/lib/games/word-scramble";
 import type { Category } from "@/types/activity";
 import type { GameResult } from "@/types/games";
 
@@ -33,11 +34,12 @@ interface GameFinishProps {
 
 /**
  * The end of a game, shared by every game. Takes focus when it appears. The
- * daily puzzle ends with its streak and sharing instead of another round.
+ * daily puzzle ends with its streak and sharing instead of another round, unless
+ * it does not count as finished yet.
  */
 export function GameFinish(props: GameFinishProps) {
   const daily = useDailyPuzzle();
-  return daily ? (
+  return daily && isFinished(props.result) ? (
     <DailyResult
       puzzle={daily}
       play={{ game: daily.game, level: daily.level, result: props.result }}
@@ -59,7 +61,7 @@ function RoundFinish({
   onPlayAgain,
   extraActions,
 }: GameFinishProps) {
-  const nothingSolved = "solved" in result && result.solved === 0;
+  const finished = isFinished(result);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -68,7 +70,7 @@ function RoundFinish({
 
   return (
     <section
-      aria-label="Game finished"
+      aria-label={finished ? "Game finished" : "Round over"}
       data-tone={tone}
       className={cardClasses}
     >
@@ -78,17 +80,17 @@ function RoundFinish({
         tabIndex={-1}
         className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
       >
-        {nothingSolved ? "Round over:" : "Nice!"} {headline}
+        {finished ? "Nice!" : "Round over:"} {headline}
       </h2>
       {details ? (
         <p className="text-lg font-semibold text-ink">{details}</p>
       ) : null}
       <p className="text-base leading-relaxed text-ink">
-        {isNewBest
-          ? `That is your best on ${level} so far.`
-          : best
-            ? `Your best on ${level}: ${formatResult(best)}.`
-            : `No best on ${level} yet. A new round has new words.`}
+        {!finished
+          ? `Solve at least ${MIN_SOLVED_WORDS} words to finish`
+          : isNewBest || !best
+            ? `That is your best on ${level} so far.`
+            : `Your best on ${level}: ${formatResult(best)}.`}
       </p>
       <div className="flex flex-wrap gap-4">
         <button

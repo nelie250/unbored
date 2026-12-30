@@ -9,6 +9,7 @@ import { useHistory } from "@/hooks/useHistory";
 import { useStopwatch } from "@/hooks/useStopwatch";
 import { gameByKey } from "@/lib/games/catalog";
 import { seededRandom } from "@/lib/games/random";
+import { isFinished } from "@/lib/games/records";
 import type { RandomSource } from "@/lib/games/shuffle";
 import { wholeMinutes } from "@/lib/timer";
 import type { GameKey, GameLevel, GameResults } from "@/types/games";
@@ -62,12 +63,17 @@ export function useGameSession<Key extends GameKey>(game: Key) {
    * Stops the clock, records the game in history, which counts for the streak,
    * and saves the result if it is a new best. The daily puzzle is filed under
    * its day instead: everyone gets the same one, and it can be started again.
+   * A round of words with too few solved ends here without being saved.
    */
   function complete(
     level: GameLevel<Key>,
     resultFor: (timeMs: number) => GameResults[Key],
   ) {
     const result = resultFor(stopwatch.stop());
+    if (!isFinished(result)) {
+      setFinish({ result, isNewBest: false });
+      return;
+    }
     const play = { game, level, result };
     addEntry({
       activityId: gameByKey(game).id,

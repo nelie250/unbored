@@ -42,6 +42,19 @@ function wait(ms: number) {
   });
 }
 
+/** Solves this many words, skips the rest and waits for the finish. */
+function playRound(solved: number) {
+  words.forEach((word, index) => {
+    if (index < solved) {
+      typeWord(word);
+      press("Enter");
+    } else {
+      fireEvent.click(button("Skip"));
+    }
+  });
+  wait(800);
+}
+
 beforeEach(() => {
   localStorage.clear();
   vi.useFakeTimers();
@@ -178,18 +191,30 @@ describe("WordScrambleScreen", () => {
     );
   });
 
-  it("keeps a round with every word skipped in history, but never as a best", () => {
+  it.each([0, 2])("does not count a round with %i words solved", (solved) => {
     start();
-    for (let word = 0; word < 10; word += 1) {
-      fireEvent.click(button("Skip"));
-    }
-    wait(800);
+    playRound(solved);
     expect(
-      heading("Round over: 0 of 10 words in 0:00, no hints"),
+      heading(`Round over: ${solved} of 10 words in 0:00, no hints`),
     ).toHaveFocus();
-    expect(screen.getByText(/^No best on Easy yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText("Solve at least 3 words to finish"),
+    ).toBeInTheDocument();
+    expect(readHistory()).toEqual([]);
     expect(readGameRecords().wordScramble).toEqual({});
-    expect(readHistory()[0].play?.result).toMatchObject({ solved: 0 });
+
+    fireEvent.click(button("Play again"));
+    expect(heading("Word 1 of 10")).toHaveFocus();
+  });
+
+  it("counts a round with 3 words solved", () => {
+    start();
+    playRound(3);
+    expect(heading("Nice! 3 of 10 words in 0:00, no hints")).toHaveFocus();
+    expect(screen.queryByText(/^Solve at least/)).not.toBeInTheDocument();
+    expect(readHistory()).toHaveLength(1);
+    expect(readHistory()[0].play?.result).toMatchObject({ solved: 3 });
+    expect(readGameRecords().wordScramble.easy?.solved).toBe(3);
   });
 
   it("renders on the server without a word", () => {
