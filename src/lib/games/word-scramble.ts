@@ -44,13 +44,17 @@ function lettersKey(word: string): string {
   return [...word].sort().join("");
 }
 
+/** Every listed word by its letters. Sorting them all for each word is slow. */
+const WORDS_BY_LETTERS = new Map<string, string[]>();
+for (const word of WORD_LEVELS.flatMap((level) => WORDS[level])) {
+  const key = lettersKey(word);
+  WORDS_BY_LETTERS.set(key, [...(WORDS_BY_LETTERS.get(key) ?? []), word]);
+}
+
 /** The word, then every other listed word made from exactly its letters. */
 export function acceptedWords(word: string): string[] {
-  const key = lettersKey(word);
-  const others = WORD_LEVELS.flatMap((level) => WORDS[level]).filter(
-    (other) => other !== word && lettersKey(other) === key,
-  );
-  return [word, ...others];
+  const sameLetters = WORDS_BY_LETTERS.get(lettersKey(word)) ?? [];
+  return [word, ...sameLetters.filter((other) => other !== word)];
 }
 
 function spell(word: string, ids: readonly number[]): string {
