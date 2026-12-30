@@ -2,13 +2,14 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-import {
-  EMPTY_GAME_RECORDS,
-  isBetterResult,
-  withMemoryResult,
-} from "@/lib/games/records";
+import { EMPTY_GAME_RECORDS, withResult } from "@/lib/games/records";
 import { GAMES_KEY, readGameRecords, writeGameRecords } from "@/lib/storage";
-import type { GameRecords, GameResult, MemorySize } from "@/types/games";
+import type {
+  GameKey,
+  GameLevel,
+  GameRecords,
+  GameResult,
+} from "@/types/games";
 
 const listeners = new Set<() => void>();
 
@@ -53,13 +54,18 @@ export function useGameRecords() {
   );
 
   /** Saves the result if it is a new best, and says whether it was. */
-  const addMemoryResult = useCallback(
-    (size: MemorySize, result: GameResult): boolean => {
+  const addResult = useCallback(
+    <Key extends GameKey>(
+      game: Key,
+      level: GameLevel<Key>,
+      result: GameResult,
+    ): boolean => {
       const current = readGameRecords();
-      if (!isBetterResult(result, current.memory[size])) {
+      const next = withResult(current, game, level, result);
+      if (next === current) {
         return false;
       }
-      writeGameRecords(withMemoryResult(current, size, result));
+      writeGameRecords(next);
       for (const listener of listeners) {
         listener();
       }
@@ -68,5 +74,5 @@ export function useGameRecords() {
     [],
   );
 
-  return { records, addMemoryResult };
+  return { records, addResult };
 }

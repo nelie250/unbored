@@ -14,6 +14,7 @@ const APP_SHELL_URLS = [
   "/unwind",
   "/play",
   "/play/memory-match",
+  "/play/tile-slide",
   OFFLINE_URL,
 ];
 const ICON_URLS = [

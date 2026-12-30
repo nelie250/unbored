@@ -5,7 +5,7 @@ import {
   formatResult,
   isBetterResult,
   sanitizeGameRecords,
-  withMemoryResult,
+  withResult,
 } from "@/lib/games/records";
 
 const best = { moves: 10, timeMs: 60_000 };
@@ -20,15 +20,35 @@ describe("game records", () => {
   });
 
   it("keeps one best per size", () => {
-    const records = withMemoryResult(EMPTY_GAME_RECORDS, "easy", best);
-    expect(records).toEqual({ memory: { easy: best } });
-    expect(EMPTY_GAME_RECORDS).toEqual({ memory: {} });
-    expect(withMemoryResult(records, "easy", { moves: 12, timeMs: 1 })).toBe(
-      records,
-    );
+    const records = withResult(EMPTY_GAME_RECORDS, "memory", "easy", best);
+    expect(records).toEqual({ memory: { easy: best }, tileSlide: {} });
+    expect(EMPTY_GAME_RECORDS).toEqual({ memory: {}, tileSlide: {} });
     expect(
-      withMemoryResult(records, "hard", { moves: 30, timeMs: 1 }).memory,
+      withResult(records, "memory", "easy", { moves: 12, timeMs: 1 }),
+    ).toBe(records);
+    expect(
+      withResult(records, "memory", "hard", { moves: 30, timeMs: 1 }).memory,
     ).toEqual({ easy: best, hard: { moves: 30, timeMs: 1 } });
+  });
+
+  it("keeps each game's bests apart", () => {
+    const memory = withResult(EMPTY_GAME_RECORDS, "memory", "easy", best);
+    const both = withResult(memory, "tileSlide", "easy", {
+      moves: 42,
+      timeMs: 5,
+    });
+    expect(both).toEqual({
+      memory: { easy: best },
+      tileSlide: { easy: { moves: 42, timeMs: 5 } },
+    });
+    expect(sanitizeGameRecords(both)).toEqual(both);
+  });
+
+  it("loads data saved before Tile Slide existed", () => {
+    expect(sanitizeGameRecords({ memory: { hard: best } })).toEqual({
+      memory: { hard: best },
+      tileSlide: {},
+    });
   });
 
   it.each([null, undefined, 42, "x", [], {}, { memory: null }, { memory: [] }])(
@@ -49,7 +69,7 @@ describe("game records", () => {
         },
         anotherGame: { level: 3 },
       }),
-    ).toEqual({ memory: { easy: best } });
+    ).toEqual({ memory: { easy: best }, tileSlide: {} });
     expect(
       sanitizeGameRecords({
         memory: { easy: { moves: 3, timeMs: -1 }, hard: { moves: 3 } },

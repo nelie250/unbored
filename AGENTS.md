@@ -178,8 +178,8 @@ interface Activity {
 ## Play section and game rules
 
 `/play` lists the games in `src/lib/games/catalog.ts`. Each one lives at
-`/play/<id>` and uses the shared `GameHeader`, `GameStats`, `useStopwatch` and
-`GameFinish`.
+`/play/<id>` and uses the shared `GameHeader`, `LevelPicker`, `GameStats`,
+`GameFinish` and `useGameSession` (clock, best results and finish).
 
 - Game logic is pure, in `src/lib/games/`, with tests for every rule. Randomness
   is passed in, so tests can repeat a game.

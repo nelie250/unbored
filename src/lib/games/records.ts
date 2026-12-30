@@ -1,12 +1,16 @@
 import { formatClock } from "@/lib/games/stopwatch";
 import {
-  MEMORY_SIZES,
+  GAME_LEVELS,
+  type GameKey,
+  type GameLevel,
   type GameRecords,
   type GameResult,
-  type MemorySize,
 } from "@/types/games";
 
-export const EMPTY_GAME_RECORDS: GameRecords = { memory: {} };
+export const EMPTY_GAME_RECORDS: GameRecords = {
+  memory: {},
+  tileSlide: {},
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -26,21 +30,32 @@ function sanitizeResult(value: unknown): GameResult | null {
   return { moves, timeMs };
 }
 
+function sanitizeLevels<Level extends string>(
+  value: unknown,
+  levels: readonly Level[],
+): Partial<Record<Level, GameResult>> {
+  const bests: Partial<Record<Level, GameResult>> = {};
+  if (isRecord(value)) {
+    for (const level of levels) {
+      const result = sanitizeResult(value[level]);
+      if (result) {
+        bests[level] = result;
+      }
+    }
+  }
+  return bests;
+}
+
 /**
  * Turns anything found in storage into valid records. Missing games and sizes
  * fall back to "no best yet", so data saved by an older version keeps working.
  */
 export function sanitizeGameRecords(value: unknown): GameRecords {
-  const memory: GameRecords["memory"] = {};
-  if (isRecord(value) && isRecord(value.memory)) {
-    for (const size of MEMORY_SIZES) {
-      const result = sanitizeResult(value.memory[size]);
-      if (result) {
-        memory[size] = result;
-      }
-    }
-  }
-  return { memory };
+  const saved = isRecord(value) ? value : {};
+  return {
+    memory: sanitizeLevels(saved.memory, GAME_LEVELS.memory),
+    tileSlide: sanitizeLevels(saved.tileSlide, GAME_LEVELS.tileSlide),
+  };
 }
 
 /** Fewer moves win; the same number of moves is decided by time. */
@@ -55,13 +70,15 @@ export function isBetterResult(
 }
 
 /** Returns records with the result added if it is a new best. */
-export function withMemoryResult(
+export function withResult<Key extends GameKey>(
   records: GameRecords,
-  size: MemorySize,
+  game: Key,
+  level: GameLevel<Key>,
   result: GameResult,
 ): GameRecords {
-  return isBetterResult(result, records.memory[size])
-    ? { ...records, memory: { ...records.memory, [size]: result } }
+  const bests: Partial<Record<GameLevel<Key>, GameResult>> = records[game];
+  return isBetterResult(result, bests[level])
+    ? { ...records, [game]: { ...bests, [level]: result } }
     : records;
 }
 

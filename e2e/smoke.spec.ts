@@ -99,6 +99,7 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/unwind", "Unwind"],
     ["/play", "Play"],
     ["/play/memory-match", "Memory Match"],
+    ["/play/tile-slide", "Tile Slide"],
     ["/never-seen", "You're offline"],
   ]) {
     await page.goto(path);
@@ -179,6 +180,51 @@ test("Memory Match: play a whole game from the hub", async ({ page }) => {
   );
 });
 
+test("Tile Slide: solve a fixed board by tapping and with arrow keys", async ({
+  page,
+}) => {
+  await page.goto("/play");
+  await page.getByRole("link", { name: "Play Tile Slide" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Tile Slide",
+  );
+  // The same board every time; its solution is checked in tile-slide.test.ts.
+  await page.evaluate(() => {
+    Math.random = () => 0;
+  });
+  await page.getByRole("button", { name: /^Easy/ }).click();
+
+  const tiles = page.getByRole("group", { name: "Board, 3 by 3" });
+  await expect(tiles.getByRole("button")).toHaveText([
+    "1",
+    "6",
+    "4",
+    "3",
+    "8",
+    "7",
+    "2",
+    "5",
+  ]);
+  for (const tile of [6, 3, 2, 5, 8]) {
+    await tiles.getByRole("button", { name: `Tile ${tile}, can move` }).click();
+    await expect(
+      tiles.getByRole("button", { name: `Tile ${tile}, can move` }),
+    ).toBeFocused();
+  }
+  for (const arrow of ["Down", "Right", "Up", "Up", "Left"]) {
+    await page.keyboard.press(`Arrow${arrow}`);
+  }
+
+  await expect(page.getByText("Solved in 10 moves")).toBeAttached();
+  await expect(
+    page.getByRole("heading", { name: /^Nice! 10 moves in \d+:\d\d$/ }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Change size" }).click();
+  await expect(page.getByRole("button", { name: /^Easy/ })).toContainText(
+    "Best: 10 moves",
+  );
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",
@@ -188,6 +234,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/unwind",
     "/play",
     "/play/memory-match",
+    "/play/tile-slide",
   ]) {
     await page.goto(path);
     const overflow = await page.evaluate(

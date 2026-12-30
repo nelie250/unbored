@@ -40,9 +40,9 @@ export const GAMES: readonly GameInfo[] = [
     name: "Tile Slide",
     description: "Slide the tiles around until the numbers line up.",
     time: "3-10 min",
-    difficulty: ["Medium", "Hard"],
+    difficulty: ["Easy", "Normal"],
     tone: "explore",
-    playable: false,
+    playable: true,
   },
 ];
 

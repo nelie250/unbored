@@ -153,6 +153,7 @@ describe("MemoryMatchScreen", () => {
     ).toBeInTheDocument();
     expect(readGameRecords()).toEqual({
       memory: { easy: { moves: 6, timeMs: 62_000 } },
+      tileSlide: {},
     });
     expect(
       screen.getAllByRole("link", { name: "Back to Play" })[0],
@@ -165,7 +166,10 @@ describe("MemoryMatchScreen", () => {
   });
 
   it("keeps a better earlier best", () => {
-    const best = { memory: { easy: { moves: 6, timeMs: 1 } } };
+    const best = {
+      memory: { easy: { moves: 6, timeMs: 1 } },
+      tileSlide: {},
+    };
     writeGameRecords(best);
     start();
     fireEvent.click(card(1));

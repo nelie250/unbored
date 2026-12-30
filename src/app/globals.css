@@ -435,6 +435,33 @@ html[data-paused="true"] .confetti-piece {
   transform: rotateY(180deg);
 }
 
+/* A tile that slid starts where it was: one tile plus the 8px gap away. */
+.slide-tile[data-slid] {
+  animation: slide-tile 140ms ease-out backwards;
+}
+
+.slide-tile[data-slid="up"] {
+  --slide-from: 0, calc(100% + 0.5rem);
+}
+
+.slide-tile[data-slid="down"] {
+  --slide-from: 0, calc(-100% - 0.5rem);
+}
+
+.slide-tile[data-slid="left"] {
+  --slide-from: calc(100% + 0.5rem), 0;
+}
+
+.slide-tile[data-slid="right"] {
+  --slide-from: calc(-100% - 0.5rem), 0;
+}
+
+@keyframes slide-tile {
+  from {
+    transform: translate(var(--slide-from));
+  }
+}
+
 .breath-word {
   animation: breath-word 900ms ease-out backwards;
 }
@@ -477,6 +504,10 @@ html[data-paused="true"] .confetti-piece {
 
   .memory-card__inner {
     transition: none;
+  }
+
+  .slide-tile[data-slid] {
+    animation: none;
   }
 
   .aurora-ripple,

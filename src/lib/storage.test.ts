@@ -280,11 +280,14 @@ describe("history storage", () => {
 });
 
 describe("game records storage", () => {
-  const records = { memory: { easy: { moves: 9, timeMs: 42_000 } } };
+  const records = {
+    memory: { easy: { moves: 9, timeMs: 42_000 } },
+    tileSlide: { normal: { moves: 120, timeMs: 300_000 } },
+  };
 
   it("uses a versioned key and round-trips", () => {
     expect(GAMES_KEY).toBe("unbored:v1:games");
-    expect(readGameRecords()).toEqual({ memory: {} });
+    expect(readGameRecords()).toEqual({ memory: {}, tileSlide: {} });
     expect(writeGameRecords(records)).toBe(true);
     expect(readGameRecords()).toEqual(records);
   });
@@ -298,7 +301,7 @@ describe("game records storage", () => {
     '{"memory":{"easy":{"moves":-1,"timeMs":2}}}',
   ])("treats bad or old data %s as no best yet", (raw) => {
     localStorage.setItem(GAMES_KEY, raw);
-    expect(readGameRecords()).toEqual({ memory: {} });
+    expect(readGameRecords()).toEqual({ memory: {}, tileSlide: {} });
   });
 
   it("does not throw when storage is blocked", () => {
@@ -308,7 +311,7 @@ describe("game records storage", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });
-    expect(readGameRecords()).toEqual({ memory: {} });
+    expect(readGameRecords()).toEqual({ memory: {}, tileSlide: {} });
     expect(writeGameRecords(records)).toBe(false);
   });
 });
