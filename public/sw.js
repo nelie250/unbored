@@ -15,6 +15,7 @@ const APP_SHELL_URLS = [
   "/play",
   "/play/memory-match",
   "/play/tile-slide",
+  "/play/word-scramble",
   OFFLINE_URL,
 ];
 const ICON_URLS = [

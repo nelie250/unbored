@@ -462,6 +462,35 @@ html[data-paused="true"] .confetti-piece {
   }
 }
 
+/* A wrong answer shakes a little. Two equal names let it play again. */
+.word-answer[data-shake="1"] {
+  animation: word-shake-odd 160ms ease-in-out 2;
+}
+
+.word-answer[data-shake="0"] {
+  animation: word-shake-even 160ms ease-in-out 2;
+}
+
+@keyframes word-shake-odd {
+  25% {
+    transform: translateX(-6px);
+  }
+
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes word-shake-even {
+  25% {
+    transform: translateX(-6px);
+  }
+
+  75% {
+    transform: translateX(6px);
+  }
+}
+
 .breath-word {
   animation: breath-word 900ms ease-out backwards;
 }
@@ -506,7 +535,8 @@ html[data-paused="true"] .confetti-piece {
     transition: none;
   }
 
-  .slide-tile[data-slid] {
+  .slide-tile[data-slid],
+  .word-answer[data-shake] {
     animation: none;
   }
 

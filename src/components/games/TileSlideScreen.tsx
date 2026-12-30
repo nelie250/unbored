@@ -56,7 +56,7 @@ export function TileSlideScreen() {
       setAnnouncement(
         `Solved in ${next.moves} ${next.moves === 1 ? "move" : "moves"}`,
       );
-      session.complete(next.size, next.moves);
+      session.complete(next.size, (timeMs) => ({ moves: next.moves, timeMs }));
     }
   }
 
@@ -117,7 +117,7 @@ export function TileSlideScreen() {
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
-          best={session.bests[game.size] ?? session.finish.result}
+          best={session.bests[game.size]}
           isNewBest={session.finish.isNewBest}
           level={TILE_SLIDE_LAYOUTS[game.size].label}
           tone="explore"
@@ -126,7 +126,10 @@ export function TileSlideScreen() {
         />
       ) : (
         <>
-          <GameStats elapsedMs={session.elapsedMs} moves={game.moves} />
+          <GameStats
+            elapsedMs={session.elapsedMs}
+            counts={[{ label: "Moves", value: game.moves }]}
+          />
           <TileSlideBoard
             key={round}
             game={game}

@@ -14,7 +14,8 @@ import type { GameResult } from "@/types/games";
 
 interface GameFinishProps {
   result: GameResult;
-  best: GameResult;
+  /** Left out when nothing has been good enough to keep yet. */
+  best: GameResult | undefined;
   isNewBest: boolean;
   /** What the best result is for, e.g. "Easy". */
   level: string;
@@ -34,6 +35,7 @@ export function GameFinish({
   onPlayAgain,
   extraActions,
 }: GameFinishProps) {
+  const nothingSolved = "solved" in result && result.solved === 0;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -52,12 +54,14 @@ export function GameFinish({
         tabIndex={-1}
         className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
       >
-        Nice! {formatResult(result)}
+        {nothingSolved ? "Round over:" : "Nice!"} {formatResult(result)}
       </h2>
       <p className="text-base leading-relaxed text-ink">
         {isNewBest
           ? `That is your best on ${level} so far.`
-          : `Your best on ${level}: ${formatResult(best)}.`}
+          : best
+            ? `Your best on ${level}: ${formatResult(best)}.`
+            : `No best on ${level} yet. A new round has new words.`}
       </p>
       <div className="flex flex-wrap gap-4">
         <button

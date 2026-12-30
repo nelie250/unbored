@@ -1,0 +1,122 @@
+import { useEffect, useRef } from "react";
+
+import { focusTargetClasses } from "@/components/ui";
+import type { WordScrambleGame } from "@/lib/games/word-scramble";
+
+const tileClasses =
+  "flex h-12 max-w-14 min-w-0 flex-1 items-center justify-center rounded-xl border border-line text-2xl font-extrabold uppercase sm:h-14";
+
+const tileButtonClasses = `${tileClasses} cursor-pointer bg-tone text-tone-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none`;
+
+interface WordScrambleBoardProps {
+  game: WordScrambleGame;
+  onPlace: (id: number) => void;
+  onTakeBack: (id: number) => void;
+  /** Goes up with every wrong answer, which shakes the answer. */
+  wrongCount: number;
+  /** Id of the help text. */
+  describedBy: string;
+}
+
+/** The answer so far above the scrambled letters. */
+export function WordScrambleBoard({
+  game,
+  onPlace,
+  onTakeBack,
+  wrongCount,
+  describedBy,
+}: WordScrambleBoardProps) {
+  const { word, order, placed } = game.puzzle;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const previous = useRef<WordScrambleGame | null>(null);
+
+  // A pressed button can disappear: a level, a letter that was taken back, or
+  // the letters of the last word. Then focus goes to that letter's tile, or to
+  // the heading. Next.js runs effects again when it shows a kept page, which
+  // must not take focus, so each game state is handled once.
+  useEffect(() => {
+    const before = previous.current;
+    if (before === game) {
+      return;
+    }
+    previous.current = game;
+    if (document.activeElement !== document.body) {
+      return;
+    }
+    const returned =
+      before?.words === game.words && before.index === game.index
+        ? before.puzzle.placed.find((id) => !placed.includes(id))
+        : undefined;
+    const tile = boardRef.current?.querySelector<HTMLButtonElement>(
+      `button[data-letter="${returned}"]`,
+    );
+    (tile ?? headingRef.current)?.focus({ preventScroll: before !== null });
+  }, [game, placed]);
+
+  return (
+    <div
+      ref={boardRef}
+      data-tone="learn"
+      className="flex max-w-lg touch-manipulation flex-col gap-4"
+    >
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className={`w-fit text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
+      >
+        Word {game.index + 1} of {game.words.length}
+      </h2>
+      <div key={game.index} className="flex flex-col gap-4">
+        <div
+          role="group"
+          aria-label={`Your answer, ${placed.length} of ${word.length} letters`}
+          aria-describedby={describedBy}
+          data-shake={wrongCount === 0 ? undefined : wrongCount % 2}
+          className="word-answer flex gap-1 rounded-3xl border border-line bg-chip p-2 sm:gap-2"
+        >
+          {order.map((_, slot) => {
+            const id = placed.at(slot);
+            return id === undefined ? (
+              <span key={slot} aria-hidden="true" className={tileClasses} />
+            ) : (
+              <button
+                key={slot}
+                type="button"
+                aria-label={`Letter ${word[id].toUpperCase()}`}
+                onClick={() => onTakeBack(id)}
+                className={tileButtonClasses}
+              >
+                {word[id]}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          role="group"
+          aria-label="Letters to use"
+          className="flex gap-1 p-2 sm:gap-2"
+        >
+          {order.map((id) => {
+            // A used tile stays as an empty button, so focus is not lost.
+            const used = placed.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                data-letter={id}
+                aria-label={`Letter ${word[id].toUpperCase()}${used ? ", used" : ""}`}
+                aria-disabled={used || undefined}
+                tabIndex={used ? -1 : 0}
+                onClick={() => onPlace(id)}
+                className={`${tileButtonClasses} aria-disabled:cursor-default aria-disabled:bg-transparent`}
+              >
+                {used ? null : word[id]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

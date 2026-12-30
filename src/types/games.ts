@@ -10,23 +10,46 @@ export const TILE_SLIDE_SIZES = ["easy", "normal"] as const;
 
 export type TileSlideSize = (typeof TILE_SLIDE_SIZES)[number];
 
+export const WORD_LEVELS = ["easy", "medium", "hard"] as const;
+
+export type WordLevel = (typeof WORD_LEVELS)[number];
+
 /** Every game that keeps best results, with its levels. */
 export const GAME_LEVELS = {
   memory: MEMORY_SIZES,
   tileSlide: TILE_SLIDE_SIZES,
+  wordScramble: WORD_LEVELS,
 } as const;
 
 export type GameKey = keyof typeof GAME_LEVELS;
 
 export type GameLevel<Key extends GameKey> = (typeof GAME_LEVELS)[Key][number];
 
-/** How a finished game went. */
-export interface GameResult {
+/** How a game that is solved in moves went. */
+export interface MovesResult {
   moves: number;
   timeMs: number;
 }
 
+/** How a round of words went. */
+export interface WordsResult {
+  solved: number;
+  /** Letters revealed. */
+  hints: number;
+  timeMs: number;
+}
+
+/** What each game keeps as a result. */
+export interface GameResults {
+  memory: MovesResult;
+  tileSlide: MovesResult;
+  wordScramble: WordsResult;
+}
+
+/** How a finished game went. */
+export type GameResult = GameResults[GameKey];
+
 /** Best results for every game, as kept in localStorage. */
 export type GameRecords = {
-  [Key in GameKey]: Partial<Record<GameLevel<Key>, GameResult>>;
+  [Key in GameKey]: Partial<Record<GameLevel<Key>, GameResults[Key]>>;
 };

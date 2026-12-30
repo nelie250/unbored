@@ -73,7 +73,7 @@ export function MemoryMatchScreen() {
     setGame(next);
     setAnnouncement(describeFlip(next, index));
     if (isWon(next)) {
-      session.complete(next.size, next.moves);
+      session.complete(next.size, (timeMs) => ({ moves: next.moves, timeMs }));
     }
   }
 
@@ -121,7 +121,7 @@ export function MemoryMatchScreen() {
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
-          best={session.bests[game.size] ?? session.finish.result}
+          best={session.bests[game.size]}
           isNewBest={session.finish.isNewBest}
           level={MEMORY_LAYOUTS[game.size].label}
           tone="relax"
@@ -130,7 +130,10 @@ export function MemoryMatchScreen() {
         />
       ) : (
         <>
-          <GameStats elapsedMs={session.elapsedMs} moves={game.moves} />
+          <GameStats
+            elapsedMs={session.elapsedMs}
+            counts={[{ label: "Moves", value: game.moves }]}
+          />
           <MemoryBoard
             key={round}
             game={game}

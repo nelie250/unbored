@@ -13,6 +13,7 @@ interface LevelOption<Level extends string> {
 }
 
 interface LevelPickerProps<Level extends string> {
+  heading?: string;
   /** How to play. */
   children: ReactNode;
   options: readonly LevelOption<Level>[];
@@ -21,8 +22,9 @@ interface LevelPickerProps<Level extends string> {
   focusOnMount: boolean;
 }
 
-/** Choose a size to start, shared by every game. Shows the best for each. */
+/** Choose a size or level to start, shared by every game. Shows the best for each. */
 export function LevelPicker<Level extends string>({
+  heading = "Choose a size",
   children,
   options,
   onChoose,
@@ -47,7 +49,7 @@ export function LevelPicker<Level extends string>({
         tabIndex={-1}
         className={`w-fit text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
       >
-        Choose a size
+        {heading}
       </h2>
       {children}
       <ul className="flex flex-col gap-3">

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { activities } from "@/data/activities";
+import { createWordScrambleGame } from "@/lib/games/word-scramble";
 
 test("Surprise me: accept, tick the steps, finish and see it in History", async ({
   page,
@@ -100,6 +101,7 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/play", "Play"],
     ["/play/memory-match", "Memory Match"],
     ["/play/tile-slide", "Tile Slide"],
+    ["/play/word-scramble", "Word Scramble"],
     ["/never-seen", "You're offline"],
   ]) {
     await page.goto(path);
@@ -225,6 +227,86 @@ test("Tile Slide: solve a fixed board by tapping and with arrow keys", async ({
   );
 });
 
+test("Word Scramble: solve a round from a fixed seed", async ({ page }) => {
+  test.slow();
+
+  await page.goto("/play");
+  await page.getByRole("link", { name: "Play Word Scramble" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Word Scramble",
+  );
+
+  // The same small generator here and in the page gives the same ten words.
+  let state = 7;
+  const { words } = createWordScrambleGame("hard", () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  });
+  await page.evaluate(() => {
+    let pageState = 7;
+    Math.random = () => {
+      pageState = (pageState * 16807) % 2147483647;
+      return pageState / 2147483647;
+    };
+  });
+  await page.getByRole("button", { name: /^Hard/ }).click();
+
+  const rack = page.getByRole("group", { name: "Letters to use" });
+  const answer = page.getByRole("group", { name: /^Your answer/ });
+  for (const [index, word] of words.entries()) {
+    await expect(
+      page.getByRole("heading", { name: `Word ${index + 1} of 10` }),
+    ).toBeVisible();
+    const letters = await rack.getByRole("button").allInnerTexts();
+    expect(letters.join("").toLowerCase()).not.toBe(word);
+
+    if (index === 0) {
+      // By tapping, with one letter taken back and placed again.
+      for (const letter of word.toUpperCase()) {
+        await rack
+          .getByRole("button", { name: `Letter ${letter}`, exact: true })
+          .first()
+          .click();
+      }
+      await answer.getByRole("button").last().click();
+      await page.keyboard.press(word.slice(-1));
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      await page.getByRole("button", { name: "Check" }).click();
+    } else if (index === 1) {
+      await page.getByRole("button", { name: "Skip" }).click();
+      await expect(
+        page.getByText(`Skipped. The word was “${word}”.`),
+      ).toBeVisible();
+      continue;
+    } else if (index === 2) {
+      await page.getByRole("button", { name: /^Reveal next letter/ }).click();
+      await page.keyboard.type(word.slice(1));
+      await page.getByRole("button", { name: "Check" }).click();
+    } else {
+      await page.keyboard.type(word);
+      await page.keyboard.press("Enter");
+    }
+    await expect(
+      page.getByText(`Correct! The word was “${word}”.`),
+    ).toBeVisible();
+  }
+
+  await expect(
+    page.getByRole("heading", {
+      name: /^Nice! 9 of 10 words in \d+:\d\d, 1 hint$/,
+    }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Change level" }).click();
+  await expect(page.getByRole("button", { name: /^Hard/ })).toContainText(
+    "Best: 9 of 10 words",
+  );
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",
@@ -235,6 +317,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/play",
     "/play/memory-match",
     "/play/tile-slide",
+    "/play/word-scramble",
   ]) {
     await page.goto(path);
     const overflow = await page.evaluate(

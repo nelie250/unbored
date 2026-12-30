@@ -1,43 +1,60 @@
 import { formatClock } from "@/lib/games/stopwatch";
+import { WORDS_PER_ROUND } from "@/lib/games/word-scramble";
 import {
   GAME_LEVELS,
   type GameKey,
   type GameLevel,
   type GameRecords,
   type GameResult,
+  type GameResults,
+  type MovesResult,
+  type WordsResult,
 } from "@/types/games";
 
 export const EMPTY_GAME_RECORDS: GameRecords = {
   memory: {},
   tileSlide: {},
+  wordScramble: {},
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function sanitizeResult(value: unknown): GameResult | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-  const { moves, timeMs } = value;
-  if (typeof moves !== "number" || !Number.isInteger(moves) || moves < 1) {
-    return null;
-  }
-  if (typeof timeMs !== "number" || !Number.isFinite(timeMs) || timeMs < 0) {
-    return null;
-  }
-  return { moves, timeMs };
+function isCount(value: unknown, min: number, max = Infinity): value is number {
+  return (
+    Number.isInteger(value) && Number(value) >= min && Number(value) <= max
+  );
 }
 
-function sanitizeLevels<Level extends string>(
+function isTime(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
+function sanitizeMoves(value: Record<string, unknown>): MovesResult | null {
+  const { moves, timeMs } = value;
+  return isCount(moves, 1) && isTime(timeMs) ? { moves, timeMs } : null;
+}
+
+function sanitizeWords(value: Record<string, unknown>): WordsResult | null {
+  const { solved, hints, timeMs } = value;
+  return isCount(solved, 1, WORDS_PER_ROUND) &&
+    isCount(hints, 0) &&
+    isTime(timeMs)
+    ? { solved, hints, timeMs }
+    : null;
+}
+
+function sanitizeLevels<Level extends string, Result extends GameResult>(
   value: unknown,
   levels: readonly Level[],
-): Partial<Record<Level, GameResult>> {
-  const bests: Partial<Record<Level, GameResult>> = {};
+  sanitizeResult: (value: Record<string, unknown>) => Result | null,
+): Partial<Record<Level, Result>> {
+  const bests: Partial<Record<Level, Result>> = {};
   if (isRecord(value)) {
     for (const level of levels) {
-      const result = sanitizeResult(value[level]);
+      const saved = value[level];
+      const result = isRecord(saved) ? sanitizeResult(saved) : null;
       if (result) {
         bests[level] = result;
       }
@@ -53,20 +70,46 @@ function sanitizeLevels<Level extends string>(
 export function sanitizeGameRecords(value: unknown): GameRecords {
   const saved = isRecord(value) ? value : {};
   return {
-    memory: sanitizeLevels(saved.memory, GAME_LEVELS.memory),
-    tileSlide: sanitizeLevels(saved.tileSlide, GAME_LEVELS.tileSlide),
+    memory: sanitizeLevels(saved.memory, GAME_LEVELS.memory, sanitizeMoves),
+    tileSlide: sanitizeLevels(
+      saved.tileSlide,
+      GAME_LEVELS.tileSlide,
+      sanitizeMoves,
+    ),
+    wordScramble: sanitizeLevels(
+      saved.wordScramble,
+      GAME_LEVELS.wordScramble,
+      sanitizeWords,
+    ),
   };
 }
 
-/** Fewer moves win; the same number of moves is decided by time. */
+/** What decides a result, most important first; lower is better. */
+function ranking(result: GameResult): number[] {
+  return "solved" in result
+    ? [-result.solved, result.hints, result.timeMs]
+    : [result.moves, result.timeMs];
+}
+
+/**
+ * Fewer moves win, or more words and then fewer hints. Time decides a draw. A
+ * round without a single word solved is never a best.
+ */
 export function isBetterResult(
   result: GameResult,
   best: GameResult | undefined,
 ): boolean {
-  if (best === undefined || result.moves !== best.moves) {
-    return best === undefined || result.moves < best.moves;
+  if ("solved" in result && result.solved === 0) {
+    return false;
   }
-  return result.timeMs < best.timeMs;
+  if (best === undefined) {
+    return true;
+  }
+  const bestRanking = ranking(best);
+  const difference = ranking(result)
+    .map((value, index) => value - bestRanking[index])
+    .find((value) => value !== 0);
+  return difference !== undefined && difference < 0;
 }
 
 /** Returns records with the result added if it is a new best. */
@@ -74,15 +117,23 @@ export function withResult<Key extends GameKey>(
   records: GameRecords,
   game: Key,
   level: GameLevel<Key>,
-  result: GameResult,
+  result: GameResults[Key],
 ): GameRecords {
-  const bests: Partial<Record<GameLevel<Key>, GameResult>> = records[game];
+  const bests: Partial<Record<GameLevel<Key>, GameResults[Key]>> =
+    records[game];
   return isBetterResult(result, bests[level])
     ? { ...records, [game]: { ...bests, [level]: result } }
     : records;
 }
 
-/** "18 moves in 1:42" */
-export function formatResult({ moves, timeMs }: GameResult): string {
-  return `${moves} ${moves === 1 ? "move" : "moves"} in ${formatClock(timeMs)}`;
+/** "18 moves in 1:42", or "8 of 10 words in 3:05, 2 hints" */
+export function formatResult(result: GameResult): string {
+  const time = formatClock(result.timeMs);
+  if ("solved" in result) {
+    const { solved, hints } = result;
+    const hintText =
+      hints === 0 ? "no hints" : `${hints} ${hints === 1 ? "hint" : "hints"}`;
+    return `${solved} of ${WORDS_PER_ROUND} words in ${time}, ${hintText}`;
+  }
+  return `${result.moves} ${result.moves === 1 ? "move" : "moves"} in ${time}`;
 }

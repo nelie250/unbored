@@ -8,7 +8,7 @@ import type {
   GameKey,
   GameLevel,
   GameRecords,
-  GameResult,
+  GameResults,
 } from "@/types/games";
 
 const listeners = new Set<() => void>();
@@ -58,7 +58,7 @@ export function useGameRecords() {
     <Key extends GameKey>(
       game: Key,
       level: GameLevel<Key>,
-      result: GameResult,
+      result: GameResults[Key],
     ): boolean => {
       const current = readGameRecords();
       const next = withResult(current, game, level, result);

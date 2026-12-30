@@ -31,9 +31,9 @@ export const GAMES: readonly GameInfo[] = [
     name: "Word Scramble",
     description: "Put the mixed-up letters back in order.",
     time: "2-5 min",
-    difficulty: ["Easy", "Medium"],
+    difficulty: ["Easy", "Hard"],
     tone: "learn",
-    playable: false,
+    playable: true,
   },
   {
     id: "tile-slide",

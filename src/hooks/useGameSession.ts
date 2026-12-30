@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 
 import { useGameRecords } from "@/hooks/useGameRecords";
 import { useStopwatch } from "@/hooks/useStopwatch";
-import type { GameKey, GameLevel, GameResult } from "@/types/games";
+import type { GameKey, GameLevel, GameResults } from "@/types/games";
 
 /** Lets the last move be seen before the finish screen replaces the board. */
 const FINISH_DELAY_MS = 700;
 
-interface Finish {
-  result: GameResult;
+interface Finish<Key extends GameKey> {
+  result: GameResults[Key];
   isNewBest: boolean;
 }
 
@@ -18,7 +18,7 @@ interface Finish {
 export function useGameSession<Key extends GameKey>(game: Key) {
   const { records, addResult } = useGameRecords();
   const stopwatch = useStopwatch();
-  const [finish, setFinish] = useState<Finish | null>(null);
+  const [finish, setFinish] = useState<Finish<Key> | null>(null);
   const [finishShown, setFinishShown] = useState(false);
 
   useEffect(() => {
@@ -40,8 +40,11 @@ export function useGameSession<Key extends GameKey>(game: Key) {
   }
 
   /** Stops the clock and saves the result if it is a new best. */
-  function complete(level: GameLevel<Key>, moves: number) {
-    const result = { moves, timeMs: stopwatch.stop() };
+  function complete(
+    level: GameLevel<Key>,
+    resultFor: (timeMs: number) => GameResults[Key],
+  ) {
+    const result = resultFor(stopwatch.stop());
     setFinish({ result, isNewBest: addResult(game, level, result) });
   }
 

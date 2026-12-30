@@ -191,6 +191,9 @@ interface Activity {
   agree).
 - Best results go through `src/lib/storage.ts` under `unbored:v1:games`. Give new
   fields a default in `sanitizeGameRecords`, so older saved data keeps working.
+- Word Scramble words are in `src/data/words.ts`: everyday, spelled the same in
+  British and American English, no names, slang or upsetting words. If a word's
+  letters spell another common word, list both or neither.
 - Add each playable game's page to `APP_SHELL_URLS`, so it works offline.
 
 ## Phase 1 plan

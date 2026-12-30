@@ -21,8 +21,16 @@ describe("game records", () => {
 
   it("keeps one best per size", () => {
     const records = withResult(EMPTY_GAME_RECORDS, "memory", "easy", best);
-    expect(records).toEqual({ memory: { easy: best }, tileSlide: {} });
-    expect(EMPTY_GAME_RECORDS).toEqual({ memory: {}, tileSlide: {} });
+    expect(records).toEqual({
+      memory: { easy: best },
+      tileSlide: {},
+      wordScramble: {},
+    });
+    expect(EMPTY_GAME_RECORDS).toEqual({
+      memory: {},
+      tileSlide: {},
+      wordScramble: {},
+    });
     expect(
       withResult(records, "memory", "easy", { moves: 12, timeMs: 1 }),
     ).toBe(records);
@@ -40,6 +48,7 @@ describe("game records", () => {
     expect(both).toEqual({
       memory: { easy: best },
       tileSlide: { easy: { moves: 42, timeMs: 5 } },
+      wordScramble: {},
     });
     expect(sanitizeGameRecords(both)).toEqual(both);
   });
@@ -48,6 +57,7 @@ describe("game records", () => {
     expect(sanitizeGameRecords({ memory: { hard: best } })).toEqual({
       memory: { hard: best },
       tileSlide: {},
+      wordScramble: {},
     });
   });
 
@@ -69,12 +79,51 @@ describe("game records", () => {
         },
         anotherGame: { level: 3 },
       }),
-    ).toEqual({ memory: { easy: best }, tileSlide: {} });
+    ).toEqual({ memory: { easy: best }, tileSlide: {}, wordScramble: {} });
     expect(
       sanitizeGameRecords({
         memory: { easy: { moves: 3, timeMs: -1 }, hard: { moves: 3 } },
       }),
     ).toEqual(EMPTY_GAME_RECORDS);
+  });
+
+  it("prefers more words, then fewer hints, then less time", () => {
+    const words = { solved: 8, hints: 2, timeMs: 60_000 };
+    expect(isBetterResult(words, undefined)).toBe(true);
+    expect(isBetterResult({ solved: 9, hints: 9, timeMs: 90_000 }, words)).toBe(
+      true,
+    );
+    expect(isBetterResult({ ...words, hints: 1, timeMs: 90_000 }, words)).toBe(
+      true,
+    );
+    expect(isBetterResult({ ...words, timeMs: 59_000 }, words)).toBe(true);
+    expect(isBetterResult(words, words)).toBe(false);
+    expect(isBetterResult({ solved: 7, hints: 0, timeMs: 1 }, words)).toBe(
+      false,
+    );
+    expect(isBetterResult({ solved: 0, hints: 0, timeMs: 1 }, undefined)).toBe(
+      false,
+    );
+  });
+
+  it("keeps good word results and drops bad ones", () => {
+    const easy = { solved: 10, hints: 0, timeMs: 5 };
+    expect(
+      sanitizeGameRecords({
+        wordScramble: {
+          easy,
+          medium: { solved: 11, hints: 0, timeMs: 5 },
+          hard: { moves: 3, timeMs: 5 },
+        },
+      }),
+    ).toEqual({ memory: {}, tileSlide: {}, wordScramble: { easy } });
+  });
+
+  it("formats a round of words", () => {
+    const words = { solved: 8, hints: 2, timeMs: 185_000 };
+    expect(formatResult(words)).toBe("8 of 10 words in 3:05, 2 hints");
+    expect(formatResult({ ...words, hints: 1 })).toMatch(/, 1 hint$/);
+    expect(formatResult({ ...words, hints: 0 })).toMatch(/, no hints$/);
   });
 
   it("formats a result", () => {
