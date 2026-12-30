@@ -349,9 +349,11 @@ export function ActivityCard({
             onClick={() => toggleSaved(activity.id)}
             className={saved ? solidButtonClasses : secondaryButtonClasses}
           >
-            <BookmarkIcon
-              className={`h-4 w-4 ${saved ? "fill-current" : ""}`}
-            />
+            {saved ? (
+              <CheckIcon data-check className="h-4 w-4" />
+            ) : (
+              <BookmarkIcon className="h-4 w-4" />
+            )}
             Save
           </button>
           {extraActions}

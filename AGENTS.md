@@ -119,10 +119,12 @@ Do not add any other dependency without asking the developer first.
     never finishes the activity. Outside and safety tips show before accepting;
     other tips wait for the in-progress view.
   - Pick shows each question as a solid tone panel (`.tone-card`) holding one
-    compact bar of radio options. `Any` comes first and looks quietly selected
-    by default; a real answer uses `primary`. Selection is styled with
-    `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
+    compact bar of radio options. `Any` comes first and is selected by default,
+    in white; a real answer uses `primary`. Selection is styled with `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
     sticky full-width button.
+  - Never show a selected or pressed state by fill alone. Add a check icon and an
+    edge of at least 3:1: a 2px `border-ink` on Pick's answers, or the button's
+    own solid fill where that is dark enough (Save).
   - Faces come from `MoodFace` and are always decorative: one per mood on Pick,
     and the "o" of the Home title, which is bored until an activity is shown.
   - Animate only transform and opacity, pause when the tab is hidden, and turn

@@ -389,6 +389,18 @@ describe("PickScreen", () => {
     expect(activity.minutes).toBeLessThanOrEqual(15);
   });
 
+  it("gives every answer a check icon that shows while it is selected", () => {
+    render(<PickScreen />);
+
+    for (const radio of screen.getAllByRole("radio")) {
+      // Shown with :checked in CSS; the browser tests check what is visible.
+      expect(radio.closest("label")?.querySelector("[data-check]")).toHaveClass(
+        "hidden",
+        "group-has-checked:block",
+      );
+    }
+  });
+
   it("keeps a chosen chip selected when it is tapped again", async () => {
     const user = userEvent.setup();
     render(<PickScreen />);

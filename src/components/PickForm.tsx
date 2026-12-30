@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type RefObject } from "react";
 
-import { SparklesIcon } from "@/components/Icons";
+import { CheckIcon, SparklesIcon } from "@/components/Icons";
 import { MoodFace, type Face } from "@/components/MoodFace";
 import { primaryActionClasses } from "@/components/ui";
 import type { PickerFilters } from "@/lib/picker";
@@ -113,7 +113,9 @@ function Question<T extends string | number>({
       >
         {choices.map((choice) => {
           // Styled with :checked, so a tap shows even before the page's
-          // JavaScript is ready. A real answer is solid; "Any" stays quiet.
+          // JavaScript is ready. A real answer is solid and "Any" is white;
+          // both also get a dark border and a check, so that the choice never
+          // depends on the fill alone.
           // The focus ring is light outside and dark inside, because it has to
           // show on both, and inset, because the options touch each other.
           const checkedClasses =
@@ -131,7 +133,7 @@ function Question<T extends string | number>({
                 className="peer sr-only"
               />
               <span
-                className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 px-1 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none ${checkedClasses} ${choice.face ? "rounded-2xl py-2" : "rounded-full"}`}
+                className={`relative flex min-h-11 w-full flex-col items-center justify-center gap-1 border-2 border-transparent px-0.5 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none max-[22rem]:tracking-tighter ${checkedClasses} ${choice.face ? "rounded-2xl py-1.5" : "rounded-full"}`}
               >
                 {choice.face ? (
                   <MoodFace
@@ -140,6 +142,12 @@ function Question<T extends string | number>({
                   />
                 ) : null}
                 {choice.label}
+                {/* On the corner, clear of the words, so nothing moves. */}
+                <CheckIcon
+                  data-check
+                  strokeWidth={4}
+                  className="absolute -top-2 -right-1.5 hidden h-5 w-5 rounded-full border-2 border-ink bg-surface p-0.5 text-ink group-has-checked:block"
+                />
               </span>
             </label>
           );

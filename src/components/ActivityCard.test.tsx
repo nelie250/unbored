@@ -402,9 +402,11 @@ describe("ActivityCard", () => {
       <ActivityCard activity={activity} onAnother={vi.fn()} />,
     );
     const save = screen.getByRole("button", { name: "Save" });
+    expect(save.querySelector("[data-check]")).toBeNull();
 
     await user.click(save);
     expect(save).toHaveAttribute("aria-pressed", "true");
+    expect(save.querySelector("[data-check]")).not.toBeNull();
     expect(readSavedActivityIds()).toEqual([activity.id]);
     expect(
       JSON.parse(localStorage.getItem(SAVED_ACTIVITY_IDS_KEY) ?? "[]"),

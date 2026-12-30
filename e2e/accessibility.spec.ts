@@ -83,6 +83,9 @@ async function open(page: Page, [path, ...press]: View) {
   }
 }
 
+const answersNamed = (page: Page, name: string) =>
+  page.locator("label").filter({ hasText: name });
+
 const describeView = ([path, ...press]: View) =>
   [path, ...press.map((name) => name.source)].join(" > ");
 
@@ -133,6 +136,54 @@ for (const colorScheme of ["light", "dark"] as const) {
       );
     }
     expect(problems).toEqual([]);
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`selected answers show a check and a clear edge in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await prepare(page);
+
+    for (const path of [
+      "/pick",
+      "/pick?mood=tired&time=15&social=alone&budget=free",
+    ]) {
+      await page.goto(path);
+      const answers = page.locator("label:has(input[type=radio])");
+      const chosen = answers.filter({ has: page.locator(":checked") });
+      // One for each question, and no checks on the other answers.
+      await expect(chosen).toHaveCount(4);
+      await expect(
+        chosen.locator("[data-check]").filter({ visible: true }),
+      ).toHaveCount(4);
+      await expect(
+        answers.locator("[data-check]").filter({ visible: true }),
+      ).toHaveCount(4);
+
+      const measured = await measureControls(page, "input[type=radio]:checked");
+      expect(measured).toHaveLength(4);
+      for (const { name, border } of measured) {
+        expect(border, `border of "${name}"`).toBeGreaterThanOrEqual(
+          MIN_CONTRAST,
+        );
+      }
+      const widths = await chosen
+        .locator("input + span")
+        .evaluateAll((chips) =>
+          chips.map((chip) => getComputedStyle(chip).borderTopWidth),
+        );
+      expect(widths).toEqual(["2px", "2px", "2px", "2px"]);
+    }
+
+    // The check follows the choice.
+    await page.getByText("Lonely", { exact: true }).click();
+    const lonely = answersNamed(page, "Lonely");
+    await expect(lonely.locator("[data-check]")).toBeVisible();
+    await expect(
+      answersNamed(page, "Tired").locator("[data-check]"),
+    ).toBeHidden();
   });
 }
 
