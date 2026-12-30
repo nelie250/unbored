@@ -154,6 +154,8 @@ interface Activity {
   from memory.
 - Low-energy and tired options are restful, not chores. Tired activities are never
   high energy.
+- Outside activities with a risk (walking, traffic, getting lost) carry a short
+  safety tip.
 - No duplicates or near-duplicates.
 - Keep the set balanced (checked in `src/data/activities.test.ts`): at least 15
   activities per mood, 12 per category and 10 per time slot; every place and

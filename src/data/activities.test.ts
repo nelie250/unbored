@@ -12,7 +12,7 @@ import {
   type Activity,
 } from "@/types/activity";
 
-const MIN_ACTIVITY_COUNT = 120;
+const MIN_ACTIVITY_COUNT = 130;
 const MIN_PER_MOOD = 15;
 const MIN_PER_CATEGORY = 12;
 const MIN_PER_TIME_SLOT = 10;

@@ -17,7 +17,7 @@
 - **Private:** your saved activities, history and streak stay in your own browser.
 - **Easy on the eyes:** light and dark themes, and less movement if your device asks for reduced motion.
 
-There are 120 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
+There are 130 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
 
 | A suggested activity                                                                 | Help me pick                                                             |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
