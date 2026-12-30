@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { activities } from "@/data/activities";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
@@ -594,6 +594,82 @@ test("the whole board is on a phone's screen as soon as it is dealt", async ({
     expect((box?.y ?? 0) + (box?.height ?? 0), name).toBeLessThanOrEqual(
       barTop,
     );
+  }
+});
+
+test("Netlify's badge never covers the tabs, a board or the end of a page", async ({
+  page,
+}) => {
+  test.slow();
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  // Netlify adds the real one, with this id, place and size, on the live site.
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const badge = document.createElement("iframe");
+      badge.id = "nl-badge-frame";
+      badge.title = "Powered by Netlify";
+      badge.style.cssText =
+        "position:fixed;bottom:0;right:0;border:0;width:197px;height:64px;z-index:2147483645";
+      document.body.append(badge);
+    });
+  });
+  const boxOf = async (target: Locator) => {
+    const box = await target.boundingBox();
+    if (box === null) {
+      throw new Error("not on the screen");
+    }
+    return { top: box.y, bottom: box.y + box.height };
+  };
+  const badge = page.locator("#nl-badge-frame");
+  const nav = page.getByRole("navigation", { name: "Main" });
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [path, level, lowest] of [
+    ["/play/tile-slide", /^Normal/, "Board, 4 by 4"],
+    ["/play/mini-sudoku", /^4 by 4 Easy/, "Numbers"],
+    ["/play/mini-sudoku", /^6 by 6 Easy/, "Numbers"],
+    ["/play/memory-match", /^Easy/, "Memory cards"],
+    ["/play/goodnight-windows", /^Hard/, "Windows, 5 by 5"],
+    ["/play/word-scramble", /^Hard/, "Letters to use"],
+  ] as const) {
+    await page.goto(path);
+    await page.getByRole("button", { name: level }).click();
+    const board = page.getByLabel(lowest, { exact: true });
+    await expect(board).toBeInViewport({ ratio: 1 });
+    expect((await boxOf(board)).bottom, `${path} ${lowest}`).toBeLessThan(
+      (await boxOf(nav)).top,
+    );
+  }
+
+  for (const [width, height] of [
+    [360, 740],
+    [320, 568],
+    [768, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/pick", "/history", "/unwind"]) {
+      const name = `${path} at ${width}px`;
+      await page.goto(path);
+      await expect(badge).toBeVisible();
+      expect((await boxOf(nav)).bottom, name).toBeLessThanOrEqual(
+        (await boxOf(badge)).top,
+      );
+      if (path === "/unwind") {
+        const sound = page.getByRole("button", { name: "Turn sound on" });
+        const free = width < 640 ? await boxOf(nav) : { top: height };
+        expect((await boxOf(sound)).bottom, name).toBeLessThan(free.top);
+        continue;
+      }
+      await page.evaluate(() =>
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "instant",
+        }),
+      );
+      const end = await boxOf(page.getByRole("contentinfo"));
+      const free = width < 640 ? await boxOf(nav) : await boxOf(badge);
+      expect(end.bottom, name).toBeLessThanOrEqual(free.top);
+    }
   }
 });
 

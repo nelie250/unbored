@@ -71,14 +71,25 @@
   --grain-opacity: 0.04;
 
   /* Height of the tab bar at the bottom of phones: 4rem and a hairline, plus
-     the phone's own home bar. */
-  --tab-bar: calc(4rem + 1px + env(safe-area-inset-bottom, 0px));
+     whatever the phone or Netlify puts under the tabs. */
+  --below-tabs: env(safe-area-inset-bottom, 0px);
+  --tab-bar: calc(4rem + 1px + var(--below-tabs));
 }
 
-/* From `sm` up the navigation is at the top. */
+/* Netlify can add a badge, 4rem high, fixed to the bottom right corner. It gets
+   a strip of its own under the tabs, only while it is on the page. */
+:root:has(#nl-badge-frame) {
+  --below-tabs: max(4rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* From `sm` up the navigation is at the top, so only the badge needs room. */
 @media (width >= 40rem) {
   :root {
     --tab-bar: 0px;
+  }
+
+  :root:has(#nl-badge-frame) {
+    --tab-bar: 4rem;
   }
 }
 

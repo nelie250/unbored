@@ -114,7 +114,8 @@ Do not add any other dependency without asking the developer first.
     the top and the active link has a small underline. Below `sm` it is a tab bar
     fixed to the bottom, with an icon and a short label for each page and no brand.
     Its height is `--tab-bar`, which the page, sticky buttons and full-height
-    screens leave free.
+    screens leave free. While Netlify's badge (`#nl-badge-frame`, bottom right) is
+    on the page, it has its own strip under the tabs, so it covers nothing.
   - The activity card shows place and energy as small `bg-chip` chips. Its steps
     are a closed `<details>` below `sm` and a plain list from `sm` up. In
     progress they become a checklist; ticking them all outlines `I did it` but

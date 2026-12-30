@@ -42,7 +42,7 @@ export function SiteNav() {
     <header
       // Lets globals.css hide the background and footer on Unwind only.
       data-unwind={isCurrentPath(pathname, "/unwind") ? "" : undefined}
-      className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] sm:sticky sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b sm:bg-canvas/80 sm:pb-0 sm:backdrop-blur-md"
+      className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-(--below-tabs) sm:sticky sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b sm:bg-canvas/80 sm:pb-0 sm:backdrop-blur-md"
     >
       <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-1 sm:px-6 sm:py-2">
         <span
