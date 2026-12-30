@@ -8,6 +8,7 @@ import {
   type GameResult,
   type GameResults,
   type MovesResult,
+  type PuzzleResult,
   type WordsResult,
 } from "@/types/games";
 
@@ -15,6 +16,7 @@ export const EMPTY_GAME_RECORDS: GameRecords = {
   memory: {},
   tileSlide: {},
   wordScramble: {},
+  miniSudoku: {},
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -43,6 +45,11 @@ function sanitizeWords(value: Record<string, unknown>): WordsResult | null {
     isTime(timeMs)
     ? { solved, hints, timeMs }
     : null;
+}
+
+function sanitizePuzzle(value: Record<string, unknown>): PuzzleResult | null {
+  const { hints, timeMs } = value;
+  return isCount(hints, 0) && isTime(timeMs) ? { hints, timeMs } : null;
 }
 
 function sanitizeLevels<Level extends string, Result extends GameResult>(
@@ -81,19 +88,28 @@ export function sanitizeGameRecords(value: unknown): GameRecords {
       GAME_LEVELS.wordScramble,
       sanitizeWords,
     ),
+    miniSudoku: sanitizeLevels(
+      saved.miniSudoku,
+      GAME_LEVELS.miniSudoku,
+      sanitizePuzzle,
+    ),
   };
 }
 
 /** What decides a result, most important first; lower is better. */
 function ranking(result: GameResult): number[] {
-  return "solved" in result
-    ? [-result.solved, result.hints, result.timeMs]
-    : [result.moves, result.timeMs];
+  if ("solved" in result) {
+    return [-result.solved, result.hints, result.timeMs];
+  }
+  return "moves" in result
+    ? [result.moves, result.timeMs]
+    : [result.hints, result.timeMs];
 }
 
 /**
- * Fewer moves win, or more words and then fewer hints. Time decides a draw. A
- * round without a single word solved is never a best.
+ * Fewer moves win, or more words and then fewer hints, or just fewer hints for
+ * a puzzle. Time decides a draw. A round without a single word solved is never
+ * a best.
  */
 export function isBetterResult(
   result: GameResult,
@@ -126,14 +142,22 @@ export function withResult<Key extends GameKey>(
     : records;
 }
 
-/** "18 moves in 1:42", or "8 of 10 words in 3:05, 2 hints" */
+function formatHints(hints: number): string {
+  return hints === 0
+    ? "no hints"
+    : `${hints} ${hints === 1 ? "hint" : "hints"}`;
+}
+
+/**
+ * "18 moves in 1:42", "8 of 10 words in 3:05, 2 hints" or "3:05 with no hints"
+ */
 export function formatResult(result: GameResult): string {
   const time = formatClock(result.timeMs);
   if ("solved" in result) {
-    const { solved, hints } = result;
-    const hintText =
-      hints === 0 ? "no hints" : `${hints} ${hints === 1 ? "hint" : "hints"}`;
-    return `${solved} of ${WORDS_PER_ROUND} words in ${time}, ${hintText}`;
+    return `${result.solved} of ${WORDS_PER_ROUND} words in ${time}, ${formatHints(result.hints)}`;
+  }
+  if (!("moves" in result)) {
+    return `${time} with ${formatHints(result.hints)}`;
   }
   return `${result.moves} ${result.moves === 1 ? "move" : "moves"} in ${time}`;
 }

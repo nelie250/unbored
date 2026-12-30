@@ -165,6 +165,7 @@ describe("WordScrambleScreen", () => {
       memory: { easy: { moves: 9, timeMs: 1000 } },
       tileSlide: {},
       wordScramble: { easy: { solved: 9, hints: 0, timeMs: 61_000 } },
+      miniSudoku: {},
     });
 
     fireEvent.click(button("Play again"));

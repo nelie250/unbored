@@ -44,6 +44,15 @@ export const GAMES: readonly GameInfo[] = [
     tone: "explore",
     playable: true,
   },
+  {
+    id: "mini-sudoku",
+    name: "Mini Sudoku",
+    description: "Fill a small grid so that no number repeats.",
+    time: "2-10 min",
+    difficulty: ["Easy", "Hard"],
+    tone: "create",
+    playable: true,
+  },
 ];
 
 export function gameHref(game: Pick<GameInfo, "id">): string {

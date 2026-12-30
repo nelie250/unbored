@@ -21,6 +21,7 @@ export const APP_SHELL_URLS = [
   "/play/memory-match",
   "/play/tile-slide",
   "/play/word-scramble",
+  "/play/mini-sudoku",
   "/offline",
 ] as const;
 

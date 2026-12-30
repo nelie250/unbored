@@ -14,11 +14,21 @@ export const WORD_LEVELS = ["easy", "medium", "hard"] as const;
 
 export type WordLevel = (typeof WORD_LEVELS)[number];
 
+export const SUDOKU_LEVELS = [
+  "4-easy",
+  "4-harder",
+  "6-easy",
+  "6-harder",
+] as const;
+
+export type SudokuLevel = (typeof SUDOKU_LEVELS)[number];
+
 /** Every game that keeps best results, with its levels. */
 export const GAME_LEVELS = {
   memory: MEMORY_SIZES,
   tileSlide: TILE_SLIDE_SIZES,
   wordScramble: WORD_LEVELS,
+  miniSudoku: SUDOKU_LEVELS,
 } as const;
 
 export type GameKey = keyof typeof GAME_LEVELS;
@@ -39,11 +49,19 @@ export interface WordsResult {
   timeMs: number;
 }
 
+/** How a puzzle that is either solved or not went. */
+export interface PuzzleResult {
+  /** Cells filled in by a hint. */
+  hints: number;
+  timeMs: number;
+}
+
 /** What each game keeps as a result. */
 export interface GameResults {
   memory: MovesResult;
   tileSlide: MovesResult;
   wordScramble: WordsResult;
+  miniSudoku: PuzzleResult;
 }
 
 /** How a finished game went. */

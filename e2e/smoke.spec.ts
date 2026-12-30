@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { activities } from "@/data/activities";
+import { createSudokuGame } from "@/lib/games/sudoku";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
 
 test("Surprise me: accept, tick the steps, finish and see it in History", async ({
@@ -102,6 +103,7 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/play/memory-match", "Memory Match"],
     ["/play/tile-slide", "Tile Slide"],
     ["/play/word-scramble", "Word Scramble"],
+    ["/play/mini-sudoku", "Mini Sudoku"],
     ["/never-seen", "You're offline"],
   ]) {
     await page.goto(path);
@@ -307,6 +309,63 @@ test("Word Scramble: solve a round from a fixed seed", async ({ page }) => {
   );
 });
 
+test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
+  test.slow();
+
+  await page.goto("/play");
+  await page.getByRole("link", { name: "Play Mini Sudoku" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Mini Sudoku",
+  );
+
+  // The same small generator here and in the page gives the same puzzle.
+  let state = 7;
+  const { start, solution } = createSudokuGame("6-harder", () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  });
+  await page.evaluate(() => {
+    let pageState = 7;
+    Math.random = () => {
+      pageState = (pageState * 16807) % 2147483647;
+      return pageState / 2147483647;
+    };
+  });
+  await page.getByRole("button", { name: /^6 by 6 Harder/ }).click();
+
+  const cells = page.getByRole("grid").getByRole("button");
+  await expect(cells).toHaveText(start.map((number) => String(number || "")));
+  const open = start.flatMap((number, index) => (number ? [] : [index]));
+  await expect(cells.nth(open[0])).toBeFocused();
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.getByRole("button", { name: "Hint" }).click();
+  for (const [turn, index] of open.slice(1).entries()) {
+    await cells.nth(index).click();
+    if (turn % 2 === 0) {
+      await page.keyboard.press(String(solution[index]));
+    } else {
+      await page
+        .getByRole("button", { name: `Write ${solution[index]}` })
+        .click();
+    }
+    await expect(cells.nth(index)).toHaveText(String(solution[index]));
+  }
+
+  await expect(
+    page.getByRole("heading", { name: /^Nice! \d+:\d\d with 1 hint$/ }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Change size" }).click();
+  await expect(
+    page.getByRole("button", { name: /^6 by 6 Harder/ }),
+  ).toContainText("with 1 hint");
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",
@@ -318,6 +377,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/play/memory-match",
     "/play/tile-slide",
     "/play/word-scramble",
+    "/play/mini-sudoku",
   ]) {
     await page.goto(path);
     const overflow = await page.evaluate(

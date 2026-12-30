@@ -155,6 +155,7 @@ describe("MemoryMatchScreen", () => {
       memory: { easy: { moves: 6, timeMs: 62_000 } },
       tileSlide: {},
       wordScramble: {},
+      miniSudoku: {},
     });
     expect(
       screen.getAllByRole("link", { name: "Back to Play" })[0],
@@ -171,6 +172,7 @@ describe("MemoryMatchScreen", () => {
       memory: { easy: { moves: 6, timeMs: 1 } },
       tileSlide: {},
       wordScramble: {},
+      miniSudoku: {},
     };
     writeGameRecords(best);
     start();

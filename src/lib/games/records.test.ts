@@ -25,11 +25,13 @@ describe("game records", () => {
       memory: { easy: best },
       tileSlide: {},
       wordScramble: {},
+      miniSudoku: {},
     });
     expect(EMPTY_GAME_RECORDS).toEqual({
       memory: {},
       tileSlide: {},
       wordScramble: {},
+      miniSudoku: {},
     });
     expect(
       withResult(records, "memory", "easy", { moves: 12, timeMs: 1 }),
@@ -49,6 +51,7 @@ describe("game records", () => {
       memory: { easy: best },
       tileSlide: { easy: { moves: 42, timeMs: 5 } },
       wordScramble: {},
+      miniSudoku: {},
     });
     expect(sanitizeGameRecords(both)).toEqual(both);
   });
@@ -58,6 +61,7 @@ describe("game records", () => {
       memory: { hard: best },
       tileSlide: {},
       wordScramble: {},
+      miniSudoku: {},
     });
   });
 
@@ -79,7 +83,12 @@ describe("game records", () => {
         },
         anotherGame: { level: 3 },
       }),
-    ).toEqual({ memory: { easy: best }, tileSlide: {}, wordScramble: {} });
+    ).toEqual({
+      memory: { easy: best },
+      tileSlide: {},
+      wordScramble: {},
+      miniSudoku: {},
+    });
     expect(
       sanitizeGameRecords({
         memory: { easy: { moves: 3, timeMs: -1 }, hard: { moves: 3 } },
@@ -116,7 +125,42 @@ describe("game records", () => {
           hard: { moves: 3, timeMs: 5 },
         },
       }),
-    ).toEqual({ memory: {}, tileSlide: {}, wordScramble: { easy } });
+    ).toEqual({
+      memory: {},
+      tileSlide: {},
+      wordScramble: { easy },
+      miniSudoku: {},
+    });
+  });
+
+  it("prefers a puzzle with fewer hints, then less time", () => {
+    const puzzle = { hints: 1, timeMs: 60_000 };
+    expect(isBetterResult(puzzle, undefined)).toBe(true);
+    expect(isBetterResult({ hints: 0, timeMs: 90_000 }, puzzle)).toBe(true);
+    expect(isBetterResult({ hints: 1, timeMs: 59_000 }, puzzle)).toBe(true);
+    expect(isBetterResult({ hints: 2, timeMs: 1 }, puzzle)).toBe(false);
+    expect(isBetterResult(puzzle, puzzle)).toBe(false);
+  });
+
+  it("keeps good puzzle results and drops bad ones", () => {
+    const good = { hints: 0, timeMs: 5 };
+    expect(
+      sanitizeGameRecords({
+        miniSudoku: {
+          "4-easy": good,
+          "4-harder": { hints: -1, timeMs: 5 },
+          "6-easy": { timeMs: 5 },
+          "9-easy": good,
+        },
+      }).miniSudoku,
+    ).toEqual({ "4-easy": good });
+  });
+
+  it("formats a puzzle", () => {
+    expect(formatResult({ hints: 0, timeMs: 185_000 })).toBe(
+      "3:05 with no hints",
+    );
+    expect(formatResult({ hints: 2, timeMs: 5000 })).toBe("0:05 with 2 hints");
   });
 
   it("formats a round of words", () => {
