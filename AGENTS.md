@@ -175,6 +175,24 @@ interface Activity {
   energy level used; lonely mostly `connect`; most activities free.
 - Write in plain, warm English.
 
+## Play section and game rules
+
+`/play` lists the games in `src/lib/games/catalog.ts`. Each one lives at
+`/play/<id>` and uses the shared `GameHeader`, `GameStats`, `useStopwatch` and
+`GameFinish`.
+
+- Game logic is pure, in `src/lib/games/`, with tests for every rule. Randomness
+  is passed in, so tests can repeat a game.
+- Every generated puzzle must be solvable, with a test that proves it.
+- Every game works with a keyboard and with touch, from 360px wide.
+- Original names and designs only. Draw with the app's own icons and colours.
+- No new dependencies.
+- Deal or generate after a press, never while rendering (server and client must
+  agree).
+- Best results go through `src/lib/storage.ts` under `unbored:v1:games`. Give new
+  fields a default in `sanitizeGameRecords`, so older saved data keeps working.
+- Add each playable game's page to `APP_SHELL_URLS`, so it works offline.
+
 ## Phase 1 plan
 
 1. ✅ Project setup: Next.js, Tailwind, Prettier (done)

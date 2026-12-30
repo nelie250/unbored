@@ -12,6 +12,7 @@
 - **Help me pick:** choose your mood, how much time you have, who you are with and your budget. If nothing fits every answer, it shows the closest match.
 - **Do it, skip it or save it:** start a countdown you can pause, ask for another idea, or keep one for later.
 - **Unwind:** a calming mandala of light that breathes with you. Paint on it with your mouse or finger, and turn on soft sound if you like.
+- **Play:** small games for a short break. The first is Memory Match, with three sizes and your best result for each.
 - **History and daily streak:** see what you have finished and how many days in a row you have been active.
 - **Works offline:** you can install it like an app and use it without a connection.
 - **Private:** your saved activities, history and streak stay in your own browser.

@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  GAMES_KEY,
   HISTORY_KEY,
   SAVED_ACTIVITY_IDS_KEY,
+  readGameRecords,
   readHistory,
   readSavedActivityIds,
   readStorageItem,
   readStoredJson,
+  writeGameRecords,
   writeHistory,
   writeSavedActivityIds,
   writeStorageItem,
@@ -273,5 +276,39 @@ describe("history storage", () => {
 
     expect(readHistory()).toEqual([]);
     expect(readSavedActivityIds()).toEqual(["a"]);
+  });
+});
+
+describe("game records storage", () => {
+  const records = { memory: { easy: { moves: 9, timeMs: 42_000 } } };
+
+  it("uses a versioned key and round-trips", () => {
+    expect(GAMES_KEY).toBe("unbored:v1:games");
+    expect(readGameRecords()).toEqual({ memory: {} });
+    expect(writeGameRecords(records)).toBe(true);
+    expect(readGameRecords()).toEqual(records);
+  });
+
+  it.each([
+    "not json",
+    "null",
+    "[]",
+    "{}",
+    '{"memory":7}',
+    '{"memory":{"easy":{"moves":-1,"timeMs":2}}}',
+  ])("treats bad or old data %s as no best yet", (raw) => {
+    localStorage.setItem(GAMES_KEY, raw);
+    expect(readGameRecords()).toEqual({ memory: {} });
+  });
+
+  it("does not throw when storage is blocked", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(readGameRecords()).toEqual({ memory: {} });
+    expect(writeGameRecords(records)).toBe(false);
   });
 });

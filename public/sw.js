@@ -6,7 +6,16 @@ const CACHE_VERSION =
   new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
-const APP_SHELL_URLS = ["/", "/pick", "/saved", "/history", "/unwind", OFFLINE_URL];
+const APP_SHELL_URLS = [
+  "/",
+  "/pick",
+  "/saved",
+  "/history",
+  "/unwind",
+  "/play",
+  "/play/memory-match",
+  OFFLINE_URL,
+];
 const ICON_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",

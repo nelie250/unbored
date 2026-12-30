@@ -17,6 +17,8 @@ export const APP_SHELL_URLS = [
   "/saved",
   "/history",
   "/unwind",
+  "/play",
+  "/play/memory-match",
   "/offline",
 ] as const;
 

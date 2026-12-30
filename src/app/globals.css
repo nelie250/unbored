@@ -402,6 +402,39 @@ html[data-paused="true"] .confetti-piece {
   }
 }
 
+/* Memory cards turn over. The button itself never moves, so its focus ring and
+   touch area stay put. */
+.memory-card {
+  perspective: 600px;
+}
+
+.memory-card__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.memory-card__inner[data-face-up="true"] {
+  transform: rotateY(180deg);
+}
+
+.memory-card__side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  backface-visibility: hidden;
+}
+
+.memory-card__side--face {
+  transform: rotateY(180deg);
+}
+
 .breath-word {
   animation: breath-word 900ms ease-out backwards;
 }
@@ -440,6 +473,10 @@ html[data-paused="true"] .confetti-piece {
   .breath-word,
   .face-pop {
     animation: none;
+  }
+
+  .memory-card__inner {
+    transition: none;
   }
 
   .aurora-ripple,

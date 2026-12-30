@@ -97,6 +97,8 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/saved", "Saved"],
     ["/history", "History"],
     ["/unwind", "Unwind"],
+    ["/play", "Play"],
+    ["/play/memory-match", "Memory Match"],
     ["/never-seen", "You're offline"],
   ]) {
     await page.goto(path);
@@ -134,8 +136,59 @@ test("the footer and background come back after leaving Unwind", async ({
   await expect(footer).toBeHidden();
 });
 
+test("Memory Match: play a whole game from the hub", async ({ page }) => {
+  // Many presses, so allow for a busy computer.
+  test.slow();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Play", exact: true }).click();
+  await page.getByRole("link", { name: "Play Memory Match" }).click();
+  await page.getByRole("button", { name: /^Easy/ }).click();
+
+  const card = (number: number) =>
+    page.getByRole("button", { name: new RegExp(`^Card ${number},`) });
+  await expect(card(1)).toBeFocused();
+
+  // Turn over every card once to learn the pictures, then take the pairs.
+  const places = new Map<string, number[]>();
+  for (let number = 1; number <= 12; number += 1) {
+    await card(number).click();
+    const label = (await card(number).getAttribute("aria-label")) ?? "";
+    const picture = label.split(", ")[1];
+    places.set(picture, [...(places.get(picture) ?? []), number]);
+  }
+  expect(places.size).toBe(6);
+  for (const [first, second] of places.values()) {
+    const label = await card(first).getAttribute("aria-label");
+    if (label?.endsWith("matched")) {
+      continue;
+    }
+    // Let any open cards turn back over first.
+    await expect(card(first)).toHaveAccessibleName(/face down$/);
+    await expect(card(second)).toHaveAccessibleName(/face down$/);
+    await card(first).click();
+    await card(second).click();
+  }
+
+  await expect(
+    page.getByRole("heading", { name: /^Nice! \d+ moves in \d+:\d\d$/ }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Change size" }).click();
+  await expect(page.getByRole("button", { name: /^Easy/ })).toContainText(
+    "Best:",
+  );
+});
+
 test("no page scrolls sideways", async ({ page }) => {
-  for (const path of ["/", "/pick", "/saved", "/history", "/unwind"]) {
+  for (const path of [
+    "/",
+    "/pick",
+    "/saved",
+    "/history",
+    "/unwind",
+    "/play",
+    "/play/memory-match",
+  ]) {
     await page.goto(path);
     const overflow = await page.evaluate(
       () =>

@@ -1,4 +1,6 @@
+import { sanitizeGameRecords } from "@/lib/games/records";
 import { sanitizeHistory } from "@/lib/history";
+import type { GameRecords } from "@/types/games";
 import type { HistoryEntry } from "@/types/history";
 
 /**
@@ -14,6 +16,9 @@ export const SAVED_ACTIVITY_IDS_KEY = "unbored:v1:saved";
 
 /** Versioned key for completed activity history. Bump the version if the shape changes. */
 export const HISTORY_KEY = "unbored:v1:history";
+
+/** Versioned key for best game results. New games and fields only need defaults. */
+export const GAMES_KEY = "unbored:v1:games";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") {
@@ -120,4 +125,14 @@ export function readHistory(): HistoryEntry[] {
  */
 export function writeHistory(entries: readonly HistoryEntry[]): boolean {
   return writeStoredJson(HISTORY_KEY, sanitizeHistory(entries));
+}
+
+/** Reads best game results; missing or invalid parts count as "no best yet". */
+export function readGameRecords(): GameRecords {
+  return sanitizeGameRecords(readStoredJson<unknown>(GAMES_KEY));
+}
+
+/** Saves best game results. Returns false when the write fails. */
+export function writeGameRecords(records: GameRecords): boolean {
+  return writeStoredJson(GAMES_KEY, sanitizeGameRecords(records));
 }

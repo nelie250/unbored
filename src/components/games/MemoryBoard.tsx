@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+
+import { CheckIcon, SparklesIcon } from "@/components/Icons";
+import { MemoryFace, memoryFaceTone } from "@/components/games/MemoryFace";
+import { nextGridIndex } from "@/lib/games/grid";
+import { MEMORY_LAYOUTS, cardLabel, type MemoryGame } from "@/lib/games/memory";
+
+interface MemoryBoardProps {
+  game: MemoryGame;
+  onFlip: (index: number) => void;
+  /** Focuses the first card, for when the button that dealt it has gone. */
+  focusOnMount: boolean;
+}
+
+/**
+ * The cards, as a grid with one Tab stop: arrow keys move between cards.
+ * Matched cards stay focusable so that nobody loses their place.
+ */
+export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
+  const { columns, rows } = MEMORY_LAYOUTS[game.size];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (focusOnMount) {
+      buttons.current[0]?.focus();
+    }
+  }, [focusOnMount]);
+
+  function handleKeyDown(event: KeyboardEvent, index: number) {
+    const next = nextGridIndex(index, event.key, columns, game.cards.length);
+    if (next === null) {
+      return;
+    }
+    event.preventDefault();
+    buttons.current[next]?.focus();
+  }
+
+  return (
+    <div
+      role="grid"
+      aria-label="Memory cards"
+      className={`flex w-full flex-col gap-1.5 sm:gap-3 ${
+        columns > 4 ? "" : "max-w-md"
+      }`}
+    >
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} role="row" className="flex gap-1.5 sm:gap-3">
+          {Array.from({ length: columns }, (_, column) => {
+            const index = row * columns + column;
+            const card = game.cards[index];
+            const faceUp = card.matched || game.open.includes(index);
+            return (
+              <div key={column} role="gridcell" className="min-w-0 flex-1">
+                <button
+                  ref={(element) => {
+                    buttons.current[index] = element;
+                  }}
+                  type="button"
+                  tabIndex={index === activeIndex ? 0 : -1}
+                  aria-label={cardLabel(game, index)}
+                  aria-disabled={faceUp || undefined}
+                  onClick={() => onFlip(index)}
+                  onFocus={() => setActiveIndex(index)}
+                  onKeyDown={(event) => handleKeyDown(event, index)}
+                  className="memory-card block aspect-square w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none aria-disabled:cursor-default sm:rounded-2xl"
+                >
+                  <span
+                    aria-hidden="true"
+                    data-face-up={faceUp}
+                    className="memory-card__inner rounded-[inherit]"
+                  >
+                    <span className="memory-card__side bg-primary text-on-accent">
+                      <SparklesIcon className="h-1/3 w-1/3" />
+                    </span>
+                    <span
+                      data-tone={memoryFaceTone(card.face)}
+                      className="memory-card__side memory-card__side--face border border-line bg-tone"
+                    >
+                      <MemoryFace face={card.face} />
+                      {card.matched ? (
+                        <CheckIcon className="absolute top-1 right-1 h-4 w-4 rounded-full bg-tone-ink p-0.5 text-tone sm:h-6 sm:w-6 sm:p-1" />
+                      ) : null}
+                    </span>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}

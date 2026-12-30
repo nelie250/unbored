@@ -30,6 +30,7 @@ vi.mock("next/link", () => ({
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Help me pick", href: "/pick" },
+  { label: "Play", href: "/play" },
   { label: "Saved", href: "/saved" },
   { label: "History", href: "/history" },
 ] as const;
@@ -39,12 +40,12 @@ beforeEach(() => {
 });
 
 describe("SiteNav", () => {
-  it("renders the four main links in a labelled navigation landmark", () => {
+  it("renders the five main links in a labelled navigation landmark", () => {
     render(<SiteNav />);
 
     const navigation = screen.getByRole("navigation", { name: "Main" });
     expect(navigation).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(4);
+    expect(screen.getAllByRole("link")).toHaveLength(5);
 
     for (const item of NAV_LINKS) {
       expect(screen.getByRole("link", { name: item.label })).toHaveAttribute(
@@ -57,6 +58,8 @@ describe("SiteNav", () => {
   it.each([
     ["/", "Home"],
     ["/pick", "Help me pick"],
+    ["/play", "Play"],
+    ["/play/memory-match", "Play"],
     ["/saved", "Saved"],
     ["/history", "History"],
   ])("marks %s as the current page", (pathname, currentLabel) => {

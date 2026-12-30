@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { useEffect, useRef, type ReactNode } from "react";
+
+import { MoodFace } from "@/components/MoodFace";
+import {
+  cardClasses,
+  focusTargetClasses,
+  secondaryButtonClasses,
+  solidButtonClasses,
+} from "@/components/ui";
+import { formatResult } from "@/lib/games/records";
+import type { Category } from "@/types/activity";
+import type { GameResult } from "@/types/games";
+
+interface GameFinishProps {
+  result: GameResult;
+  best: GameResult;
+  isNewBest: boolean;
+  /** What the best result is for, e.g. "Easy". */
+  level: string;
+  tone: Category;
+  onPlayAgain: () => void;
+  /** Extra buttons, such as changing the size. */
+  extraActions?: ReactNode;
+}
+
+/** The end of a game, shared by every game. Takes focus when it appears. */
+export function GameFinish({
+  result,
+  best,
+  isNewBest,
+  level,
+  tone,
+  onPlayAgain,
+  extraActions,
+}: GameFinishProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
+  return (
+    <section
+      aria-label="Game finished"
+      data-tone={tone}
+      className={cardClasses}
+    >
+      <MoodFace face="happy" className="face-pop h-16 w-16" />
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
+      >
+        Nice! {formatResult(result)}
+      </h2>
+      <p className="text-base leading-relaxed text-ink">
+        {isNewBest
+          ? `That is your best on ${level} so far.`
+          : `Your best on ${level}: ${formatResult(best)}.`}
+      </p>
+      <div className="flex flex-wrap gap-4">
+        <button
+          type="button"
+          onClick={onPlayAgain}
+          className={solidButtonClasses}
+        >
+          Play again
+        </button>
+        {extraActions}
+        <Link href="/play" className={secondaryButtonClasses}>
+          Back to Play
+        </Link>
+      </div>
+    </section>
+  );
+}

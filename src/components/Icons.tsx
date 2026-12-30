@@ -93,6 +93,15 @@ export function FlameIcon(props: IconProps) {
   );
 }
 
+export function RestartIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.500" />
+      <path d="M7 3v4h4" />
+    </Icon>
+  );
+}
+
 export function ArrowLeftIcon(props: IconProps) {
   return (
     <Icon {...props}>
