@@ -13,6 +13,7 @@
 - **Do it, skip it or save it:** start a countdown you can pause, ask for another idea, or keep one for later.
 - **Unwind:** a calming mandala of light that breathes with you. Paint on it with your mouse or finger, and turn on soft sound if you like.
 - **Play:** small games for a short break. Memory Match, Tile Slide, Word Scramble, Mini Sudoku and Goodnight Windows, each with a choice of levels and your best result for each one.
+- **Daily puzzle:** one puzzle a day, the same for everyone, with its own streak and a result you can share without spoilers.
 - **History and daily streak:** see which activities and games you have finished, and how many days in a row you have been active.
 - **Works offline:** you can install it like an app and use it without a connection.
 - **Private:** your saved activities, history and streak stay in your own browser.

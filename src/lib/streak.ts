@@ -26,14 +26,22 @@ export function calculateStreak(
   entries: readonly Pick<HistoryEntry, "completedAt">[],
   today: Date = new Date(),
 ): StreakSummary {
-  const todayNumber = localDayNumber(today);
+  return streakFromDays(
+    entries
+      .map((entry) => dayNumberFromIso(entry.completedAt))
+      .filter((day) => day !== null),
+    localDayNumber(today),
+  );
+}
+
+/** The same for day numbers, one for each completion, in any order. */
+export function streakFromDays(
+  days: readonly number[],
+  todayNumber: number,
+): StreakSummary {
   const completionsByDay = new Map<number, number>();
 
-  for (const entry of entries) {
-    const dayNumber = dayNumberFromIso(entry.completedAt);
-    if (dayNumber === null) {
-      continue;
-    }
+  for (const dayNumber of days) {
     completionsByDay.set(dayNumber, (completionsByDay.get(dayNumber) ?? 0) + 1);
   }
 

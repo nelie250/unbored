@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,8 +35,13 @@ function activityFromTitle(title: string | null) {
   return activity;
 }
 
+function shownHeading() {
+  const region = screen.getByRole("region", { name: "Suggested activity" });
+  return within(region).getByRole("heading", { level: 2 });
+}
+
 function shownTitle(): string | null {
-  return screen.getByRole("heading", { level: 2 }).textContent;
+  return shownHeading().textContent;
 }
 
 function storedEntry(id: string, date: Date): HistoryEntry {
@@ -135,7 +140,7 @@ describe("HomeScreen", () => {
 
     await user.click(screen.getByRole("button", { name: "Surprise me" }));
 
-    const heading = screen.getByRole("heading", { level: 2 });
+    const heading = shownHeading();
     const activity = activityFromTitle(heading.textContent);
 
     expect(region).toContainElement(heading);
@@ -298,7 +303,7 @@ describe("HomeScreen", () => {
     expect(screen.getByRole("button", { name: "Surprise me" })).toHaveFocus();
 
     await user.click(screen.getByRole("button", { name: "Skip" }));
-    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+    expect(shownHeading()).toHaveFocus();
 
     await user.click(screen.getByRole("button", { name: "Surprise me" }));
     expect(screen.getByRole("button", { name: "Surprise me" })).toHaveFocus();

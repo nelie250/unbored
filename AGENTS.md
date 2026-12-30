@@ -202,6 +202,22 @@ interface Activity {
   letters spell another common word, list both or neither.
 - Add each playable game's page to `APP_SHELL_URLS`, so it works offline.
 
+### Daily puzzle
+
+`/daily` plays one puzzle a day on the normal game screens, wrapped in
+`DailySessionContext`. Home and Play link to it with `DailyCard`.
+
+- The user's local date ("2026-12-31") is the seed (`src/lib/games/random.ts`),
+  and the day of the week picks the game (`DAILY_ROTATION` in `src/lib/daily.ts`).
+  Changing either, a generator or the word lists changes the puzzle people get.
+- Game screens take random numbers from `session.random`, never `Math.random`,
+  for everything that makes the puzzle.
+- Read the date only through `useToday`, never while rendering on the server.
+- Finished days are kept under `unbored:v1:daily` by the puzzle's own date. They
+  have their own streak, and also count as a finished game in history, but never
+  as a best result.
+- Shared text must not give away the answer or anything about the player.
+
 ## Phase 1 plan
 
 1. ✅ Project setup: Next.js, Tailwind, Prettier (done)

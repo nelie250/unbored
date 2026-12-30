@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { activities } from "@/data/activities";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
+import { seededRandom } from "@/lib/games/random";
 import { createSudokuGame } from "@/lib/games/sudoku";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
 import type { Activity } from "@/types/activity";
@@ -139,6 +140,7 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/history", "History"],
     ["/unwind", "Unwind"],
     ["/play", "Play"],
+    ["/daily", "Daily puzzle"],
     ["/play/memory-match", "Memory Match"],
     ["/play/tile-slide", "Tile Slide"],
     ["/play/word-scramble", "Word Scramble"],
@@ -449,6 +451,56 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
   await expect(page.getByText("1-day streak")).toBeVisible();
 });
 
+test("Daily puzzle: solve 31 December, share it and find it done", async ({
+  page,
+}) => {
+  // A Thursday, so Goodnight Windows, Medium. Shared text ends up on the page.
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.addInitScript(() => {
+    navigator.share = async (data) => {
+      document.documentElement.dataset.shared = data?.text;
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Play today's puzzle" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Daily puzzle",
+  );
+  await expect(
+    page.getByText("31 Dec · Goodnight Windows · Medium"),
+  ).toBeVisible();
+
+  const { lights } = createLightsGame("medium", seededRandom("2026-12-31"));
+  await page.getByRole("button", { name: "Start the puzzle" }).click();
+  const windows = page.getByRole("grid").getByRole("button");
+  await expect(windows).toHaveCount(lights.length);
+  for (const index of solveLights(lights, 4) ?? []) {
+    await windows.nth(index).click();
+  }
+
+  await expect(page.getByRole("heading", { name: "Done today" })).toBeFocused();
+  await expect(page.getByText("Puzzle streak: 1 day")).toBeVisible();
+  await page.getByRole("button", { name: "Share result" }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-shared",
+    "Unbored Daily · 31 Dec · Goodnight Windows · solved, on par",
+  );
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Done today" })).toBeVisible();
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(
+    page.getByText("Done today · 1-day puzzle streak"),
+  ).toBeVisible();
+
+  // The next day brings a new puzzle.
+  await page.clock.setFixedTime(new Date(2027, 0, 1, 0, 5));
+  await page.reload();
+  await expect(
+    page.getByText("Mini Sudoku · 1-day puzzle streak"),
+  ).toBeVisible();
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",
@@ -457,6 +509,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/history",
     "/unwind",
     "/play",
+    "/daily",
     "/play/memory-match",
     "/play/tile-slide",
     "/play/word-scramble",

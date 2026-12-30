@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
+import { useDailyRecords } from "@/hooks/useDailyRecords";
 import { useGameRecords } from "@/hooks/useGameRecords";
 import { useHistory } from "@/hooks/useHistory";
 import { useStopwatch } from "@/hooks/useStopwatch";
 import { gameByKey } from "@/lib/games/catalog";
+import { seededRandom } from "@/lib/games/random";
+import type { RandomSource } from "@/lib/games/shuffle";
 import { wholeMinutes } from "@/lib/timer";
 import type { GameKey, GameLevel, GameResults } from "@/types/games";
 
@@ -17,10 +21,16 @@ interface Finish<Key extends GameKey> {
   isNewBest: boolean;
 }
 
-/** The clock, best results and finish of one game, shared by every game. */
+/**
+ * The clock, random source, best results and finish of one game, shared by
+ * every game. As the daily puzzle, the date decides the random numbers.
+ */
 export function useGameSession<Key extends GameKey>(game: Key) {
   const { records, addResult } = useGameRecords();
   const { addEntry } = useHistory();
+  const daily = useDailyPuzzle();
+  const { addDay } = useDailyRecords();
+  const source = useRef<RandomSource>(Math.random);
   const stopwatch = useStopwatch();
   const [finish, setFinish] = useState<Finish<Key> | null>(null);
   const [finishShown, setFinishShown] = useState(false);
@@ -36,8 +46,13 @@ export function useGameSession<Key extends GameKey>(game: Key) {
     return () => window.clearTimeout(timer);
   }, [finish]);
 
-  /** Clears the clock and the finish for a new round. */
+  /**
+   * Clears the clock and the finish for a new round. Call it before making the
+   * game, because the daily puzzle starts its random numbers again here.
+   */
   function reset() {
+    source.current = daily ? seededRandom(daily.dayKey) : Math.random;
+    daily?.onStart();
     stopwatch.reset();
     setFinish(null);
     setFinishShown(false);
@@ -45,24 +60,35 @@ export function useGameSession<Key extends GameKey>(game: Key) {
 
   /**
    * Stops the clock, records the game in history, which counts for the streak,
-   * and saves the result if it is a new best.
+   * and saves the result if it is a new best. The daily puzzle is filed under
+   * its day instead: everyone gets the same one, and it can be started again.
    */
   function complete(
     level: GameLevel<Key>,
     resultFor: (timeMs: number) => GameResults[Key],
   ) {
     const result = resultFor(stopwatch.stop());
+    const play = { game, level, result };
     addEntry({
       activityId: gameByKey(game).id,
       minutesSpent: wholeMinutes(result.timeMs),
       finishedEarly: false,
-      play: { game, level, result },
+      play,
     });
-    setFinish({ result, isNewBest: addResult(game, level, result) });
+    if (daily) {
+      addDay(daily.dayKey, play);
+      setFinish({ result, isNewBest: false });
+    } else {
+      setFinish({ result, isNewBest: addResult(game, level, result) });
+    }
   }
 
   return {
     bests: records[game],
+    /** The daily puzzle has one level, so there is no other to choose. */
+    fixedLevel: daily !== null,
+    /** Use this instead of Math.random for everything that makes the puzzle. */
+    random: () => source.current(),
     elapsedMs: stopwatch.elapsedMs,
     /** Does nothing when the clock is already running. */
     startClock: stopwatch.start,

@@ -53,8 +53,8 @@ export function SudokuScreen() {
       : NO_CONFLICTS;
 
   function deal(level: SudokuLevel, moveFocus: boolean) {
-    const next = createSudokuGame(level, Math.random);
     session.reset();
+    const next = createSudokuGame(level, session.random);
     session.startClock();
     setGame(next);
     setSelected(next.cells.indexOf(EMPTY));
@@ -120,7 +120,7 @@ export function SudokuScreen() {
     );
   }
 
-  const changeSizeButton = (
+  const changeSizeButton = session.fixedLevel ? null : (
     <button
       type="button"
       onClick={changeSize}

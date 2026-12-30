@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { CategoryArt } from "@/components/CategoryArt";
 import { ClockIcon } from "@/components/Icons";
+import { DailyCard } from "@/components/daily/DailyCard";
 import {
   containerClasses,
   mainProps,
@@ -20,6 +21,8 @@ export function PlayHub() {
           own.
         </p>
       </header>
+
+      <DailyCard />
 
       <ul role="list" className="flex flex-col gap-4">
         {GAMES.map((game) => (

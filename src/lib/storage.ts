@@ -1,5 +1,7 @@
+import { sanitizeDailyRecords } from "@/lib/daily";
 import { sanitizeGameRecords } from "@/lib/games/records";
 import { sanitizeHistory } from "@/lib/history";
+import type { DailyRecords } from "@/types/daily";
 import type { GameRecords } from "@/types/games";
 import type { HistoryEntry } from "@/types/history";
 
@@ -19,6 +21,9 @@ export const HISTORY_KEY = "unbored:v1:history";
 
 /** Versioned key for best game results. New games and fields only need defaults. */
 export const GAMES_KEY = "unbored:v1:games";
+
+/** Versioned key for finished daily puzzles. New fields only need defaults. */
+export const DAILY_KEY = "unbored:v1:daily";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") {
@@ -135,4 +140,14 @@ export function readGameRecords(): GameRecords {
 /** Saves best game results. Returns false when the write fails. */
 export function writeGameRecords(records: GameRecords): boolean {
   return writeStoredJson(GAMES_KEY, sanitizeGameRecords(records));
+}
+
+/** Reads finished daily puzzles; missing or invalid parts are left out. */
+export function readDailyRecords(): DailyRecords {
+  return sanitizeDailyRecords(readStoredJson<unknown>(DAILY_KEY));
+}
+
+/** Saves finished daily puzzles. Returns false when the write fails. */
+export function writeDailyRecords(records: DailyRecords): boolean {
+  return writeStoredJson(DAILY_KEY, sanitizeDailyRecords(records));
 }

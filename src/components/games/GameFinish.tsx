@@ -2,12 +2,14 @@ import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { MoodFace } from "@/components/MoodFace";
+import { DailyResult } from "@/components/daily/DailyResult";
 import {
   cardClasses,
   focusTargetClasses,
   secondaryButtonClasses,
   solidButtonClasses,
 } from "@/components/ui";
+import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatResult } from "@/lib/games/records";
 import type { Category } from "@/types/activity";
 import type { GameResult } from "@/types/games";
@@ -29,8 +31,24 @@ interface GameFinishProps {
   extraActions?: ReactNode;
 }
 
-/** The end of a game, shared by every game. Takes focus when it appears. */
-export function GameFinish({
+/**
+ * The end of a game, shared by every game. Takes focus when it appears. The
+ * daily puzzle ends with its streak and sharing instead of another round.
+ */
+export function GameFinish(props: GameFinishProps) {
+  const daily = useDailyPuzzle();
+  return daily ? (
+    <DailyResult
+      puzzle={daily}
+      play={{ game: daily.game, level: daily.level, result: props.result }}
+      focusOnMount
+    />
+  ) : (
+    <RoundFinish {...props} />
+  );
+}
+
+function RoundFinish({
   result,
   headline = formatResult(result),
   details,

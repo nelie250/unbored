@@ -1,5 +1,20 @@
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
+export const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
@@ -21,6 +36,37 @@ export function localDayNumber(date: Date): number {
   return Math.floor(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS,
   );
+}
+
+/**
+ * Day number for a day key such as "2026-12-18", or null if there is no such
+ * day. Gives the same number as `localDayNumber` on that day.
+ */
+export function dayNumberFromKey(dayKey: string): number | null {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayKey);
+  if (!parts) {
+    return null;
+  }
+  const [year, month, day] = parts.slice(1).map(Number);
+  const time = Date.UTC(year, month - 1, day);
+  return new Date(time).toISOString().startsWith(dayKey) ? time / DAY_MS : null;
+}
+
+/** Milliseconds until the next local day starts; always above zero. */
+export function msUntilTomorrow(now: Date): number {
+  const tomorrow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  );
+  return Math.max(1, tomorrow.getTime() - now.getTime());
+}
+
+/** "31 Dec" for "2026-12-31" */
+export function formatShortDay(dayKey: string): string {
+  const [, month, day] = dayKey.split("-").map(Number);
+  const monthName = MONTH_NAMES[month - 1];
+  return monthName && day ? `${day} ${monthName.slice(0, 3)}` : dayKey;
 }
 
 /** Local calendar day number for an ISO timestamp, or null if it is invalid. */

@@ -1,24 +1,9 @@
-import { localDayNumber, toLocalDayKey } from "@/lib/calendar";
+import { MONTH_NAMES, localDayNumber, toLocalDayKey } from "@/lib/calendar";
 import { sanitizeGamePlay } from "@/lib/games/records";
 import type { HistoryEntry } from "@/types/history";
 
 /** Oldest entries are dropped once history grows past this size. */
 export const MAX_HISTORY_ENTRIES = 500;
-
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

@@ -1,6 +1,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { focusTargetClasses, secondaryButtonClasses } from "@/components/ui";
+import {
+  focusTargetClasses,
+  secondaryButtonClasses,
+  solidButtonClasses,
+} from "@/components/ui";
+import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatResult } from "@/lib/games/records";
 import type { GameResult } from "@/types/games";
 
@@ -22,7 +27,10 @@ interface LevelPickerProps<Level extends string> {
   focusOnMount: boolean;
 }
 
-/** Choose a size or level to start, shared by every game. Shows the best for each. */
+/**
+ * Choose a size or level to start, shared by every game. Shows the best for
+ * each. The daily puzzle has its level chosen already, so it only needs a start.
+ */
 export function LevelPicker<Level extends string>({
   heading = "Choose a size",
   children,
@@ -30,6 +38,8 @@ export function LevelPicker<Level extends string>({
   onChoose,
   focusOnMount,
 }: LevelPickerProps<Level>) {
+  const daily = useDailyPuzzle();
+  const dailyOption = options.find(({ id }) => id === daily?.level);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Next.js runs effects again when it shows a kept page; focus only once.
   const focusPending = useRef(focusOnMount);
@@ -49,27 +59,40 @@ export function LevelPicker<Level extends string>({
         tabIndex={-1}
         className={`w-fit text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
       >
-        {heading}
+        {dailyOption ? "Ready?" : heading}
       </h2>
       {children}
-      <ul className="flex flex-col gap-3">
-        {options.map(({ id, label, detail, best }) => (
-          <li key={id}>
-            <button
-              type="button"
-              onClick={() => onChoose(id)}
-              className={`${secondaryButtonClasses} w-full flex-wrap justify-between! gap-x-4 gap-y-0 rounded-3xl! py-3 text-left`}
-            >
-              <span>
-                {label} <span className="font-normal text-muted">{detail}</span>
-              </span>
-              <span className="font-normal text-muted">
-                {best ? `Best: ${formatResult(best)}` : "No best yet"}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {dailyOption ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => onChoose(dailyOption.id)}
+            className={solidButtonClasses}
+          >
+            Start the puzzle
+          </button>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {options.map(({ id, label, detail, best }) => (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => onChoose(id)}
+                className={`${secondaryButtonClasses} w-full flex-wrap justify-between! gap-x-4 gap-y-0 rounded-3xl! py-3 text-left`}
+              >
+                <span>
+                  {label}{" "}
+                  <span className="font-normal text-muted">{detail}</span>
+                </span>
+                <span className="font-normal text-muted">
+                  {best ? `Best: ${formatResult(best)}` : "No best yet"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

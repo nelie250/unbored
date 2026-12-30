@@ -58,7 +58,7 @@ export function WordScrambleScreen() {
   function deal(level: WordLevel) {
     session.reset();
     session.startClock();
-    setGame(createWordScrambleGame(level, Math.random));
+    setGame(createWordScrambleGame(level, session.random));
     setRound((current) => current + 1);
     setFeedback(NO_FEEDBACK);
     setWrongCount(0);
@@ -98,7 +98,7 @@ export function WordScrambleScreen() {
     if (game === null || game.done) {
       return;
     }
-    const { game: next, outcome } = checkAnswer(game, Math.random);
+    const { game: next, outcome } = checkAnswer(game, session.random);
     if (outcome === "solved") {
       moveOn(next, `Correct! The word was “${answerText(game.puzzle)}”.`);
     } else if (outcome === "wrong") {
@@ -112,7 +112,7 @@ export function WordScrambleScreen() {
   function skip() {
     if (game !== null && !game.done) {
       moveOn(
-        skipWord(game, Math.random),
+        skipWord(game, session.random),
         `Skipped. The word was “${game.puzzle.word}”.`,
       );
     }
@@ -141,6 +141,8 @@ export function WordScrambleScreen() {
     if (game === null || game.done) {
       return;
     }
+    // Not from the session, so that a daily puzzle's next words come out in the
+    // same order for everyone, however often they shuffle.
     const next = shuffleAgain(game, Math.random);
     setGame(next);
     say(
@@ -186,7 +188,7 @@ export function WordScrambleScreen() {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const changeLevelButton = (
+  const changeLevelButton = session.fixedLevel ? null : (
     <button
       type="button"
       onClick={changeLevel}

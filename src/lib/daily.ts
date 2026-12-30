@@ -1,0 +1,112 @@
+import { dayNumberFromKey, formatShortDay } from "@/lib/calendar";
+import { gameByKey } from "@/lib/games/catalog";
+import {
+  formatHints,
+  formatMoves,
+  sanitizeGamePlay,
+} from "@/lib/games/records";
+import { WORDS_PER_ROUND } from "@/lib/games/word-scramble";
+import { streakFromDays, type StreakSummary } from "@/lib/streak";
+import type { DailyPuzzle, DailyRecords } from "@/types/daily";
+import type { GameKey, GameLevel, GamePlay, GameResult } from "@/types/games";
+
+type Slot<Key extends GameKey> = { game: Key; level: GameLevel<Key> };
+type AnySlot = { [Key in GameKey]: Slot<Key> }[GameKey];
+
+/** One puzzle for each day of the week, starting on Sunday. */
+export const DAILY_ROTATION: readonly AnySlot[] = [
+  { game: "goodnightWindows", level: "hard" },
+  { game: "memory", level: "medium" },
+  { game: "wordScramble", level: "medium" },
+  { game: "tileSlide", level: "easy" },
+  { game: "goodnightWindows", level: "medium" },
+  { game: "miniSudoku", level: "6-easy" },
+  { game: "wordScramble", level: "hard" },
+];
+
+/** 1 January 1970, day 0, was a Thursday. */
+const WEEKDAY_OF_DAY_ZERO = 4;
+
+/** The puzzle for a local day; the same for everyone with that date. */
+export function dailyPuzzleFor(dayKey: string): DailyPuzzle {
+  const day = dayNumberFromKey(dayKey) ?? 0;
+  const weekday = (day + WEEKDAY_OF_DAY_ZERO) % DAILY_ROTATION.length;
+  return { dayKey, ...DAILY_ROTATION[weekday] };
+}
+
+export const EMPTY_DAILY_RECORDS: DailyRecords = { completed: {} };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Turns anything found in storage into valid records. Unknown dates are
+ * dropped. A day whose result cannot be read stays, so the streak survives.
+ */
+export function sanitizeDailyRecords(value: unknown): DailyRecords {
+  const saved =
+    isRecord(value) && isRecord(value.completed) ? value.completed : {};
+  return {
+    completed: Object.fromEntries(
+      Object.entries(saved)
+        .filter(([dayKey]) => dayNumberFromKey(dayKey) !== null)
+        .map(([dayKey, play]) => [dayKey, sanitizeGamePlay(play)]),
+    ),
+  };
+}
+
+export function isDayDone({ completed }: DailyRecords, dayKey: string) {
+  return Object.hasOwn(completed, dayKey);
+}
+
+/** Adds a finished puzzle. Only the first finish of a day is kept. */
+export function withDayDone(
+  records: DailyRecords,
+  dayKey: string,
+  play: GamePlay,
+): DailyRecords {
+  return isDayDone(records, dayKey)
+    ? records
+    : { ...records, completed: { ...records.completed, [dayKey]: play } };
+}
+
+/**
+ * Days in a row with that day's puzzle done. It counts the puzzle's own date,
+ * so one started before midnight and finished after still counts for its day.
+ */
+export function dailyStreak(
+  { completed }: DailyRecords,
+  todayKey: string,
+): StreakSummary {
+  const days = Object.keys(completed)
+    .map(dayNumberFromKey)
+    .filter((day) => day !== null);
+  return streakFromDays(days, dayNumberFromKey(todayKey) ?? 0);
+}
+
+/** "solved, par +1", "solved, 14 moves" or "8 of 10 words" */
+function shareScore(result: GameResult): string {
+  if ("solved" in result) {
+    return `${result.solved} of ${WORDS_PER_ROUND} words`;
+  }
+  if ("par" in result) {
+    const over = result.moves - result.par;
+    const hints = result.hints === 0 ? "" : `, ${formatHints(result.hints)}`;
+    return `solved, ${over === 0 ? "on par" : `par +${over}`}${hints}`;
+  }
+  return `solved, ${"moves" in result ? formatMoves(result.moves) : formatHints(result.hints)}`;
+}
+
+/**
+ * "Unbored Daily · 31 Dec · Goodnight Windows · solved, par +1". It never holds
+ * anything about the answer or the player.
+ */
+export function formatDailyShare(dayKey: string, play: GamePlay): string {
+  return [
+    "Unbored Daily",
+    formatShortDay(dayKey),
+    gameByKey(play.game).name,
+    shareScore(play.result),
+  ].join(" · ");
+}

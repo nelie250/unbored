@@ -40,7 +40,7 @@ export function LightsScreen() {
   function deal(size: LightsSize, moveFocus: boolean) {
     session.reset();
     session.startClock();
-    setGame(createLightsGame(size, Math.random));
+    setGame(createLightsGame(size, session.random));
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setMessage("");
@@ -89,7 +89,7 @@ export function LightsScreen() {
     }
   }
 
-  const changeSizeButton = (
+  const changeSizeButton = session.fixedLevel ? null : (
     <button
       type="button"
       onClick={changeSize}

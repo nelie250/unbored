@@ -49,7 +49,7 @@ export function MemoryMatchScreen() {
 
   function deal(size: MemorySize, moveFocus: boolean) {
     session.reset();
-    setGame(createMemoryGame(size, Math.random));
+    setGame(createMemoryGame(size, session.random));
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setAnnouncement("New cards dealt.");
@@ -77,7 +77,7 @@ export function MemoryMatchScreen() {
     }
   }
 
-  const changeSizeButton = (
+  const changeSizeButton = session.fixedLevel ? null : (
     <button
       type="button"
       onClick={changeSize}

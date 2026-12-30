@@ -34,7 +34,7 @@ export function TileSlideScreen() {
 
   function deal(size: TileSlideSize, moveFocus: boolean) {
     session.reset();
-    setGame(createTileSlideGame(size, Math.random));
+    setGame(createTileSlideGame(size, session.random));
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setAnnouncement("");
@@ -60,7 +60,7 @@ export function TileSlideScreen() {
     }
   }
 
-  const changeSizeButton = (
+  const changeSizeButton = session.fixedLevel ? null : (
     <button
       type="button"
       onClick={changeSize}
