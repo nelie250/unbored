@@ -16,7 +16,7 @@ export const containerClasses = `${containerBaseClasses} py-8`;
 
 /** Compact, so that the whole board fits on the screen. */
 export const gameContainerClasses =
-  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:max-w-5xl";
+  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 lg:max-w-5xl";
 
 export const pageTitleClasses =
   "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl";

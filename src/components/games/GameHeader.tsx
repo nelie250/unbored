@@ -8,13 +8,12 @@ import { formatShortDay } from "@/lib/calendar";
 import { gameByKey } from "@/lib/games/catalog";
 import { levelLabel } from "@/lib/games/play";
 
-/** A plain link on phones, where space is short, and a button from `sm` up. */
 const backClasses =
-  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-base font-semibold text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none sm:min-h-12 sm:gap-2 sm:rounded-full sm:border sm:border-muted sm:bg-chip sm:px-6 sm:hover:bg-surface/60";
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-base font-semibold text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none";
 
 interface GameHeaderProps {
   title: string;
-  /** Time, counts and restart, beside the title from `lg` up. */
+  /** Time, counts and restart, beside the title from `sm` up. */
   children?: ReactNode;
 }
 
@@ -26,16 +25,14 @@ export function GameHeader({ title, children }: GameHeaderProps) {
   const daily = useDailyPuzzle();
 
   return (
-    <header className="flex flex-col gap-2 sm:gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+    <header className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
       <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3">
           <Link href="/play" aria-label="Back to Play" className={backClasses}>
-            <ArrowLeftIcon className="h-5 w-5 sm:h-4 sm:w-4" />
-            <span>
-              <span className="hidden sm:inline">Back to </span>Play
-            </span>
+            <ArrowLeftIcon className="h-5 w-5" />
+            Play
           </Link>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink lg:text-3xl">
             {daily ? "Daily puzzle" : title}
           </h1>
         </div>

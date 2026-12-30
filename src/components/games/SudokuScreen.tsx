@@ -4,11 +4,16 @@ import { useId, useState } from "react";
 
 import { CheckIcon } from "@/components/Icons";
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameLayout, GameTable } from "@/components/games/GameLayout";
+import {
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
+import { LevelControl } from "@/components/games/LevelControl";
 import { SudokuBoard } from "@/components/games/SudokuBoard";
 import { secondaryButtonClasses } from "@/components/ui";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   EMPTY,
@@ -25,12 +30,13 @@ import {
   setNumber,
   type SudokuGame,
 } from "@/lib/games/sudoku";
-import { SUDOKU_LEVELS, type SudokuLevel } from "@/types/games";
+import type { SudokuLevel } from "@/types/games";
 
 const NO_CONFLICTS: ReadonlySet<number> = new Set();
 
 export function SudokuScreen() {
-  // Made after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<SudokuGame | null>(null);
   const [round, setRound] = useState(0);
   const [focusBoard, setFocusBoard] = useState(false);
@@ -51,7 +57,6 @@ export function SudokuScreen() {
   function deal(level: SudokuLevel, moveFocus: boolean) {
     session.reset();
     const next = createSudokuGame(level, session.random);
-    session.startClock();
     setGame(next);
     setSelected(next.cells.indexOf(EMPTY));
     setRound((current) => current + 1);
@@ -60,15 +65,11 @@ export function SudokuScreen() {
     setEntry("");
   }
 
-  function changeSize() {
-    session.reset();
-    setGame(null);
-    setMessage("");
-    setEntry("");
-  }
+  useFirstGame("miniSudoku", (level) => deal(level, false));
 
   /** Shows a changed grid, and ends the game when it is solved. */
   function play(next: SudokuGame, text: string) {
+    session.startClock();
     setGame(next);
     if (isSolved(next)) {
       setMessage("Solved! Every row, column and box is right.");
@@ -116,56 +117,37 @@ export function SudokuScreen() {
     );
   }
 
-  const changeSizeButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeSize}
-      className={secondaryButtonClasses}
-    >
-      Change size
-    </button>
-  );
-
   return (
     <GameLayout
       title="Mini Sudoku"
       status={entry}
       stats={
-        game === null || session.finish ? null : (
+        session.finish ? null : (
           <GameStats
-            onRestart={() => deal(game.level, false)}
+            onRestart={() => game && deal(game.level, false)}
             elapsedMs={session.elapsedMs}
             counts={[
               {
                 label: "Empty",
-                value: game.cells.filter((number) => number === EMPTY).length,
+                value:
+                  game?.cells.filter((number) => number === EMPTY).length ?? 0,
               },
-              { label: "Hints", value: game.hinted.length },
+              { label: "Hints", value: game?.hinted.length ?? 0 },
             ]}
           />
         )
       }
+      levels={
+        <LevelControl
+          game="miniSudoku"
+          current={game?.level}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
     >
       {game === null ? (
-        <LevelPicker
-          options={SUDOKU_LEVELS.map((level) => {
-            const { label, layout } = SUDOKU_LEVEL_INFO[level];
-            return {
-              id: level,
-              label,
-              detail: `numbers 1-${layout.size}`,
-              best: session.bests[level],
-            };
-          })}
-          onChoose={(level) => deal(level, true)}
-          focusOnMount={round > 0}
-        >
-          <p>
-            Fill the grid so that every row, column and box has each number
-            once. Harder grids start with fewer numbers. The clock starts when
-            the grid appears.
-          </p>
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
@@ -174,7 +156,6 @@ export function SudokuScreen() {
           level={SUDOKU_LEVEL_INFO[game.level].label}
           tone="create"
           onPlayAgain={() => deal(game.level, true)}
-          extraActions={changeSizeButton}
         />
       ) : (
         <GameTable
@@ -194,11 +175,11 @@ export function SudokuScreen() {
             <>
               <p
                 aria-live="polite"
-                className="min-h-7 text-lg font-semibold text-ink"
+                className="min-h-7 text-lg font-semibold text-ink sm:text-center"
               >
                 {message}
               </p>
-              <div className="flex flex-wrap gap-3 lg:-order-1">
+              <div className="flex flex-wrap gap-3 sm:justify-center">
                 <button
                   type="button"
                   onClick={() => write(EMPTY)}
@@ -227,7 +208,6 @@ export function SudokuScreen() {
                   </span>
                   Show conflicts
                 </button>
-                {changeSizeButton}
               </div>
             </>
           }
@@ -235,7 +215,8 @@ export function SudokuScreen() {
             <>
               <p>
                 Choose a cell, then tap a number. Every row, column and box
-                needs each number once. Bold numbers cannot be changed.
+                needs each number once. Bold numbers cannot be changed. Harder
+                grids start with fewer numbers.
               </p>
               <p>
                 With a keyboard, move with the arrow keys, type a number, and

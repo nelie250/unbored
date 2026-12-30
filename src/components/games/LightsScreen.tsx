@@ -3,11 +3,16 @@
 import { useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameLayout, GameTable } from "@/components/games/GameLayout";
+import {
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
+import { LevelControl } from "@/components/games/LevelControl";
 import { LightsBoard } from "@/components/games/LightsBoard";
 import { secondaryButtonClasses } from "@/components/ui";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   LIGHTS_LAYOUTS,
@@ -19,10 +24,11 @@ import {
   type LightsGame,
 } from "@/lib/games/lights";
 import { formatPar, formatTimeAndHints } from "@/lib/games/records";
-import { LIGHTS_SIZES, type LightsSize } from "@/types/games";
+import type { LightsSize } from "@/types/games";
 
 export function LightsScreen() {
-  // Made after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<LightsGame | null>(null);
   const [round, setRound] = useState(0);
   const [focusBoard, setFocusBoard] = useState(false);
@@ -35,7 +41,6 @@ export function LightsScreen() {
 
   function deal(size: LightsSize, moveFocus: boolean) {
     session.reset();
-    session.startClock();
     setGame(createLightsGame(size, session.random));
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
@@ -43,12 +48,7 @@ export function LightsScreen() {
     setProgress("");
   }
 
-  function changeSize() {
-    session.reset();
-    setGame(null);
-    setMessage("");
-    setProgress("");
-  }
+  useFirstGame("goodnightWindows", (level) => deal(level, false));
 
   function press(index: number) {
     if (game === null) {
@@ -58,6 +58,7 @@ export function LightsScreen() {
     if (next === game) {
       return;
     }
+    session.startClock();
     setGame(next);
     if (allOff(next.lights)) {
       setProgress("");
@@ -79,59 +80,42 @@ export function LightsScreen() {
       return;
     }
     const next = giveHint(game);
-    setGame(next);
+    if (next !== game) {
+      session.startClock();
+      setGame(next);
+    }
     if (next.hinted !== null) {
       setMessage(`Hint: press ${lightPlace(next, next.hinted).toLowerCase()}.`);
     }
   }
-
-  const changeSizeButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeSize}
-      className={secondaryButtonClasses}
-    >
-      Change size
-    </button>
-  );
 
   return (
     <GameLayout
       title="Goodnight Windows"
       status={progress}
       stats={
-        game === null || session.finish ? null : (
+        session.finish ? null : (
           <GameStats
-            onRestart={() => deal(game.size, false)}
+            onRestart={() => game && deal(game.size, false)}
             elapsedMs={session.elapsedMs}
             counts={[
-              { label: "Moves", value: game.moves },
-              { label: "Hints", value: game.hints },
+              { label: "Moves", value: game?.moves ?? 0 },
+              { label: "Hints", value: game?.hints ?? 0 },
             ]}
           />
         )
       }
+      levels={
+        <LevelControl
+          game="goodnightWindows"
+          current={game?.size}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
     >
       {game === null ? (
-        <LevelPicker
-          options={LIGHTS_SIZES.map((size) => {
-            const { label, columns } = LIGHTS_LAYOUTS[size];
-            return {
-              id: size,
-              label,
-              detail: `${columns} by ${columns}`,
-              best: session.bests[size],
-            };
-          })}
-          onChoose={(size) => deal(size, true)}
-          focusOnMount={round > 0}
-        >
-          <p>
-            It is bedtime, so switch off every window. Pressing one also
-            switches the windows above, below, left and right of it. Par is the
-            fewest presses that can do it.
-          </p>
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           headline={formatPar(session.finish.result)}
@@ -142,7 +126,6 @@ export function LightsScreen() {
           level={LIGHTS_LAYOUTS[game.size].label}
           tone="help"
           onPlayAgain={() => deal(game.size, true)}
-          extraActions={changeSizeButton}
         />
       ) : (
         <GameTable
@@ -156,28 +139,26 @@ export function LightsScreen() {
             />
           }
           controls={
-            <>
+            <div className="flex items-center justify-between gap-4">
               <div className="flex flex-wrap items-baseline gap-x-4 text-lg font-semibold text-ink">
                 <p>Par: {game.par}</p>
                 <p aria-live="polite">{message}</p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={hint}
-                  className={secondaryButtonClasses}
-                >
-                  Hint
-                </button>
-                {changeSizeButton}
-              </div>
-            </>
+              <button
+                type="button"
+                onClick={hint}
+                className={secondaryButtonClasses}
+              >
+                Hint
+              </button>
+            </div>
           }
           help={
             <>
               <p>
                 Switch off every window. Each press also switches the windows
                 above, below, left and right. A lamp means on, a moon means off.
+                Par is the fewest presses that can do it.
               </p>
               <p>
                 With a keyboard, move with the arrow keys and press Space or

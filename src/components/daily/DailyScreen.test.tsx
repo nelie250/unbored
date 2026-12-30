@@ -15,7 +15,12 @@ import {
 } from "@/lib/storage";
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const start = () => fireEvent.click(button("Start the puzzle"));
+/** Turns the first window and back, so the puzzle is as it was. */
+function touch() {
+  for (let press = 0; press < 2; press += 1) {
+    fireEvent.click(screen.getAllByRole("gridcell")[0].firstElementChild!);
+  }
+}
 
 function wait(ms: number) {
   act(() => {
@@ -52,7 +57,6 @@ describe("DailyScreen", () => {
       const boards = [0.1, 0.9].map((value) => {
         vi.spyOn(Math, "random").mockReturnValue(value);
         const { container, unmount } = render(<DailyScreen />);
-        start();
         // React's own ids differ between the two, so leave them out.
         const board = container.innerHTML.replaceAll(/_r_\w+_/g, "");
         unmount();
@@ -71,7 +75,6 @@ describe("DailyScreen", () => {
         .textContent?.toLowerCase();
     const [first, second] = [false, true].map((shuffle) => {
       const { unmount } = render(<DailyScreen />);
-      start();
       if (shuffle) {
         fireEvent.click(button("Shuffle again"));
       }
@@ -108,7 +111,6 @@ describe("DailyScreen", () => {
       wait(800);
     };
     render(<DailyScreen />);
-    start();
     playRound(2);
     expect(
       screen.getByText("Solve at least 3 words to finish"),
@@ -131,8 +133,7 @@ describe("DailyScreen", () => {
     expect(
       screen.getByText("31 Dec · Goodnight Windows · Medium"),
     ).toBeInTheDocument();
-    start();
-    expect(screen.queryByRole("button", { name: "Change size" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Level" })).toBeNull();
     const board = () =>
       screen
         .getAllByRole("gridcell")
@@ -147,8 +148,6 @@ describe("DailyScreen", () => {
   it("records the day, history and streak, but no best result", () => {
     localStorage.setItem(DAILY_KEY, '{"completed":{"2026-12-30":null}}');
     const { unmount } = render(<DailyScreen />);
-    start();
-    wait(61_000);
     solve("2026-12-31");
     wait(800);
 
@@ -172,9 +171,7 @@ describe("DailyScreen", () => {
     expect(
       screen.getByRole("heading", { name: "Done today" }),
     ).not.toHaveFocus();
-    expect(
-      screen.queryByRole("button", { name: "Start the puzzle" }),
-    ).toBeNull();
+    expect(screen.queryByRole("grid")).toBeNull();
   });
 
   it("copies the result when there is no share sheet", async () => {
@@ -202,7 +199,7 @@ describe("DailyScreen", () => {
     expect(screen.getByText(/^Copied/)).toHaveAttribute("aria-live", "polite");
   });
 
-  it("moves to the new puzzle at midnight when nothing was started", () => {
+  it("moves to the new puzzle at midnight when no move was made", () => {
     vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 50));
     render(<DailyScreen />);
     wait(9_000);
@@ -214,7 +211,7 @@ describe("DailyScreen", () => {
   it("keeps a started puzzle past midnight and counts it for its own day", () => {
     vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 50));
     render(<DailyScreen />);
-    start();
+    touch();
     wait(60_000);
     expect(screen.getByText(/^31 Dec/)).toBeInTheDocument();
     solve("2026-12-31");
@@ -225,7 +222,7 @@ describe("DailyScreen", () => {
     fireEvent.click(button("Go to today's puzzle"));
     expect(screen.getByText(/^1 Jan · Mini Sudoku/)).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
-    expect(button("Start the puzzle")).toBeInTheDocument();
+    expect(screen.getByRole("grid", { name: /^Sudoku/ })).toBeInTheDocument();
   });
 
   it("renders on the server without a date", () => {

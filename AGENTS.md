@@ -194,8 +194,9 @@ interface Activity {
 ## Play section and game rules
 
 `/play` lists the games in `src/lib/games/catalog.ts`. Each one lives at
-`/play/<id>` and uses the shared `GameLayout`, `LevelPicker`, `GameStats`,
-`GameTable`, `GameFinish` and `useGameSession` (clock, best results and finish).
+`/play/<id>` and uses the shared `GameLayout`, `LevelControl`, `GameStats`,
+`GameTable`, `GameFinish`, `useFirstGame` and `useGameSession` (clock, best results
+and finish).
 
 - On the hub each game is one compact card, covered by a single link, with a small
   drawing of the game from `GamePreview`. The grid has 1, 2 (`sm`) or 3 (`lg`)
@@ -207,17 +208,26 @@ interface Activity {
 - Every game works with a keyboard and with touch, from 360px wide.
 - The whole board is on the screen as soon as it is dealt, above the tab bar on
   phones (`e2e/game-layout.spec.ts`: 360x740, 768x1024 and 1440x900). `GameTable`
-  puts messages, buttons, a folded "How to play" and the best result under the
-  board, or beside it from `lg` up.
+  is one centred column: the board, messages and buttons, the best result, and a
+  folded "How to play".
+- A game opens straight into play, at the level played last (`unbored:v1:game-levels`)
+  or its easiest. Opening a page never takes focus. `LevelControl` sits above the
+  board, and stays above the result. Another level starts a new game, and asks first
+  when a move has been made.
+- The clock starts with the first move, in every game: call `session.startClock`
+  with each move, hint or skip. From then on the game is in progress.
+- The header is one row from `sm` up (back link, title, time, counts, Restart) and
+  two on phones.
 - Boards use `.game-board`: as large as the page and the room under the header
   allow, at most 640px, and square where the game is. If the header changes
-  height, update `--board-top` in `GameLayout`.
+  height, update `--board-top` in `GameLayout`. `--board-extra` leaves room for a
+  game's own buttons from `sm` up.
 - Pieces and trays share the radius, padding and focus ring in
   `src/components/games/pieces.ts`, and every game ends in a `FinishCard`.
 - Original names and designs only. Draw with the app's own icons and colours.
 - No new dependencies.
-- Deal or generate after a press, never while rendering (server and client must
-  agree).
+- Deal or generate after a press or in `useFirstGame`, never while rendering
+  (server and client must agree).
 - Finishing any game adds a history entry with `play` (game, level and result),
   through `useGameSession.complete`, and counts for the streak. Old entries have
   no `play` and must keep loading as they are.
@@ -246,6 +256,8 @@ interface Activity {
 - Game screens take random numbers from `session.random`, never `Math.random`,
   for everything that makes the puzzle.
 - Read the date only through `useToday`, never while rendering on the server.
+- It opens straight into play, at the day's level. An untouched puzzle makes way for
+  the next day's at midnight; after the first move it stays.
 - Finished days are kept under `unbored:v1:daily` by the puzzle's own date. They
   have their own streak, and also count as a finished game in history, but never
   as a best result.

@@ -77,7 +77,7 @@ export function LightsBoard({
   }
 
   return (
-    <div className="game-board touch-manipulation [--board-extra:2.5rem]">
+    <div className="game-board touch-manipulation [--board-extra:2.5rem] sm:[--board-extra:6.5rem]">
       <svg
         viewBox="0 0 100 12"
         preserveAspectRatio="none"

@@ -17,6 +17,8 @@ interface WordScrambleBoardProps {
   wrongCount: number;
   /** Id of the help text. */
   describedBy: string;
+  /** Focuses the heading, for when the button that dealt the word has gone. */
+  focusOnMount: boolean;
 }
 
 /** The answer so far above the scrambled letters. */
@@ -26,14 +28,15 @@ export function WordScrambleBoard({
   onTakeBack,
   wrongCount,
   describedBy,
+  focusOnMount,
 }: WordScrambleBoardProps) {
   const { word, order, placed } = game.puzzle;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const previous = useRef<WordScrambleGame | null>(null);
 
-  // A pressed button can disappear: a level, a letter that was taken back, or
-  // the letters of the last word. Then focus goes to that letter's tile, or to
+  // A pressed button can disappear: Play again, a letter that was taken
+  // back, or the letters of the last word. Then focus goes to that letter's tile, or to
   // the heading. Next.js runs effects again when it shows a kept page, which
   // must not take focus, so each game state is handled once.
   useEffect(() => {
@@ -42,7 +45,10 @@ export function WordScrambleBoard({
       return;
     }
     previous.current = game;
-    if (document.activeElement !== document.body) {
+    if (
+      document.activeElement !== document.body ||
+      (before === null && !focusOnMount)
+    ) {
       return;
     }
     const returned =
@@ -53,7 +59,7 @@ export function WordScrambleBoard({
       `button[data-letter="${returned}"]`,
     );
     (tile ?? headingRef.current)?.focus({ preventScroll: before !== null });
-  }, [game, placed]);
+  }, [game, placed, focusOnMount]);
 
   return (
     <div

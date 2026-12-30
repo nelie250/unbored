@@ -49,7 +49,7 @@ describe("LightsScreen", () => {
     expect(grid.getAllByRole("row")).toHaveLength(size);
     expect(grid.getAllByRole("gridcell")).toHaveLength(size * size);
     expect(screen.getByText(/^Par: \d+$/)).toBeInTheDocument();
-    expect(light(0)).toHaveFocus();
+    expect(document.body).toHaveFocus();
   });
 
   it("switches a window and its neighbours, and says how many are on", () => {
@@ -98,15 +98,32 @@ describe("LightsScreen", () => {
     expect(screen.queryByText(/^Hint:/)).toBeNull();
   });
 
+  it("starts the clock with a hint too, but not after the last press", () => {
+    deal();
+    fireEvent.click(button("Hint"));
+    wait(3000);
+    expect(screen.getByText("0:03")).toBeInTheDocument();
+    for (const index of solution) {
+      fireEvent.click(light(index));
+    }
+    fireEvent.click(button("Hint"));
+    wait(600);
+    expect(screen.getByText("0:03")).toBeInTheDocument();
+  });
+
   it("finishes against par, saves next to older data, and plays again", () => {
     localStorage.setItem(
       GAMES_KEY,
       '{"memory":{"easy":{"moves":9,"timeMs":1000}}}',
     );
     deal();
+    // Looking is free: the clock starts with the first press.
+    wait(30_000);
+    expect(screen.getByText("0:00")).toBeInTheDocument();
+    fireEvent.click(light(8));
     wait(61_000);
     // Two wasted presses, then the shortest solution.
-    for (const index of [8, 8, ...solution]) {
+    for (const index of [8, ...solution]) {
       fireEvent.click(light(index));
     }
     const summary = `Solved in ${par + 2} moves, par ${par}`;
@@ -143,16 +160,14 @@ describe("LightsScreen", () => {
 
     fireEvent.click(button("Play again"));
     expect(light(0)).toHaveFocus();
-    fireEvent.click(button("Change size"));
-    expect(
-      screen.getByRole("heading", { name: "Choose a size" }),
-    ).toHaveFocus();
-    expect(button(/^Easy/)).toHaveTextContent(
-      `Best: ${par + 2} moves, par ${par}, in 1:01 with no hints`,
+    expect(screen.getByText(/^Best on Easy:/)).toHaveTextContent(
+      `Best on Easy: ${par + 2} moves, par ${par}, in 1:01 with no hints`,
     );
   });
 
   it("renders on the server without a board", () => {
-    expect(renderToString(<LightsScreen />)).toContain("Choose a size");
+    const html = renderToString(<LightsScreen />);
+    expect(html).toContain("Goodnight Windows");
+    expect(html).not.toContain("Row 1");
   });
 });

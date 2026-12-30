@@ -14,6 +14,9 @@ import {
   writeSavedActivityIds,
   writeStorageItem,
   writeStoredJson,
+  GAME_LEVELS_KEY,
+  readLastLevel,
+  writeLastLevel,
 } from "@/lib/storage";
 import type { HistoryEntry } from "@/types/history";
 
@@ -335,4 +338,29 @@ describe("game records storage", () => {
     });
     expect(writeGameRecords(records)).toBe(false);
   });
+});
+
+describe("last level storage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("starts at the easiest level, and remembers each game's own", () => {
+    expect(readLastLevel("miniSudoku")).toBe("4-easy");
+    writeLastLevel("miniSudoku", "6-harder");
+    writeLastLevel("tileSlide", "normal");
+    expect(readLastLevel("miniSudoku")).toBe("6-harder");
+    expect(readLastLevel("tileSlide")).toBe("normal");
+    expect(readLastLevel("memory")).toBe("easy");
+  });
+
+  it.each(["oops", "[]", "null", '{"memory":"normal"}', '{"memory":3}'])(
+    "falls back to the easiest level for %s",
+    (saved) => {
+      localStorage.setItem(GAME_LEVELS_KEY, saved);
+      expect(readLastLevel("memory")).toBe("easy");
+      writeLastLevel("memory", "hard");
+      expect(readLastLevel("memory")).toBe("hard");
+    },
+  );
 });

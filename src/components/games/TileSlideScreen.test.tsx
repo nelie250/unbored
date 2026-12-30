@@ -39,15 +39,18 @@ describe("TileSlideScreen", () => {
   it.each([
     [/^Easy/, 8, "Board, 3 by 3"],
     [/^Normal/, 15, "Board, 4 by 4"],
-  ])("deals %s and focuses a tile that can move", (size, count, name) => {
-    start(size);
-    expect(board()).toHaveAccessibleName(name);
-    expect(board()).toHaveAccessibleDescription(/slides the way the arrow/);
-    expect(screen.getAllByRole("button", { name: /^Tile/ })).toHaveLength(
-      count,
-    );
-    expect(document.activeElement).toHaveAccessibleName(/can move$/);
-  });
+  ])(
+    "deals %s, and opening the page does not take focus",
+    (size, count, name) => {
+      start(size);
+      expect(board()).toHaveAccessibleName(name);
+      expect(board()).toHaveAccessibleDescription(/slides the way the arrow/);
+      expect(screen.getAllByRole("button", { name: /^Tile/ })).toHaveLength(
+        count,
+      );
+      expect(document.body).toHaveFocus();
+    },
+  );
 
   it("slides only tiles next to the space, and focus follows", () => {
     start();
@@ -101,11 +104,9 @@ describe("TileSlideScreen", () => {
 
     fireEvent.click(button("Play again"));
     expect(document.activeElement).toHaveAccessibleName(/can move$/);
-    fireEvent.click(button("Change size"));
-    expect(
-      screen.getByRole("heading", { name: "Choose a size" }),
-    ).toHaveFocus();
-    expect(button(/^Easy/)).toHaveTextContent("Best: 10 moves in 1:01");
+    expect(screen.getByText(/^Best on Easy:/)).toHaveTextContent(
+      "Best on Easy: 10 moves in 1:01",
+    );
   });
 
   it("restarts without taking focus from the button", () => {
@@ -119,6 +120,8 @@ describe("TileSlideScreen", () => {
   });
 
   it("renders on the server without a board", () => {
-    expect(renderToString(<TileSlideScreen />)).toContain("Choose a size");
+    const html = renderToString(<TileSlideScreen />);
+    expect(html).toContain("Tile Slide");
+    expect(html).not.toContain("3 by 3");
   });
 });

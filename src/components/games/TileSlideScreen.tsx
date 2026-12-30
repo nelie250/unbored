@@ -3,11 +3,15 @@
 import { useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameLayout, GameTable } from "@/components/games/GameLayout";
+import {
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
+import { LevelControl } from "@/components/games/LevelControl";
 import { TileSlideBoard } from "@/components/games/TileSlideBoard";
-import { secondaryButtonClasses } from "@/components/ui";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   TILE_SLIDE_LAYOUTS,
@@ -17,10 +21,11 @@ import {
   moveTile,
   type TileSlideGame,
 } from "@/lib/games/tile-slide";
-import { TILE_SLIDE_SIZES, type TileSlideSize } from "@/types/games";
+import type { TileSlideSize } from "@/types/games";
 
 export function TileSlideScreen() {
-  // Mixed after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<TileSlideGame | null>(null);
   const [round, setRound] = useState(0);
   const [focusBoard, setFocusBoard] = useState(false);
@@ -36,11 +41,7 @@ export function TileSlideScreen() {
     setAnnouncement("");
   }
 
-  function changeSize() {
-    session.reset();
-    setGame(null);
-    setAnnouncement("");
-  }
+  useFirstGame("tileSlide", (level) => deal(level, false));
 
   function play(next: TileSlideGame) {
     if (next === game) {
@@ -55,16 +56,6 @@ export function TileSlideScreen() {
       session.complete(next.size, (timeMs) => ({ moves: next.moves, timeMs }));
     }
   }
-
-  const changeSizeButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeSize}
-      className={secondaryButtonClasses}
-    >
-      Change size
-    </button>
-  );
 
   const help = (
     <>
@@ -84,31 +75,25 @@ export function TileSlideScreen() {
       title="Tile Slide"
       status={announcement}
       stats={
-        game === null || session.finish ? null : (
+        session.finish ? null : (
           <GameStats
-            onRestart={() => deal(game.size, false)}
+            onRestart={() => game && deal(game.size, false)}
             elapsedMs={session.elapsedMs}
-            counts={[{ label: "Moves", value: game.moves }]}
+            counts={[{ label: "Moves", value: game?.moves ?? 0 }]}
           />
         )
       }
+      levels={
+        <LevelControl
+          game="tileSlide"
+          current={game?.size}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
     >
       {game === null ? (
-        <LevelPicker
-          options={TILE_SLIDE_SIZES.map((size) => {
-            const { label, columns } = TILE_SLIDE_LAYOUTS[size];
-            return {
-              id: size,
-              label,
-              detail: `${columns} by ${columns}`,
-              best: session.bests[size],
-            };
-          })}
-          onChoose={(size) => deal(size, true)}
-          focusOnMount={round > 0}
-        >
-          {help}
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
@@ -117,7 +102,6 @@ export function TileSlideScreen() {
           level={TILE_SLIDE_LAYOUTS[game.size].label}
           tone="explore"
           onPlayAgain={() => deal(game.size, true)}
-          extraActions={changeSizeButton}
         />
       ) : (
         <GameTable
@@ -131,7 +115,6 @@ export function TileSlideScreen() {
               focusOnMount={focusBoard}
             />
           }
-          controls={changeSizeButton && <div>{changeSizeButton}</div>}
           help={help}
           helpId={helpId}
           level={TILE_SLIDE_LAYOUTS[game.size].label}

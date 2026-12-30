@@ -3,11 +3,16 @@
 import { useEffect, useEffectEvent, useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameLayout, GameTable } from "@/components/games/GameLayout";
+import {
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
+import { LevelControl } from "@/components/games/LevelControl";
 import { WordScrambleBoard } from "@/components/games/WordScrambleBoard";
 import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   HINTS_PER_WORD,
@@ -25,7 +30,7 @@ import {
   typeLetter,
   type WordScrambleGame,
 } from "@/lib/games/word-scramble";
-import { WORD_LEVELS, type WordLevel } from "@/types/games";
+import type { WordLevel } from "@/types/games";
 
 interface Feedback {
   text: string;
@@ -38,9 +43,11 @@ interface Feedback {
 const NO_FEEDBACK: Feedback = { text: "", id: 0, untilEdit: false };
 
 export function WordScrambleScreen() {
-  // Dealt after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<WordScrambleGame | null>(null);
   const [round, setRound] = useState(0);
+  const [focusBoard, setFocusBoard] = useState(false);
   const [feedback, setFeedback] = useState(NO_FEEDBACK);
   const [wrongCount, setWrongCount] = useState(0);
   const session = useGameSession("wordScramble");
@@ -50,24 +57,21 @@ export function WordScrambleScreen() {
     setFeedback(({ id }) => ({ text, id: id + 1, untilEdit }));
   }
 
-  function deal(level: WordLevel) {
+  function deal(level: WordLevel, moveFocus: boolean) {
     session.reset();
-    session.startClock();
     setGame(createWordScrambleGame(level, session.random));
     setRound((current) => current + 1);
+    setFocusBoard(moveFocus);
     setFeedback(NO_FEEDBACK);
     setWrongCount(0);
   }
 
-  function changeLevel() {
-    session.reset();
-    setGame(null);
-    setFeedback(NO_FEEDBACK);
-  }
+  useFirstGame("wordScramble", (level) => deal(level, false));
 
   /** Shows an answer that changed. */
   function edit(next: WordScrambleGame) {
     if (next !== game) {
+      session.startClock();
       setGame(next);
       if (feedback.untilEdit) {
         setFeedback(NO_FEEDBACK);
@@ -77,6 +81,7 @@ export function WordScrambleScreen() {
 
   /** Shows the next word, or ends the round. */
   function moveOn(next: WordScrambleGame, text: string) {
+    session.startClock();
     setGame(next);
     setWrongCount(0);
     say(next.done ? `${text} That was the last word.` : text);
@@ -127,6 +132,7 @@ export function WordScrambleScreen() {
       );
       return;
     }
+    session.startClock();
     setGame(next);
     const letter = answerText(next.puzzle).slice(-1).toUpperCase();
     say(`Letter ${next.puzzle.placed.length} is ${letter}.`, true);
@@ -139,6 +145,7 @@ export function WordScrambleScreen() {
     // Not from the session, so that a daily puzzle's next words come out in the
     // same order for everyone, however often they shuffle.
     const next = shuffleAgain(game, Math.random);
+    session.startClock();
     setGame(next);
     say(
       next === game ? "Not enough letters left to shuffle." : "Shuffled.",
@@ -154,7 +161,9 @@ export function WordScrambleScreen() {
       event.isComposing ||
       event.ctrlKey ||
       event.metaKey ||
-      event.altKey
+      event.altKey ||
+      // The question about a new game is in front of the letters.
+      (event.target instanceof Element && event.target.closest("[role=dialog]"))
     ) {
       return;
     }
@@ -183,21 +192,12 @@ export function WordScrambleScreen() {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const changeLevelButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeLevel}
-      className={secondaryButtonClasses}
-    >
-      Change level
-    </button>
-  );
-
   const help = (
     <>
       <p>
         Tap the letters in order to build the word. Tap a placed letter to take
-        it back.
+        it back. A round is {WORDS_PER_ROUND} words, with {HINTS_PER_WORD} hints
+        for each one.
       </p>
       <p>
         With a keyboard, type the word, press Backspace to take back the last
@@ -215,41 +215,28 @@ export function WordScrambleScreen() {
           : ""
       }
       stats={
-        game === null || session.finish ? null : (
+        session.finish ? null : (
           <GameStats
-            onRestart={() => deal(game.level)}
+            onRestart={() => game && deal(game.level, false)}
             elapsedMs={session.elapsedMs}
             counts={[
-              { label: "Solved", value: game.solved },
-              { label: "Hints", value: game.hints },
+              { label: "Solved", value: game?.solved ?? 0 },
+              { label: "Hints", value: game?.hints ?? 0 },
             ]}
           />
         )
       }
+      levels={
+        <LevelControl
+          game="wordScramble"
+          current={game?.level}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
     >
       {game === null ? (
-        <LevelPicker
-          heading="Choose a level"
-          options={WORD_LEVELS.map((level) => {
-            const { label, minLetters, maxLetters } = WORD_LEVEL_INFO[level];
-            return {
-              id: level,
-              label,
-              detail:
-                minLetters === maxLetters
-                  ? `${minLetters} letters`
-                  : `${minLetters}-${maxLetters} letters`,
-              best: session.bests[level],
-            };
-          })}
-          onChoose={deal}
-          focusOnMount={round > 0}
-        >
-          <p>
-            A round is {WORDS_PER_ROUND} words. You get {HINTS_PER_WORD} hints
-            for each one, and the clock starts with the first.
-          </p>
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
@@ -257,8 +244,7 @@ export function WordScrambleScreen() {
           isNewBest={session.finish.isNewBest}
           level={WORD_LEVEL_INFO[game.level].label}
           tone="learn"
-          onPlayAgain={() => deal(game.level)}
-          extraActions={changeLevelButton}
+          onPlayAgain={() => deal(game.level, true)}
         />
       ) : (
         <GameTable
@@ -270,17 +256,18 @@ export function WordScrambleScreen() {
               onTakeBack={(id) => edit(takeBackLetter(game, id))}
               wrongCount={wrongCount}
               describedBy={helpId}
+              focusOnMount={focusBoard}
             />
           }
           controls={
             <>
               <div
                 aria-live="polite"
-                className="min-h-7 text-lg font-semibold text-ink"
+                className="min-h-7 text-lg font-semibold text-ink sm:text-center"
               >
                 <p key={feedback.id}>{feedback.text}</p>
               </div>
-              <div className="flex flex-wrap gap-3 lg:-order-1">
+              <div className="flex flex-wrap gap-3 sm:justify-center">
                 <button
                   type="button"
                   onClick={check}
@@ -310,7 +297,6 @@ export function WordScrambleScreen() {
                 >
                   Skip
                 </button>
-                {changeLevelButton}
               </div>
             </>
           }

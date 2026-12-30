@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameLayout, GameTable } from "@/components/games/GameLayout";
+import {
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
+import { LevelControl } from "@/components/games/LevelControl";
 import { MemoryBoard } from "@/components/games/MemoryBoard";
-import { secondaryButtonClasses } from "@/components/ui";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   MEMORY_LAYOUTS,
@@ -19,13 +23,14 @@ import {
   isWon,
   type MemoryGame,
 } from "@/lib/games/memory";
-import { MEMORY_SIZES, type MemorySize } from "@/types/games";
+import type { MemorySize } from "@/types/games";
 
 /** Long enough to remember two cards that did not match. */
 const MISMATCH_MS = 1200;
 
 export function MemoryMatchScreen() {
-  // Dealt after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<MemoryGame | null>(null);
   const [round, setRound] = useState(0);
   const [focusBoard, setFocusBoard] = useState(false);
@@ -51,11 +56,7 @@ export function MemoryMatchScreen() {
     setAnnouncement("New cards dealt.");
   }
 
-  function changeSize() {
-    session.reset();
-    setGame(null);
-    setAnnouncement("");
-  }
+  useFirstGame("memory", (level) => deal(level, false));
 
   function handleFlip(index: number) {
     if (game === null) {
@@ -73,49 +74,30 @@ export function MemoryMatchScreen() {
     }
   }
 
-  const changeSizeButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeSize}
-      className={secondaryButtonClasses}
-    >
-      Change size
-    </button>
-  );
-
   return (
     <GameLayout
       title="Memory Match"
       status={announcement}
       stats={
-        game === null || session.finish ? null : (
+        session.finish ? null : (
           <GameStats
-            onRestart={() => deal(game.size, false)}
+            onRestart={() => game && deal(game.size, false)}
             elapsedMs={session.elapsedMs}
-            counts={[{ label: "Moves", value: game.moves }]}
+            counts={[{ label: "Moves", value: game?.moves ?? 0 }]}
           />
         )
       }
+      levels={
+        <LevelControl
+          game="memory"
+          current={game?.size}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
     >
       {game === null ? (
-        <LevelPicker
-          options={MEMORY_SIZES.map((size) => {
-            const { label, columns, rows } = MEMORY_LAYOUTS[size];
-            return {
-              id: size,
-              label,
-              detail: `${columns * rows} cards`,
-              best: session.bests[size],
-            };
-          })}
-          onChoose={(size) => deal(size, true)}
-          focusOnMount={round > 0}
-        >
-          <p>
-            Turn over two cards at a time and find every pair. The clock starts
-            with your first card.
-          </p>
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
@@ -124,7 +106,6 @@ export function MemoryMatchScreen() {
           level={MEMORY_LAYOUTS[game.size].label}
           tone="relax"
           onPlayAgain={() => deal(game.size, true)}
-          extraActions={changeSizeButton}
         />
       ) : (
         <GameTable
@@ -136,7 +117,6 @@ export function MemoryMatchScreen() {
               focusOnMount={focusBoard}
             />
           }
-          controls={changeSizeButton && <div>{changeSizeButton}</div>}
           help={
             <>
               <p>

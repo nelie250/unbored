@@ -67,9 +67,10 @@ afterEach(() => {
 });
 
 describe("WordScrambleScreen", () => {
-  it("deals a word and focuses its heading", () => {
+  it("deals a word without taking focus", () => {
     start();
-    expect(heading("Word 1 of 10")).toHaveFocus();
+    expect(heading("Word 1 of 10")).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
     expect(rack().getAllByRole("button")).toHaveLength(words[0].length);
     expect(status()).toHaveTextContent(`0 of ${words[0].length} letters`);
   });
@@ -103,6 +104,14 @@ describe("WordScrambleScreen", () => {
     start();
     fireEvent.keyDown(document.body, { key: words[0][0], ctrlKey: true });
     expect(placed()).toBe("");
+  });
+
+  it("ignores typing while it asks about a new game", () => {
+    start();
+    press(words[0][0]);
+    fireEvent.click(button("Hard"));
+    press(words[0][1], button("Keep playing"));
+    expect(placed()).toBe(words[0][0]);
   });
 
   it("says when letters are missing or the order is wrong", () => {
@@ -162,8 +171,11 @@ describe("WordScrambleScreen", () => {
       '{"memory":{"easy":{"moves":9,"timeMs":1000}}}',
     );
     start();
-    wait(61_000);
+    // Looking is free: the clock starts with the first letter or button.
+    wait(30_000);
+    expect(screen.getByText("0:00")).toBeInTheDocument();
     fireEvent.click(button("Skip"));
+    wait(61_000);
     expect(
       screen.getByText(`Skipped. The word was “${words[0]}”.`),
     ).toBeInTheDocument();
@@ -184,10 +196,8 @@ describe("WordScrambleScreen", () => {
 
     fireEvent.click(button("Play again"));
     expect(heading("Word 1 of 10")).toHaveFocus();
-    fireEvent.click(button("Change level"));
-    expect(heading("Choose a level")).toHaveFocus();
-    expect(button(/^Easy/)).toHaveTextContent(
-      "Best: 9 of 10 words in 1:01, no hints",
+    expect(screen.getByText(/^Best on Easy:/)).toHaveTextContent(
+      "Best on Easy: 9 of 10 words in 1:01, no hints",
     );
   });
 
@@ -218,6 +228,8 @@ describe("WordScrambleScreen", () => {
   });
 
   it("renders on the server without a word", () => {
-    expect(renderToString(<WordScrambleScreen />)).toContain("Choose a level");
+    const html = renderToString(<WordScrambleScreen />);
+    expect(html).toContain("Word Scramble");
+    expect(html).not.toContain("Word 1 of");
   });
 });

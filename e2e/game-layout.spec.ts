@@ -50,7 +50,6 @@ const BOARDS = [
   // A Thursday, so the daily puzzle is Goodnight Windows.
   {
     path: "/daily",
-    level: "Start the puzzle",
     board: "Windows, 4 by 4",
     square: true,
   },
@@ -93,7 +92,9 @@ for (const { width, height } of SCREENS) {
     for (const { path, level, board: name, square } of BOARDS) {
       const where = `${path} ${name}`;
       await page.goto(path);
-      await page.getByRole("button", { name: level }).click();
+      if (level) {
+        await page.getByRole("button", { name: level }).click();
+      }
       const board = page.getByLabel(name, { exact: true });
       await expect(board, where).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => window.scrollY), where).toBe(0);
@@ -131,22 +132,31 @@ for (const { width, height } of SCREENS) {
       );
       expect(sideways, where).toBeLessThanOrEqual(0);
 
-      // How to play: open beside the board, or folded away below it.
+      // In the middle of the page, with everything else below it.
+      expect(Math.abs(box.x + box.width / 2 - width / 2), where).toBeLessThan(
+        10,
+      );
       const about = page.getByRole("region", { name: "About this game" });
       const toggle = about.getByRole("button", { name: "How to play" });
       const help = about.getByText(/^With a keyboard/);
-      const panel = await boxOf(about);
-      if (width >= 1024) {
-        await expect(help, where).toBeInViewport({ ratio: 1 });
-        await expect(toggle, where).toBeHidden();
-        expect(panel.x, where).toBeGreaterThanOrEqual(box.right);
-      } else {
-        await expect(help, where).toBeHidden();
-        expect(panel.y, where).toBeGreaterThanOrEqual(box.bottom);
-        await toggle.click();
-        await expect(toggle).toHaveAttribute("aria-expanded", "true");
-        await expect(help, where).toBeVisible();
+      await expect(help, where).toBeHidden();
+      expect((await boxOf(about)).y, where).toBeGreaterThanOrEqual(box.bottom);
+      if (width >= 640) {
+        // The header is one row, and the buttons are on the screen too.
+        const title = await boxOf(page.getByRole("heading", { level: 1 }));
+        const restart = await boxOf(
+          page.getByRole("button", { name: "Restart" }),
+        );
+        expect(restart.y, where).toBeLessThan(title.bottom);
+        for (const hint of await page
+          .getByRole("button", { name: /^(Hint|Reveal next letter)/ })
+          .all()) {
+          await expect(hint, where).toBeInViewport({ ratio: 1 });
+        }
       }
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(help, where).toBeVisible();
     }
   });
 }

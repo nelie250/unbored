@@ -70,7 +70,7 @@ export function SudokuBoard({
   return (
     <div
       onKeyDown={handleKeyDown}
-      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:4rem]"
+      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:4rem] sm:[--board-extra:10.25rem]"
     >
       <div
         role="grid"

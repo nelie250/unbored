@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { DailyResult } from "@/components/daily/DailyResult";
 import { FinishCard } from "@/components/games/FinishCard";
@@ -23,8 +22,6 @@ interface GameFinishProps {
   level: string;
   tone: Category;
   onPlayAgain: () => void;
-  /** Extra buttons, such as changing the size. */
-  extraActions?: ReactNode;
 }
 
 /**
@@ -54,7 +51,6 @@ function RoundFinish({
   level,
   tone,
   onPlayAgain,
-  extraActions,
 }: GameFinishProps) {
   const finished = isFinished(result);
 
@@ -77,7 +73,6 @@ function RoundFinish({
           >
             Play again
           </button>
-          {extraActions}
           <Link href="/play" className={secondaryButtonClasses}>
             Back to Play
           </Link>

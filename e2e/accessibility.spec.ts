@@ -50,7 +50,9 @@ const VIEWS: readonly View[] = [
   ["/play"],
   ["/play/mini-sudoku"],
   ["/play/mini-sudoku", /^6 by 6 Easy/],
-  ["/play/tile-slide", /^Easy/],
+  ["/play/tile-slide"],
+  // A game in progress, so another level asks first.
+  ["/play/tile-slide", /can move$/, /^Normal/],
   ["/play/memory-match", /^Hard/],
   ["/play/goodnight-windows", /^Hard/],
   ["/play/word-scramble", /^Hard/],
@@ -78,6 +80,8 @@ async function prepare(page: Page) {
 
 async function open(page: Page, [path, ...press]: View) {
   await page.goto(path);
+  // A game's page holds the board's place until the first game is there.
+  await expect(page.locator(".game-board[aria-hidden]")).toHaveCount(0);
   for (const name of press) {
     await page.getByRole("button", { name }).first().click();
   }
@@ -121,10 +125,9 @@ for (const colorScheme of ["light", "dark"] as const) {
               `${describeView(view)}: ring of "${name}" ${ring.toFixed(2)}`,
           ),
       );
-      // On phones the way back is a plain link, without an edge.
       const secondary = await measureControls(
         page,
-        `${scope}:is(a, button):is(.border.bg-chip, .sm\\:border.sm\\:bg-chip)`,
+        `${scope}:is(a, button).border.bg-chip`,
       );
       problems.push(
         ...secondary

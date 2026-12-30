@@ -151,6 +151,39 @@ export function sanitizeGamePlay(value: unknown): GamePlay | null {
   return level && result ? { game, level, result } : null;
 }
 
+/** The levels of one game, easiest first. */
+export function levelsOf<Key extends GameKey>(
+  game: Key,
+): readonly GameLevel<Key>[] {
+  return GAME_LEVELS[game];
+}
+
+/** This level if the game has it, or else its easiest. */
+export function levelOf<Key extends GameKey>(
+  game: Key,
+  value: unknown,
+): GameLevel<Key> {
+  const levels = levelsOf(game);
+  return levels.find((level) => level === value) ?? levels[0];
+}
+
+/** The level played last, from anything found in storage. */
+export function lastLevelIn<Key extends GameKey>(
+  saved: unknown,
+  game: Key,
+): GameLevel<Key> {
+  return levelOf(game, isRecord(saved) ? saved[game] : undefined);
+}
+
+/** Everything found in storage, with this game's last level replaced. */
+export function withLastLevel<Key extends GameKey>(
+  saved: unknown,
+  game: Key,
+  level: GameLevel<Key>,
+): Record<string, unknown> {
+  return { ...(isRecord(saved) ? saved : {}), [game]: level };
+}
+
 /**
  * Whether a game counts as finished, for history, the streaks and the daily
  * puzzle. Only a round of words can end without that, by skipping most of them.

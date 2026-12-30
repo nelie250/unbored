@@ -35,6 +35,7 @@ export function useGameSession<Key extends GameKey>(game: Key) {
   const stopwatch = useStopwatch();
   const [finish, setFinish] = useState<Finish<Key> | null>(null);
   const [finishShown, setFinishShown] = useState(false);
+  const [inProgress, setInProgress] = useState(false);
 
   useEffect(() => {
     if (finish === null) {
@@ -48,15 +49,29 @@ export function useGameSession<Key extends GameKey>(game: Key) {
   }, [finish]);
 
   /**
-   * Clears the clock and the finish for a new round. Call it before making the
+   * Clears the clock and the finish for a new round, and goes back to the top of
+   * the page, where the board is. Call it before making the
    * game, because the daily puzzle starts its random numbers again here.
    */
   function reset() {
     source.current = daily ? seededRandom(daily.dayKey) : Math.random;
-    daily?.onStart();
     stopwatch.reset();
+    setInProgress(false);
     setFinish(null);
     setFinishShown(false);
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
+  /**
+   * Call it with every move: the first one starts the clock. Until then, a
+   * daily puzzle also makes way for the next day's.
+   */
+  function startClock() {
+    daily?.onStart();
+    stopwatch.start();
+    setInProgress(true);
   }
 
   /**
@@ -70,6 +85,7 @@ export function useGameSession<Key extends GameKey>(game: Key) {
     resultFor: (timeMs: number) => GameResults[Key],
   ) {
     const result = resultFor(stopwatch.stop());
+    setInProgress(false);
     if (!isFinished(result)) {
       setFinish({ result, isNewBest: false });
       return;
@@ -91,13 +107,12 @@ export function useGameSession<Key extends GameKey>(game: Key) {
 
   return {
     bests: records[game],
-    /** The daily puzzle has one level, so there is no other to choose. */
-    fixedLevel: daily !== null,
+    /** Whether a move has been made in a game that has not ended. */
+    inProgress,
     /** Use this instead of Math.random for everything that makes the puzzle. */
     random: () => source.current(),
     elapsedMs: stopwatch.elapsedMs,
-    /** Does nothing when the clock is already running. */
-    startClock: stopwatch.start,
+    startClock,
     reset,
     complete,
     /** Set a moment after `complete`, when the finish screen should show. */

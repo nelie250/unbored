@@ -190,11 +190,10 @@ test("Memory Match: play a whole game from the hub", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Play", exact: true }).click();
   await page.getByRole("link", { name: "Play Memory Match" }).click();
-  await page.getByRole("button", { name: /^Easy/ }).click();
 
   const card = (number: number) =>
     page.getByRole("button", { name: new RegExp(`^Card ${number},`) });
-  await expect(card(1)).toBeFocused();
+  await expect(card(1)).toBeVisible();
 
   // Turn over every card once to learn the pictures, then take the pairs.
   const places = new Map<string, number[]>();
@@ -220,10 +219,8 @@ test("Memory Match: play a whole game from the hub", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /^Nice! \d+ moves in \d+:\d\d$/ }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Change size" }).click();
-  await expect(page.getByRole("button", { name: /^Easy/ })).toContainText(
-    "Best:",
-  );
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText(/^Best on Easy:/)).toContainText("moves in");
 });
 
 test("Tile Slide: solve a fixed board by tapping and with arrow keys", async ({
@@ -238,7 +235,7 @@ test("Tile Slide: solve a fixed board by tapping and with arrow keys", async ({
   await page.evaluate(() => {
     Math.random = () => 0;
   });
-  await page.getByRole("button", { name: /^Easy/ }).click();
+  await page.getByRole("button", { name: "Restart" }).click();
 
   const tiles = page.getByRole("group", { name: "Board, 3 by 3" });
   await expect(tiles.getByRole("button")).toHaveText([
@@ -265,10 +262,8 @@ test("Tile Slide: solve a fixed board by tapping and with arrow keys", async ({
   await expect(
     page.getByRole("heading", { name: /^Nice! 10 moves in \d+:\d\d$/ }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Change size" }).click();
-  await expect(page.getByRole("button", { name: /^Easy/ })).toContainText(
-    "Best: 10 moves",
-  );
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText(/^Best on Easy:/)).toContainText("10 moves");
 });
 
 test("Word Scramble: solve a round from a fixed seed", async ({ page }) => {
@@ -333,10 +328,8 @@ test("Word Scramble: solve a round from a fixed seed", async ({ page }) => {
       name: /^Nice! 9 of 10 words in \d+:\d\d, 1 hint$/,
     }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Change level" }).click();
-  await expect(page.getByRole("button", { name: /^Hard/ })).toContainText(
-    "Best: 9 of 10 words",
-  );
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText(/^Best on Hard:/)).toContainText("9 of 10 words");
 });
 
 test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
@@ -357,7 +350,7 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
   const cells = page.getByRole("grid").getByRole("button");
   await expect(cells).toHaveText(start.map((number) => String(number || "")));
   const open = start.flatMap((number, index) => (number ? [] : [index]));
-  await expect(cells.nth(open[0])).toBeFocused();
+  await expect(cells.nth(open[0])).toHaveAttribute("tabindex", "0");
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -381,10 +374,10 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /^Nice! \d+:\d\d with 1 hint$/ }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Change size" }).click();
-  await expect(
-    page.getByRole("button", { name: /^6 by 6 Harder/ }),
-  ).toContainText("with 1 hint");
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText(/^Best on 6 by 6 Harder:/)).toContainText(
+    "with 1 hint",
+  );
 });
 
 test("Goodnight Windows: from Surprise me to a solved puzzle in History", async ({
@@ -404,7 +397,7 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
 
   const windows = page.getByRole("grid").getByRole("button");
   await expect(page.getByText(`Par: ${par}`)).toBeVisible();
-  await expect(windows.first()).toBeFocused();
+  await windows.first().focus();
   for (const [index, on] of lights.entries()) {
     await expect(windows.nth(index)).toHaveAttribute(
       "aria-pressed",
@@ -436,9 +429,9 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
       name: `Nice! Solved in ${par} moves, par ${par}`,
     }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Change size" }).click();
-  await expect(page.getByRole("button", { name: /^Hard/ })).toContainText(
-    `Best: ${par} moves, par ${par}`,
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(page.getByText(/^Best on Hard:/)).toContainText(
+    `${par} moves, par ${par}`,
   );
 
   await page.getByRole("link", { name: "History" }).click();
@@ -471,7 +464,6 @@ test("Daily puzzle: solve 31 December, share it and find it done", async ({
   ).toBeVisible();
 
   const { lights } = createLightsGame("medium", seededRandom("2026-12-31"));
-  await page.getByRole("button", { name: "Start the puzzle" }).click();
   const windows = page.getByRole("grid").getByRole("button");
   await expect(windows).toHaveCount(lights.length);
   for (const index of solveLights(lights, 4) ?? []) {
@@ -564,18 +556,18 @@ test("the whole board is on a phone's screen as soon as it is dealt", async ({
   // A Thursday, so the daily puzzle is Goodnight Windows.
   await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
   for (const [path, level, board] of [
-    ["/play/tile-slide", /^Easy/, "Board, 3 by 3"],
+    ["/play/tile-slide", "Restart", "Board, 3 by 3"],
     ["/play/tile-slide", /^Normal/, "Board, 4 by 4"],
-    ["/play/mini-sudoku", /^4 by 4 Easy/, "Sudoku, 4 by 4"],
+    ["/play/mini-sudoku", "Restart", "Sudoku, 4 by 4"],
     ["/play/mini-sudoku", /^6 by 6 Easy/, "Sudoku, 6 by 6"],
-    ["/play/memory-match", /^Easy/, "Memory cards"],
+    ["/play/memory-match", "Restart", "Memory cards"],
     ["/play/memory-match", /^Hard/, "Memory cards"],
     ["/play/goodnight-windows", /^Hard/, "Windows, 5 by 5"],
     ["/play/word-scramble", /^Hard/, "Letters to use"],
-    ["/daily", "Start the puzzle", "Windows, 4 by 4"],
+    ["/daily", "Restart", "Windows, 4 by 4"],
   ] as const) {
     await page.goto(path);
-    // A long list of levels may be scrolled when one is chosen.
+    // A new game goes back to the top, wherever the page was.
     await page.evaluate(() =>
       window.scrollTo({
         top: document.documentElement.scrollHeight,

@@ -1,8 +1,12 @@
 import { sanitizeDailyRecords } from "@/lib/daily";
-import { sanitizeGameRecords } from "@/lib/games/records";
+import {
+  lastLevelIn,
+  sanitizeGameRecords,
+  withLastLevel,
+} from "@/lib/games/records";
 import { sanitizeHistory } from "@/lib/history";
 import type { DailyRecords } from "@/types/daily";
-import type { GameRecords } from "@/types/games";
+import type { GameKey, GameLevel, GameRecords } from "@/types/games";
 import type { HistoryEntry } from "@/types/history";
 
 /**
@@ -21,6 +25,9 @@ export const HISTORY_KEY = "unbored:v1:history";
 
 /** Versioned key for best game results. New games and fields only need defaults. */
 export const GAMES_KEY = "unbored:v1:games";
+
+/** Versioned key for the level each game was last played at. */
+export const GAME_LEVELS_KEY = "unbored:v1:game-levels";
 
 /** Versioned key for finished daily puzzles. New fields only need defaults. */
 export const DAILY_KEY = "unbored:v1:daily";
@@ -130,6 +137,20 @@ export function readHistory(): HistoryEntry[] {
  */
 export function writeHistory(entries: readonly HistoryEntry[]): boolean {
   return writeStoredJson(HISTORY_KEY, sanitizeHistory(entries));
+}
+
+/** Reads the level a game was last played at, or its easiest. */
+export function readLastLevel<Key extends GameKey>(game: Key): GameLevel<Key> {
+  return lastLevelIn(readStoredJson<unknown>(GAME_LEVELS_KEY), game);
+}
+
+/** Remembers the level a game is played at. Returns false when that fails. */
+export function writeLastLevel<Key extends GameKey>(
+  game: Key,
+  level: GameLevel<Key>,
+): boolean {
+  const saved = readStoredJson<unknown>(GAME_LEVELS_KEY);
+  return writeStoredJson(GAME_LEVELS_KEY, withLastLevel(saved, game, level));
 }
 
 /** Reads best game results; missing or invalid parts count as "no best yet". */
