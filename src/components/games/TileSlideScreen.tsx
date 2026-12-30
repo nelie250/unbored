@@ -8,7 +8,7 @@ import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { TileSlideBoard } from "@/components/games/TileSlideBoard";
 import {
-  containerClasses,
+  gameContainerClasses,
   mainProps,
   secondaryButtonClasses,
 } from "@/components/ui";
@@ -87,13 +87,8 @@ export function TileSlideScreen() {
   );
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-6`}>
-      <GameHeader
-        title="Tile Slide"
-        onRestart={
-          game && !session.finish ? () => deal(game.size, false) : undefined
-        }
-      />
+    <main {...mainProps} className={gameContainerClasses}>
+      <GameHeader title="Tile Slide" />
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
@@ -127,6 +122,7 @@ export function TileSlideScreen() {
       ) : (
         <>
           <GameStats
+            onRestart={() => deal(game.size, false)}
             elapsedMs={session.elapsedMs}
             counts={[{ label: "Moves", value: game.moves }]}
           />

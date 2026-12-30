@@ -5,8 +5,13 @@ export const mainProps = { id: "main", tabIndex: -1 } as const;
 export const focusTargetClasses =
   "scroll-mt-20 rounded-lg focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-canvas focus-visible:outline-none";
 
-export const containerClasses =
-  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12";
+const containerBaseClasses =
+  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 sm:px-6 sm:py-12";
+
+export const containerClasses = `${containerBaseClasses} py-8`;
+
+/** Tighter on phones, so that the whole board fits on the screen. */
+export const gameContainerClasses = `${containerBaseClasses} gap-4 py-4 sm:gap-6`;
 
 export const pageTitleClasses =
   "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl";

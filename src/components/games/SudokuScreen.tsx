@@ -9,7 +9,7 @@ import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { SudokuBoard } from "@/components/games/SudokuBoard";
 import {
-  containerClasses,
+  gameContainerClasses,
   mainProps,
   secondaryButtonClasses,
 } from "@/components/ui";
@@ -131,13 +131,8 @@ export function SudokuScreen() {
   );
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-6`}>
-      <GameHeader
-        title="Mini Sudoku"
-        onRestart={
-          game && !session.finish ? () => deal(game.level, false) : undefined
-        }
-      />
+    <main {...mainProps} className={gameContainerClasses}>
+      <GameHeader title="Mini Sudoku" />
       <p role="status" aria-live="polite" className="sr-only">
         {entry}
       </p>
@@ -175,6 +170,7 @@ export function SudokuScreen() {
       ) : (
         <>
           <GameStats
+            onRestart={() => deal(game.level, false)}
             elapsedMs={session.elapsedMs}
             counts={[
               {

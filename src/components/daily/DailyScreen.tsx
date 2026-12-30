@@ -15,7 +15,7 @@ import { MemoryMatchScreen } from "@/components/games/MemoryMatchScreen";
 import { SudokuScreen } from "@/components/games/SudokuScreen";
 import { TileSlideScreen } from "@/components/games/TileSlideScreen";
 import { WordScrambleScreen } from "@/components/games/WordScrambleScreen";
-import { containerClasses, mainProps } from "@/components/ui";
+import { gameContainerClasses, mainProps } from "@/components/ui";
 import { DailySessionContext, type DailySession } from "@/hooks/useDailyPuzzle";
 import { useDailyRecords } from "@/hooks/useDailyRecords";
 import { useToday } from "@/hooks/useToday";
@@ -64,7 +64,7 @@ export function DailyScreen() {
 
   if (session === null) {
     return (
-      <main {...mainProps} className={`${containerClasses} gap-6`}>
+      <main {...mainProps} className={gameContainerClasses}>
         <GameHeader title="Daily puzzle" />
         <p className="text-base leading-relaxed text-muted">
           A new puzzle every day, the same for everyone.
@@ -78,7 +78,7 @@ export function DailyScreen() {
     <DailySessionContext value={session}>
       <div ref={wrapperRef} className="contents">
         {startedDay === null && isDayDone(records, session.dayKey) ? (
-          <main {...mainProps} className={`${containerClasses} gap-6`}>
+          <main {...mainProps} className={gameContainerClasses}>
             <GameHeader title="Daily puzzle" />
             <DailyResult
               puzzle={session}

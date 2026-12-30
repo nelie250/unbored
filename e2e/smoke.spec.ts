@@ -557,6 +557,46 @@ test("phones get a tab bar that fits and never covers the page", async ({
   expect((await nav.boundingBox())?.y).toBeLessThan(20);
 });
 
+test("the whole board is on a phone's screen as soon as it is dealt", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  // A Thursday, so the daily puzzle is Goodnight Windows.
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  for (const [path, level, board] of [
+    ["/play/tile-slide", /^Easy/, "Board, 3 by 3"],
+    ["/play/tile-slide", /^Normal/, "Board, 4 by 4"],
+    ["/play/mini-sudoku", /^4 by 4 Easy/, "Sudoku, 4 by 4"],
+    ["/play/mini-sudoku", /^6 by 6 Easy/, "Sudoku, 6 by 6"],
+    ["/play/memory-match", /^Easy/, "Memory cards"],
+    ["/play/memory-match", /^Hard/, "Memory cards"],
+    ["/play/goodnight-windows", /^Hard/, "Windows, 5 by 5"],
+    ["/play/word-scramble", /^Hard/, "Letters to use"],
+    ["/daily", "Start the puzzle", "Windows, 4 by 4"],
+  ] as const) {
+    await page.goto(path);
+    // A long list of levels may be scrolled when one is chosen.
+    await page.evaluate(() =>
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
+    await page.getByRole("button", { name: level }).click();
+    const name = `${path} ${board}`;
+    await expect(page.getByLabel(board), name).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Restart" })).toBeVisible();
+
+    expect(await page.evaluate(() => window.scrollY), name).toBe(0);
+    const box = await page.getByLabel(board).boundingBox();
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const barTop = (await nav.boundingBox())?.y ?? 0;
+    expect((box?.y ?? 0) + (box?.height ?? 0), name).toBeLessThanOrEqual(
+      barTop,
+    );
+  }
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",

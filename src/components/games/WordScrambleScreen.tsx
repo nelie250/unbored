@@ -8,7 +8,7 @@ import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { WordScrambleBoard } from "@/components/games/WordScrambleBoard";
 import {
-  containerClasses,
+  gameContainerClasses,
   mainProps,
   secondaryButtonClasses,
   solidButtonClasses,
@@ -215,11 +215,8 @@ export function WordScrambleScreen() {
   );
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-6`}>
-      <GameHeader
-        title="Word Scramble"
-        onRestart={game && !session.finish ? () => deal(game.level) : undefined}
-      />
+    <main {...mainProps} className={gameContainerClasses}>
+      <GameHeader title="Word Scramble" />
       <p role="status" aria-live="polite" className="sr-only">
         {game && !game.done
           ? `${game.puzzle.placed.length} of ${game.puzzle.word.length} letters`
@@ -262,6 +259,7 @@ export function WordScrambleScreen() {
       ) : (
         <>
           <GameStats
+            onRestart={() => deal(game.level)}
             elapsedMs={session.elapsedMs}
             counts={[
               { label: "Solved", value: game.solved },

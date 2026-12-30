@@ -190,6 +190,9 @@ interface Activity {
   is passed in, so tests can repeat a game.
 - Every generated puzzle must be solvable, with a test that proves it.
 - Every game works with a keyboard and with touch, from 360px wide.
+- The whole board is on the screen at 360x740, above the tab bar, as soon as it
+  is dealt. Keep the header and stats row compact below `sm`, and put help and
+  extra buttons under the board.
 - Original names and designs only. Draw with the app's own icons and colours.
 - No new dependencies.
 - Deal or generate after a press, never while rendering (server and client must

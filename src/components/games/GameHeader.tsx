@@ -1,50 +1,44 @@
 import Link from "next/link";
 
-import { ArrowLeftIcon, RestartIcon, SparklesIcon } from "@/components/Icons";
-import { pageTitleClasses, secondaryButtonClasses } from "@/components/ui";
+import { ArrowLeftIcon, SparklesIcon } from "@/components/Icons";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatShortDay } from "@/lib/calendar";
 import { gameByKey } from "@/lib/games/catalog";
 import { levelLabel } from "@/lib/games/play";
 
-interface GameHeaderProps {
-  title: string;
-  /** Left out while there is no game to restart. */
-  onRestart?: () => void;
-}
+/** A plain link on phones, where space is short, and a button from `sm` up. */
+const backClasses =
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-base font-semibold text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none sm:min-h-12 sm:gap-2 sm:rounded-full sm:border sm:border-line sm:bg-chip sm:px-6 sm:hover:bg-surface/60";
 
 /**
- * Title, restart and the way back, shared by every game. In the daily puzzle
- * the title is the page's own, with the date and the game below it.
+ * The way back and the title, shared by every game, on one line on phones. In
+ * the daily puzzle the title is the page's own, with the date and game below.
  */
-export function GameHeader({ title, onRestart }: GameHeaderProps) {
+export function GameHeader({ title }: { title: string }) {
   const daily = useDailyPuzzle();
 
   return (
-    <header className="flex flex-col gap-4">
-      <h1 className={pageTitleClasses}>{daily ? "Daily puzzle" : title}</h1>
+    <header className="flex flex-col gap-1 sm:gap-4">
+      <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-4">
+        <Link href="/play" aria-label="Back to Play" className={backClasses}>
+          <ArrowLeftIcon className="h-5 w-5 sm:h-4 sm:w-4" />
+          <span>
+            <span className="hidden sm:inline">Back to </span>Play
+          </span>
+        </Link>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          {daily ? "Daily puzzle" : title}
+        </h1>
+      </div>
       {daily ? (
         <p className="text-base font-semibold text-muted">
           {formatShortDay(daily.dayKey)} · {gameByKey(daily.game).name} ·{" "}
           {levelLabel(daily)}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-3">
-        <Link href="/play" className={secondaryButtonClasses}>
-          <ArrowLeftIcon className="h-4 w-4" />
-          Back to Play
-        </Link>
-        {onRestart ? (
-          <button
-            type="button"
-            onClick={onRestart}
-            className={secondaryButtonClasses}
-          >
-            <RestartIcon className="h-4 w-4" />
-            Restart
-          </button>
-        ) : null}
-        {daily?.onNewDay ? (
+      {daily?.onNewDay ? (
+        <div className="py-2">
           <button
             type="button"
             onClick={daily.onNewDay}
@@ -53,8 +47,8 @@ export function GameHeader({ title, onRestart }: GameHeaderProps) {
             <SparklesIcon className="h-4 w-4" />
             Go to today&apos;s puzzle
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </header>
   );
 }

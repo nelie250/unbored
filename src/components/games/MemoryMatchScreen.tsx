@@ -8,7 +8,7 @@ import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { MemoryBoard } from "@/components/games/MemoryBoard";
 import {
-  containerClasses,
+  gameContainerClasses,
   mainProps,
   secondaryButtonClasses,
 } from "@/components/ui";
@@ -88,13 +88,8 @@ export function MemoryMatchScreen() {
   );
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-6`}>
-      <GameHeader
-        title="Memory Match"
-        onRestart={
-          game && !session.finish ? () => deal(game.size, false) : undefined
-        }
-      />
+    <main {...mainProps} className={gameContainerClasses}>
+      <GameHeader title="Memory Match" />
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
@@ -131,6 +126,7 @@ export function MemoryMatchScreen() {
       ) : (
         <>
           <GameStats
+            onRestart={() => deal(game.size, false)}
             elapsedMs={session.elapsedMs}
             counts={[{ label: "Moves", value: game.moves }]}
           />

@@ -8,7 +8,7 @@ import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { LightsBoard } from "@/components/games/LightsBoard";
 import {
-  containerClasses,
+  gameContainerClasses,
   mainProps,
   secondaryButtonClasses,
 } from "@/components/ui";
@@ -100,13 +100,8 @@ export function LightsScreen() {
   );
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-6`}>
-      <GameHeader
-        title="Goodnight Windows"
-        onRestart={
-          game && !session.finish ? () => deal(game.size, false) : undefined
-        }
-      />
+    <main {...mainProps} className={gameContainerClasses}>
+      <GameHeader title="Goodnight Windows" />
       <p role="status" aria-live="polite" className="sr-only">
         {progress}
       </p>
@@ -147,6 +142,7 @@ export function LightsScreen() {
         <>
           <div className="flex flex-col gap-2">
             <GameStats
+              onRestart={() => deal(game.size, false)}
               elapsedMs={session.elapsedMs}
               counts={[
                 { label: "Moves", value: game.moves },
