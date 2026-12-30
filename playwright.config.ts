@@ -11,9 +11,16 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
+  // Six browsers starting together can take over 5 seconds, the default limit,
+  // for their first page change. Checks still pass as soon as they can.
+  expect: { timeout: 15_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: "retain-on-failure",
+    // Tracing records every test, even ones that pass. On Windows, Defender
+    // scans each file it writes, which starved the browsers until the first
+    // tests timed out. To debug one test locally, add "-- --trace on".
+    trace: process.env.CI ? "retain-on-failure" : "off",
+    screenshot: "only-on-failure",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
