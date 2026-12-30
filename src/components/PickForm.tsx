@@ -219,7 +219,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
 
       <button
         type="submit"
-        className={`${primaryActionClasses} sticky bottom-0 z-20 w-full sm:static`}
+        className={`${primaryActionClasses} sticky bottom-[calc(var(--tab-bar)+0.5rem)] z-20 w-full sm:static`}
       >
         <SparklesIcon className="h-4 w-4" />
         Pick for me

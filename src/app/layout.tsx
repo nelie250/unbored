@@ -28,6 +28,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // Needed for the safe-area sizes that keep clear of the phone's home bar.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#d6f1e1" },
     { media: "(prefers-color-scheme: dark)", color: "#0f3a2d" },

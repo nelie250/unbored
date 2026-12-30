@@ -102,9 +102,13 @@ Do not add any other dependency without asking the developer first.
     the Home face pops. They run once and fill backwards only.
   - Hairline 1px `border-line` borders only; focus rings stay visible.
   - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
-    `text-8xl`; `text-xs` is for the footer and notices only.
-  - One `max-w-2xl` container for nav and content. Nav stays on one row; below
-    `sm` the brand shows only its mark. The active link has a small underline.
+    `text-8xl`; `text-xs` is for the footer, notices and
+    tab labels only.
+  - One `max-w-2xl` container for nav and content. From `sm` up the nav is a row at
+    the top and the active link has a small underline. Below `sm` it is a tab bar
+    fixed to the bottom, with an icon and a short label for each page and no brand.
+    Its height is `--tab-bar`, which the page, sticky buttons and full-height
+    screens leave free.
   - The activity card shows place and energy as small `bg-chip` chips. Its steps
     are a closed `<details>` below `sm` and a plain list from `sm` up. In
     progress they become a checklist; ticking them all outlines `I did it` but

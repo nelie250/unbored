@@ -30,6 +30,27 @@ export function SparklesIcon(props: IconProps) {
   );
 }
 
+export function HomeIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11l8-7 8 7" />
+      <path d="M6 9.5V20h12V9.5" />
+      <path d="M10 20v-6h4v6" />
+    </Icon>
+  );
+}
+
+export function GamepadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8 7h8a5 5 0 0 1 5 5v2.5a2.5 2.5 0 0 1-4.7 1.2L15.5 14h-7l-.8 1.7A2.5 2.5 0 0 1 3 14.5V12a5 5 0 0 1 5-5z" />
+      <path d="M8 9v3" />
+      <path d="M6.5 10.5h3" />
+      <path d="M15.5 10.5h.01" />
+    </Icon>
+  );
+}
+
 export function SlidersIcon(props: IconProps) {
   return (
     <Icon {...props}>

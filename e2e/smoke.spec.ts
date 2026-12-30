@@ -501,6 +501,62 @@ test("Daily puzzle: solve 31 December, share it and find it done", async ({
   ).toBeVisible();
 });
 
+test("phones get a tab bar that fits and never covers the page", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [360, 740],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const [path, active] of [
+      ["/", "Home"],
+      ["/pick", "Help me pick"],
+      ["/play/tile-slide", "Play"],
+      ["/saved", "Saved"],
+      ["/history", "History"],
+    ]) {
+      await page.goto(path);
+      const nav = page.getByRole("navigation", { name: "Main" });
+      const links = nav.getByRole("link");
+      await expect(links).toHaveCount(5);
+      for (const link of await links.all()) {
+        await expect(link).toBeInViewport({ ratio: 1 });
+        const box = await link.boundingBox();
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        const clipped = await link.evaluate(
+          (element) => element.scrollWidth - element.clientWidth,
+        );
+        expect(clipped).toBeLessThanOrEqual(0);
+      }
+      await expect(nav.locator("[aria-current=page]")).toHaveAccessibleName(
+        active,
+      );
+
+      // At the end of the page, the last line is above the bar.
+      await page.evaluate(() =>
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "instant",
+        }),
+      );
+      const barTop = (await nav.boundingBox())?.y ?? 0;
+      const footer = await page.getByRole("contentinfo").boundingBox();
+      expect(barTop).toBeGreaterThan(height / 2);
+      expect((footer?.y ?? 0) + (footer?.height ?? 0)).toBeLessThanOrEqual(
+        barTop,
+      );
+    }
+  }
+
+  // Larger screens keep the row at the top.
+  await page.setViewportSize({ width: 640, height: 740 });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByText("Help me pick")).toBeVisible();
+  expect((await nav.boundingBox())?.y).toBeLessThan(20);
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",

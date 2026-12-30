@@ -69,6 +69,17 @@
   --scene-far: #c8ead6;
   --art-paper: #ffffff;
   --grain-opacity: 0.04;
+
+  /* Height of the tab bar at the bottom of phones: 4rem and a hairline, plus
+     the phone's own home bar. */
+  --tab-bar: calc(4rem + 1px + env(safe-area-inset-bottom, 0px));
+}
+
+/* From `sm` up the navigation is at the top. */
+@media (width >= 40rem) {
+  :root {
+    --tab-bar: 0px;
+  }
 }
 
 /* "Night": rich forest green with a mint accent. */
@@ -172,9 +183,13 @@ body:has(.site-nav[data-unwind]) :is(.aurora, .site-footer) {
 html {
   background-color: var(--canvas);
   scroll-behavior: smooth;
+  /* Keeps whatever gets focus above the tab bar. */
+  scroll-padding-bottom: var(--tab-bar);
 }
 
 body {
+  /* The page reaches under a notch, so keep its content clear of that. */
+  padding: 0 env(safe-area-inset-right) var(--tab-bar) env(safe-area-inset-left);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   color: var(--ink);
   background-color: var(--canvas);
