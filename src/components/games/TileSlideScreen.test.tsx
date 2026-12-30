@@ -96,6 +96,7 @@ describe("TileSlideScreen", () => {
       tileSlide: { easy: { moves: 10, timeMs: 61_000 } },
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
 
     fireEvent.click(button("Play again"));

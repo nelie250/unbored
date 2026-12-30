@@ -14,6 +14,10 @@ import type { GameResult } from "@/types/games";
 
 interface GameFinishProps {
   result: GameResult;
+  /** Says the result in the game's own words, instead of the usual ones. */
+  headline?: string;
+  /** A line under the headline, for what it leaves out. */
+  details?: string;
   /** Left out when nothing has been good enough to keep yet. */
   best: GameResult | undefined;
   isNewBest: boolean;
@@ -28,6 +32,8 @@ interface GameFinishProps {
 /** The end of a game, shared by every game. Takes focus when it appears. */
 export function GameFinish({
   result,
+  headline = formatResult(result),
+  details,
   best,
   isNewBest,
   level,
@@ -54,8 +60,11 @@ export function GameFinish({
         tabIndex={-1}
         className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
       >
-        {nothingSolved ? "Round over:" : "Nice!"} {formatResult(result)}
+        {nothingSolved ? "Round over:" : "Nice!"} {headline}
       </h2>
+      {details ? (
+        <p className="text-lg font-semibold text-ink">{details}</p>
+      ) : null}
       <p className="text-base leading-relaxed text-ink">
         {isNewBest
           ? `That is your best on ${level} so far.`

@@ -53,6 +53,15 @@ export const GAMES: readonly GameInfo[] = [
     tone: "create",
     playable: true,
   },
+  {
+    id: "goodnight-windows",
+    name: "Goodnight Windows",
+    description: "Switch off every window. Each press changes its neighbours.",
+    time: "1-10 min",
+    difficulty: ["Easy", "Hard"],
+    tone: "help",
+    playable: true,
+  },
 ];
 
 export function gameHref(game: Pick<GameInfo, "id">): string {

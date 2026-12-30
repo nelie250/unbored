@@ -8,6 +8,7 @@ import {
   type GameResult,
   type GameResults,
   type MovesResult,
+  type ParResult,
   type PuzzleResult,
   type WordsResult,
 } from "@/types/games";
@@ -17,6 +18,7 @@ export const EMPTY_GAME_RECORDS: GameRecords = {
   tileSlide: {},
   wordScramble: {},
   miniSudoku: {},
+  goodnightWindows: {},
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,6 +52,16 @@ function sanitizeWords(value: Record<string, unknown>): WordsResult | null {
 function sanitizePuzzle(value: Record<string, unknown>): PuzzleResult | null {
   const { hints, timeMs } = value;
   return isCount(hints, 0) && isTime(timeMs) ? { hints, timeMs } : null;
+}
+
+function sanitizePar(value: Record<string, unknown>): ParResult | null {
+  const { moves, par, hints, timeMs } = value;
+  return isCount(par, 1) &&
+    isCount(moves, par) &&
+    isCount(hints, 0) &&
+    isTime(timeMs)
+    ? { moves, par, hints, timeMs }
+    : null;
 }
 
 function sanitizeLevels<Level extends string, Result extends GameResult>(
@@ -93,6 +105,11 @@ export function sanitizeGameRecords(value: unknown): GameRecords {
       GAME_LEVELS.miniSudoku,
       sanitizePuzzle,
     ),
+    goodnightWindows: sanitizeLevels(
+      saved.goodnightWindows,
+      GAME_LEVELS.goodnightWindows,
+      sanitizePar,
+    ),
   };
 }
 
@@ -101,6 +118,9 @@ function ranking(result: GameResult): number[] {
   if ("solved" in result) {
     return [-result.solved, result.hints, result.timeMs];
   }
+  if ("par" in result) {
+    return [result.hints, result.moves - result.par, result.timeMs];
+  }
   return "moves" in result
     ? [result.moves, result.timeMs]
     : [result.hints, result.timeMs];
@@ -108,8 +128,9 @@ function ranking(result: GameResult): number[] {
 
 /**
  * Fewer moves win, or more words and then fewer hints, or just fewer hints for
- * a puzzle. Time decides a draw. A round without a single word solved is never
- * a best.
+ * a puzzle. With a par, fewer hints come first, because hints lead to par, and
+ * then moves over par, because every puzzle has its own. Time decides a draw. A
+ * round without a single word solved is never a best.
  */
 export function isBetterResult(
   result: GameResult,
@@ -148,8 +169,26 @@ function formatHints(hints: number): string {
     : `${hints} ${hints === 1 ? "hint" : "hints"}`;
 }
 
+function formatMoves(moves: number): string {
+  return `${moves} ${moves === 1 ? "move" : "moves"}`;
+}
+
+/** "Solved in 9 moves, par 7" */
+export function formatPar({
+  moves,
+  par,
+}: Pick<ParResult, "moves" | "par">): string {
+  return `Solved in ${formatMoves(moves)}, par ${par}`;
+}
+
+/** "3:05 with no hints" */
+export function formatTimeAndHints({ hints, timeMs }: PuzzleResult): string {
+  return `${formatClock(timeMs)} with ${formatHints(hints)}`;
+}
+
 /**
- * "18 moves in 1:42", "8 of 10 words in 3:05, 2 hints" or "3:05 with no hints"
+ * "18 moves in 1:42", "8 of 10 words in 3:05, 2 hints", "3:05 with no hints" or
+ * "9 moves, par 7, in 3:05 with no hints"
  */
 export function formatResult(result: GameResult): string {
   const time = formatClock(result.timeMs);
@@ -157,7 +196,9 @@ export function formatResult(result: GameResult): string {
     return `${result.solved} of ${WORDS_PER_ROUND} words in ${time}, ${formatHints(result.hints)}`;
   }
   if (!("moves" in result)) {
-    return `${time} with ${formatHints(result.hints)}`;
+    return formatTimeAndHints(result);
   }
-  return `${result.moves} ${result.moves === 1 ? "move" : "moves"} in ${time}`;
+  return "par" in result
+    ? `${formatMoves(result.moves)}, par ${result.par}, in ${formatTimeAndHints(result)}`
+    : `${formatMoves(result.moves)} in ${time}`;
 }

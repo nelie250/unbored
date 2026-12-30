@@ -182,6 +182,7 @@ describe("SudokuScreen", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: { "4-easy": { hints: 1, timeMs: 61_000 } },
+      goodnightWindows: {},
     });
 
     fireEvent.click(button("Play again"));

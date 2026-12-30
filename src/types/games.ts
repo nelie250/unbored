@@ -23,12 +23,17 @@ export const SUDOKU_LEVELS = [
 
 export type SudokuLevel = (typeof SUDOKU_LEVELS)[number];
 
+export const LIGHTS_SIZES = ["easy", "medium", "hard"] as const;
+
+export type LightsSize = (typeof LIGHTS_SIZES)[number];
+
 /** Every game that keeps best results, with its levels. */
 export const GAME_LEVELS = {
   memory: MEMORY_SIZES,
   tileSlide: TILE_SLIDE_SIZES,
   wordScramble: WORD_LEVELS,
   miniSudoku: SUDOKU_LEVELS,
+  goodnightWindows: LIGHTS_SIZES,
 } as const;
 
 export type GameKey = keyof typeof GAME_LEVELS;
@@ -56,12 +61,22 @@ export interface PuzzleResult {
   timeMs: number;
 }
 
+/** How a puzzle with a known fewest number of moves went. */
+export interface ParResult {
+  moves: number;
+  /** The fewest moves possible. */
+  par: number;
+  hints: number;
+  timeMs: number;
+}
+
 /** What each game keeps as a result. */
 export interface GameResults {
   memory: MovesResult;
   tileSlide: MovesResult;
   wordScramble: WordsResult;
   miniSudoku: PuzzleResult;
+  goodnightWindows: ParResult;
 }
 
 /** How a finished game went. */

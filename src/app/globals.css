@@ -491,6 +491,19 @@ html[data-paused="true"] .confetti-piece {
   }
 }
 
+/* The light around a window that is on. Only its opacity changes. */
+.window-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  box-shadow: 0 0 14px 2px var(--tone);
+  transition: opacity 240ms ease-out;
+}
+
+.window-glow[data-on="true"] {
+  opacity: 1;
+}
+
 .breath-word {
   animation: breath-word 900ms ease-out backwards;
 }
@@ -532,6 +545,10 @@ html[data-paused="true"] .confetti-piece {
   }
 
   .memory-card__inner {
+    transition: none;
+  }
+
+  .window-glow {
     transition: none;
   }
 

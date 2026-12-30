@@ -285,6 +285,7 @@ describe("game records storage", () => {
     tileSlide: { normal: { moves: 120, timeMs: 300_000 } },
     wordScramble: { hard: { solved: 7, hints: 3, timeMs: 240_000 } },
     miniSudoku: { "6-harder": { hints: 0, timeMs: 400_000 } },
+    goodnightWindows: { easy: { moves: 9, par: 7, hints: 1, timeMs: 80_000 } },
   };
 
   it("uses a versioned key and round-trips", () => {
@@ -294,6 +295,7 @@ describe("game records storage", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
     expect(writeGameRecords(records)).toBe(true);
     expect(readGameRecords()).toEqual(records);
@@ -313,6 +315,7 @@ describe("game records storage", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
   });
 
@@ -328,6 +331,7 @@ describe("game records storage", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
     expect(writeGameRecords(records)).toBe(false);
   });

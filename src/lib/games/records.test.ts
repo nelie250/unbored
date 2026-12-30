@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   EMPTY_GAME_RECORDS,
+  formatPar,
   formatResult,
   isBetterResult,
   sanitizeGameRecords,
@@ -26,12 +27,14 @@ describe("game records", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
     expect(EMPTY_GAME_RECORDS).toEqual({
       memory: {},
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
     expect(
       withResult(records, "memory", "easy", { moves: 12, timeMs: 1 }),
@@ -52,6 +55,7 @@ describe("game records", () => {
       tileSlide: { easy: { moves: 42, timeMs: 5 } },
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
     expect(sanitizeGameRecords(both)).toEqual(both);
   });
@@ -62,6 +66,7 @@ describe("game records", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
   });
 
@@ -88,6 +93,7 @@ describe("game records", () => {
       tileSlide: {},
       wordScramble: {},
       miniSudoku: {},
+      goodnightWindows: {},
     });
     expect(
       sanitizeGameRecords({
@@ -130,6 +136,7 @@ describe("game records", () => {
       tileSlide: {},
       wordScramble: { easy },
       miniSudoku: {},
+      goodnightWindows: {},
     });
   });
 
@@ -154,6 +161,39 @@ describe("game records", () => {
         },
       }).miniSudoku,
     ).toEqual({ "4-easy": good });
+  });
+
+  it("prefers fewer hints, then fewer moves over par, then less time", () => {
+    const lights = { moves: 9, par: 7, hints: 1, timeMs: 60_000 };
+    expect(isBetterResult({ ...lights, moves: 30, hints: 0 }, lights)).toBe(
+      true,
+    );
+    // More moves, but only one over par.
+    expect(isBetterResult({ ...lights, moves: 11, par: 10 }, lights)).toBe(
+      true,
+    );
+    expect(isBetterResult({ ...lights, moves: 7, par: 4 }, lights)).toBe(false);
+    expect(isBetterResult({ ...lights, timeMs: 1 }, lights)).toBe(true);
+    expect(isBetterResult(lights, lights)).toBe(false);
+  });
+
+  it("keeps good par results and drops impossible ones", () => {
+    const good = { moves: 7, par: 7, hints: 0, timeMs: 5 };
+    expect(
+      sanitizeGameRecords({
+        goodnightWindows: {
+          easy: good,
+          medium: { ...good, moves: 6 },
+          hard: { moves: 7, hints: 0, timeMs: 5 },
+        },
+      }).goodnightWindows,
+    ).toEqual({ easy: good });
+  });
+
+  it("formats a result with a par", () => {
+    const lights = { moves: 9, par: 7, hints: 1, timeMs: 80_000 };
+    expect(formatPar(lights)).toBe("Solved in 9 moves, par 7");
+    expect(formatResult(lights)).toBe("9 moves, par 7, in 1:20 with 1 hint");
   });
 
   it("formats a puzzle", () => {

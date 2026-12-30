@@ -1,8 +1,28 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { activities } from "@/data/activities";
+import { createLightsGame, solveLights } from "@/lib/games/lights";
 import { createSudokuGame } from "@/lib/games/sudoku";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
+
+/**
+ * Replaces the page's Math.random with a small seeded generator, and returns
+ * the same one, so a test can work out the puzzle the page will make.
+ */
+async function seedRandom(page: Page): Promise<() => number> {
+  await page.evaluate(() => {
+    let state = 7;
+    Math.random = () => {
+      state = (state * 16807) % 2147483647;
+      return state / 2147483647;
+    };
+  });
+  let state = 7;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
 
 test("Surprise me: accept, tick the steps, finish and see it in History", async ({
   page,
@@ -90,6 +110,9 @@ test("keyboard only: skip the navigation and start an activity", async ({
 });
 
 test("works offline after one visit", async ({ page, context }) => {
+  // Saves the whole app first, then opens every page, so it grows with the app.
+  test.slow();
+
   await page.goto("/");
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await context.setOffline(true);
@@ -104,6 +127,7 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/play/tile-slide", "Tile Slide"],
     ["/play/word-scramble", "Word Scramble"],
     ["/play/mini-sudoku", "Mini Sudoku"],
+    ["/play/goodnight-windows", "Goodnight Windows"],
     ["/never-seen", "You're offline"],
   ]) {
     await page.goto(path);
@@ -238,19 +262,7 @@ test("Word Scramble: solve a round from a fixed seed", async ({ page }) => {
     "Word Scramble",
   );
 
-  // The same small generator here and in the page gives the same ten words.
-  let state = 7;
-  const { words } = createWordScrambleGame("hard", () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
-  });
-  await page.evaluate(() => {
-    let pageState = 7;
-    Math.random = () => {
-      pageState = (pageState * 16807) % 2147483647;
-      return pageState / 2147483647;
-    };
-  });
+  const { words } = createWordScrambleGame("hard", await seedRandom(page));
   await page.getByRole("button", { name: /^Hard/ }).click();
 
   const rack = page.getByRole("group", { name: "Letters to use" });
@@ -318,19 +330,10 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
     "Mini Sudoku",
   );
 
-  // The same small generator here and in the page gives the same puzzle.
-  let state = 7;
-  const { start, solution } = createSudokuGame("6-harder", () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
-  });
-  await page.evaluate(() => {
-    let pageState = 7;
-    Math.random = () => {
-      pageState = (pageState * 16807) % 2147483647;
-      return pageState / 2147483647;
-    };
-  });
+  const { start, solution } = createSudokuGame(
+    "6-harder",
+    await seedRandom(page),
+  );
   await page.getByRole("button", { name: /^6 by 6 Harder/ }).click();
 
   const cells = page.getByRole("grid").getByRole("button");
@@ -366,6 +369,59 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
   ).toContainText("with 1 hint");
 });
 
+test("Goodnight Windows: solve a fixed puzzle with the solver's moves", async ({
+  page,
+}) => {
+  await page.goto("/play");
+  await page.getByRole("link", { name: "Play Goodnight Windows" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Goodnight Windows",
+  );
+  const { lights, par } = createLightsGame("hard", await seedRandom(page));
+  const solution = solveLights(lights, 5) ?? [];
+  expect(solution).toHaveLength(par);
+  await page.getByRole("button", { name: /^Hard/ }).click();
+
+  const windows = page.getByRole("grid").getByRole("button");
+  await expect(page.getByText(`Par: ${par}`)).toBeVisible();
+  await expect(windows.first()).toBeFocused();
+  for (const [index, on] of lights.entries()) {
+    await expect(windows.nth(index)).toHaveAttribute(
+      "aria-pressed",
+      String(on),
+    );
+  }
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  // The first press by keyboard, from the first window; the rest by tapping.
+  const [first, ...rest] = solution;
+  for (let row = 0; row < Math.floor(first / 5); row += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  for (let column = 0; column < first % 5; column += 1) {
+    await page.keyboard.press("ArrowRight");
+  }
+  await page.keyboard.press("Space");
+  for (const index of rest) {
+    await windows.nth(index).click();
+  }
+
+  await expect(
+    page.getByRole("heading", {
+      name: `Nice! Solved in ${par} moves, par ${par}`,
+    }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Change size" }).click();
+  await expect(page.getByRole("button", { name: /^Hard/ })).toContainText(
+    `Best: ${par} moves, par ${par}`,
+  );
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",
@@ -378,6 +434,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/play/tile-slide",
     "/play/word-scramble",
     "/play/mini-sudoku",
+    "/play/goodnight-windows",
   ]) {
     await page.goto(path);
     const overflow = await page.evaluate(
