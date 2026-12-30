@@ -3,16 +3,11 @@
 import { useEffect, useEffectEvent, useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
+import { GameLayout, GameTable } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { WordScrambleBoard } from "@/components/games/WordScrambleBoard";
-import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-  solidButtonClasses,
-} from "@/components/ui";
+import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   HINTS_PER_WORD,
@@ -199,10 +194,7 @@ export function WordScrambleScreen() {
   );
 
   const help = (
-    <div
-      id={helpId}
-      className="flex flex-col gap-2 text-base leading-relaxed text-muted"
-    >
+    <>
       <p>
         Tap the letters in order to build the word. Tap a placed letter to take
         it back.
@@ -211,18 +203,30 @@ export function WordScrambleScreen() {
         With a keyboard, type the word, press Backspace to take back the last
         letter and Enter to check.
       </p>
-    </div>
+    </>
   );
 
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Word Scramble" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {game && !game.done
+    <GameLayout
+      title="Word Scramble"
+      status={
+        game && !game.done
           ? `${game.puzzle.placed.length} of ${game.puzzle.word.length} letters`
-          : ""}
-      </p>
-
+          : ""
+      }
+      stats={
+        game === null || session.finish ? null : (
+          <GameStats
+            onRestart={() => deal(game.level)}
+            elapsedMs={session.elapsedMs}
+            counts={[
+              { label: "Solved", value: game.solved },
+              { label: "Hints", value: game.hints },
+            ]}
+          />
+        )
+      }
+    >
       {game === null ? (
         <LevelPicker
           heading="Choose a level"
@@ -241,7 +245,7 @@ export function WordScrambleScreen() {
           onChoose={deal}
           focusOnMount={round > 0}
         >
-          <p className="text-base leading-relaxed text-muted">
+          <p>
             A round is {WORDS_PER_ROUND} words. You get {HINTS_PER_WORD} hints
             for each one, and the clock starts with the first.
           </p>
@@ -257,64 +261,65 @@ export function WordScrambleScreen() {
           extraActions={changeLevelButton}
         />
       ) : (
-        <>
-          <GameStats
-            onRestart={() => deal(game.level)}
-            elapsedMs={session.elapsedMs}
-            counts={[
-              { label: "Solved", value: game.solved },
-              { label: "Hints", value: game.hints },
-            ]}
-          />
-          <WordScrambleBoard
-            key={round}
-            game={game}
-            onPlace={(id) => edit(placeLetter(game, id))}
-            onTakeBack={(id) => edit(takeBackLetter(game, id))}
-            wrongCount={wrongCount}
-            describedBy={helpId}
-          />
-          <div
-            aria-live="polite"
-            className="min-h-7 text-lg font-semibold text-ink"
-          >
-            <p key={feedback.id}>{feedback.text}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={check}
-              className={solidButtonClasses}
-            >
-              Check
-            </button>
-            <button
-              type="button"
-              onClick={reveal}
-              aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
-              className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
-            >
-              Reveal next letter ({game.puzzle.hintsLeft} left)
-            </button>
-            <button
-              type="button"
-              onClick={reshuffle}
-              className={secondaryButtonClasses}
-            >
-              Shuffle again
-            </button>
-            <button
-              type="button"
-              onClick={skip}
-              className={secondaryButtonClasses}
-            >
-              Skip
-            </button>
-          </div>
-          {help}
-          <div>{changeLevelButton}</div>
-        </>
+        <GameTable
+          board={
+            <WordScrambleBoard
+              key={round}
+              game={game}
+              onPlace={(id) => edit(placeLetter(game, id))}
+              onTakeBack={(id) => edit(takeBackLetter(game, id))}
+              wrongCount={wrongCount}
+              describedBy={helpId}
+            />
+          }
+          controls={
+            <>
+              <div
+                aria-live="polite"
+                className="min-h-7 text-lg font-semibold text-ink"
+              >
+                <p key={feedback.id}>{feedback.text}</p>
+              </div>
+              <div className="flex flex-wrap gap-3 lg:-order-1">
+                <button
+                  type="button"
+                  onClick={check}
+                  className={solidButtonClasses}
+                >
+                  Check
+                </button>
+                <button
+                  type="button"
+                  onClick={reveal}
+                  aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
+                  className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
+                >
+                  Reveal next letter ({game.puzzle.hintsLeft} left)
+                </button>
+                <button
+                  type="button"
+                  onClick={reshuffle}
+                  className={secondaryButtonClasses}
+                >
+                  Shuffle again
+                </button>
+                <button
+                  type="button"
+                  onClick={skip}
+                  className={secondaryButtonClasses}
+                >
+                  Skip
+                </button>
+                {changeLevelButton}
+              </div>
+            </>
+          }
+          help={help}
+          helpId={helpId}
+          level={WORD_LEVEL_INFO[game.level].label}
+          best={session.bests[game.level]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

@@ -3,15 +3,11 @@
 import { useEffect, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
+import { GameLayout, GameTable } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { MemoryBoard } from "@/components/games/MemoryBoard";
-import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-} from "@/components/ui";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   MEMORY_LAYOUTS,
@@ -88,12 +84,19 @@ export function MemoryMatchScreen() {
   );
 
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Memory Match" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-
+    <GameLayout
+      title="Memory Match"
+      status={announcement}
+      stats={
+        game === null || session.finish ? null : (
+          <GameStats
+            onRestart={() => deal(game.size, false)}
+            elapsedMs={session.elapsedMs}
+            counts={[{ label: "Moves", value: game.moves }]}
+          />
+        )
+      }
+    >
       {game === null ? (
         <LevelPicker
           options={MEMORY_SIZES.map((size) => {
@@ -108,7 +111,7 @@ export function MemoryMatchScreen() {
           onChoose={(size) => deal(size, true)}
           focusOnMount={round > 0}
         >
-          <p className="text-base leading-relaxed text-muted">
+          <p>
             Turn over two cards at a time and find every pair. The clock starts
             with your first card.
           </p>
@@ -124,21 +127,32 @@ export function MemoryMatchScreen() {
           extraActions={changeSizeButton}
         />
       ) : (
-        <>
-          <GameStats
-            onRestart={() => deal(game.size, false)}
-            elapsedMs={session.elapsedMs}
-            counts={[{ label: "Moves", value: game.moves }]}
-          />
-          <MemoryBoard
-            key={round}
-            game={game}
-            onFlip={handleFlip}
-            focusOnMount={focusBoard}
-          />
-          <div>{changeSizeButton}</div>
-        </>
+        <GameTable
+          board={
+            <MemoryBoard
+              key={round}
+              game={game}
+              onFlip={handleFlip}
+              focusOnMount={focusBoard}
+            />
+          }
+          controls={changeSizeButton && <div>{changeSizeButton}</div>}
+          help={
+            <>
+              <p>
+                Turn over two cards at a time and find every pair. The clock
+                starts with your first card.
+              </p>
+              <p>
+                With a keyboard, move with the arrow keys and press Space or
+                Enter.
+              </p>
+            </>
+          }
+          level={MEMORY_LAYOUTS[game.size].label}
+          best={session.bests[game.size]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

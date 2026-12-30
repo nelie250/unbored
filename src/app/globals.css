@@ -434,6 +434,28 @@ html[data-paused="true"] .confetti-piece {
   }
 }
 
+/* A game board as large as the screen allows: never wider than the page, never
+   taller than the room under the header, and at most 40rem. On a very short
+   screen it stops shrinking at 15rem, so that its buttons can still be pressed.
+   `--board-ratio` is width over height; `--board-extra` is a fixed height that
+   belongs to the board, such as a number pad. */
+.game-board {
+  container-type: inline-size;
+  width: min(
+    100%,
+    40rem,
+    max(
+      15rem,
+      (
+          100dvh - var(--tab-bar) - var(--board-top, 0rem) -
+            var(--board-extra, 0rem) - 1rem
+        ) *
+        var(--board-ratio, 1)
+    )
+  );
+  margin-inline: auto;
+}
+
 /* Memory cards turn over. The button itself never moves, so its focus ring and
    touch area stay put. */
 .memory-card {

@@ -193,8 +193,8 @@ interface Activity {
 ## Play section and game rules
 
 `/play` lists the games in `src/lib/games/catalog.ts`. Each one lives at
-`/play/<id>` and uses the shared `GameHeader`, `LevelPicker`, `GameStats`,
-`GameFinish` and `useGameSession` (clock, best results and finish).
+`/play/<id>` and uses the shared `GameLayout`, `LevelPicker`, `GameStats`,
+`GameTable`, `GameFinish` and `useGameSession` (clock, best results and finish).
 
 - On the hub each game is one compact card, covered by a single link: 1, 2 (`sm`) or 3
   (`lg`) columns. Today's puzzle and at least 3 cards fit on a 360x740 screen.
@@ -202,9 +202,13 @@ interface Activity {
   is passed in, so tests can repeat a game.
 - Every generated puzzle must be solvable, with a test that proves it.
 - Every game works with a keyboard and with touch, from 360px wide.
-- The whole board is on the screen at 360x740, above the tab bar, as soon as it
-  is dealt. Keep the header and stats row compact below `sm`, and put help and
-  extra buttons under the board.
+- The whole board is on the screen as soon as it is dealt, above the tab bar on
+  phones (`e2e/game-layout.spec.ts`: 360x740, 768x1024 and 1440x900). `GameTable`
+  puts messages, buttons, a folded "How to play" and the best result under the
+  board, or beside it from `lg` up.
+- Boards use `.game-board`: as large as the page and the room under the header
+  allow, at most 640px, and square where the game is. If the header changes
+  height, update `--board-top` in `GameLayout`.
 - Original names and designs only. Draw with the app's own icons and colours.
 - No new dependencies.
 - Deal or generate after a press, never while rendering (server and client must

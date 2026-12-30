@@ -3,15 +3,11 @@
 import { useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
+import { GameLayout, GameTable } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { TileSlideBoard } from "@/components/games/TileSlideBoard";
-import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-} from "@/components/ui";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   TILE_SLIDE_LAYOUTS,
@@ -71,10 +67,7 @@ export function TileSlideScreen() {
   );
 
   const help = (
-    <div
-      id={helpId}
-      className="flex flex-col gap-2 text-base leading-relaxed text-muted"
-    >
+    <>
       <p>
         Put the tiles in order, with the space last. Tap a tile next to the
         space to slide it.
@@ -83,16 +76,23 @@ export function TileSlideScreen() {
         With a keyboard, a tile slides the way the arrow points: the right arrow
         moves the tile on the left of the space to the right.
       </p>
-    </div>
+    </>
   );
 
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Tile Slide" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-
+    <GameLayout
+      title="Tile Slide"
+      status={announcement}
+      stats={
+        game === null || session.finish ? null : (
+          <GameStats
+            onRestart={() => deal(game.size, false)}
+            elapsedMs={session.elapsedMs}
+            counts={[{ label: "Moves", value: game.moves }]}
+          />
+        )
+      }
+    >
       {game === null ? (
         <LevelPicker
           options={TILE_SLIDE_SIZES.map((size) => {
@@ -120,24 +120,24 @@ export function TileSlideScreen() {
           extraActions={changeSizeButton}
         />
       ) : (
-        <>
-          <GameStats
-            onRestart={() => deal(game.size, false)}
-            elapsedMs={session.elapsedMs}
-            counts={[{ label: "Moves", value: game.moves }]}
-          />
-          <TileSlideBoard
-            key={round}
-            game={game}
-            onTile={(tile) => play(moveTile(game, tile))}
-            onSlide={(direction) => play(moveInDirection(game, direction))}
-            describedBy={helpId}
-            focusOnMount={focusBoard}
-          />
-          {help}
-          <div>{changeSizeButton}</div>
-        </>
+        <GameTable
+          board={
+            <TileSlideBoard
+              key={round}
+              game={game}
+              onTile={(tile) => play(moveTile(game, tile))}
+              onSlide={(direction) => play(moveInDirection(game, direction))}
+              describedBy={helpId}
+              focusOnMount={focusBoard}
+            />
+          }
+          controls={changeSizeButton && <div>{changeSizeButton}</div>}
+          help={help}
+          helpId={helpId}
+          level={TILE_SLIDE_LAYOUTS[game.size].label}
+          best={session.bests[game.size]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

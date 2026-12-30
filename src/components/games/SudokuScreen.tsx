@@ -4,15 +4,11 @@ import { useId, useState } from "react";
 
 import { CheckIcon } from "@/components/Icons";
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
+import { GameLayout, GameTable } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { SudokuBoard } from "@/components/games/SudokuBoard";
-import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-} from "@/components/ui";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   EMPTY,
@@ -131,12 +127,25 @@ export function SudokuScreen() {
   );
 
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Mini Sudoku" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {entry}
-      </p>
-
+    <GameLayout
+      title="Mini Sudoku"
+      status={entry}
+      stats={
+        game === null || session.finish ? null : (
+          <GameStats
+            onRestart={() => deal(game.level, false)}
+            elapsedMs={session.elapsedMs}
+            counts={[
+              {
+                label: "Empty",
+                value: game.cells.filter((number) => number === EMPTY).length,
+              },
+              { label: "Hints", value: game.hinted.length },
+            ]}
+          />
+        )
+      }
+    >
       {game === null ? (
         <LevelPicker
           options={SUDOKU_LEVELS.map((level) => {
@@ -151,7 +160,7 @@ export function SudokuScreen() {
           onChoose={(level) => deal(level, true)}
           focusOnMount={round > 0}
         >
-          <p className="text-base leading-relaxed text-muted">
+          <p>
             Fill the grid so that every row, column and box has each number
             once. Harder grids start with fewer numbers. The clock starts when
             the grid appears.
@@ -168,80 +177,77 @@ export function SudokuScreen() {
           extraActions={changeSizeButton}
         />
       ) : (
-        <>
-          <GameStats
-            onRestart={() => deal(game.level, false)}
-            elapsedMs={session.elapsedMs}
-            counts={[
-              {
-                label: "Empty",
-                value: game.cells.filter((number) => number === EMPTY).length,
-              },
-              { label: "Hints", value: game.hinted.length },
-            ]}
-          />
-          <SudokuBoard
-            key={round}
-            game={game}
-            selected={selected}
-            onSelect={setSelected}
-            onNumber={write}
-            conflicts={conflictsIn(game)}
-            describedBy={helpId}
-            focusOnMount={focusBoard}
-          />
-          <p
-            aria-live="polite"
-            className="min-h-7 text-lg font-semibold text-ink"
-          >
-            {message}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => write(EMPTY)}
-              className={secondaryButtonClasses}
-            >
-              Clear cell
-            </button>
-            <button
-              type="button"
-              onClick={hint}
-              className={secondaryButtonClasses}
-            >
-              Hint
-            </button>
-            <button
-              type="button"
-              aria-pressed={showConflicts}
-              onClick={() => setShowConflicts((shown) => !shown)}
-              className={secondaryButtonClasses}
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-current"
+        <GameTable
+          board={
+            <SudokuBoard
+              key={round}
+              game={game}
+              selected={selected}
+              onSelect={setSelected}
+              onNumber={write}
+              conflicts={conflictsIn(game)}
+              describedBy={helpId}
+              focusOnMount={focusBoard}
+            />
+          }
+          controls={
+            <>
+              <p
+                aria-live="polite"
+                className="min-h-7 text-lg font-semibold text-ink"
               >
-                {showConflicts ? <CheckIcon className="h-4 w-4" /> : null}
-              </span>
-              Show conflicts
-            </button>
-          </div>
-          <div
-            id={helpId}
-            className="flex flex-col gap-2 text-base leading-relaxed text-muted"
-          >
-            <p>
-              Choose a cell, then tap a number. Every row, column and box needs
-              each number once. Bold numbers cannot be changed.
-            </p>
-            <p>
-              With a keyboard, move with the arrow keys, type a number, and
-              press Backspace to clear it.
-            </p>
-          </div>
-          <div>{changeSizeButton}</div>
-        </>
+                {message}
+              </p>
+              <div className="flex flex-wrap gap-3 lg:-order-1">
+                <button
+                  type="button"
+                  onClick={() => write(EMPTY)}
+                  className={secondaryButtonClasses}
+                >
+                  Clear cell
+                </button>
+                <button
+                  type="button"
+                  onClick={hint}
+                  className={secondaryButtonClasses}
+                >
+                  Hint
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showConflicts}
+                  onClick={() => setShowConflicts((shown) => !shown)}
+                  className={secondaryButtonClasses}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-current"
+                  >
+                    {showConflicts ? <CheckIcon className="h-4 w-4" /> : null}
+                  </span>
+                  Show conflicts
+                </button>
+                {changeSizeButton}
+              </div>
+            </>
+          }
+          help={
+            <>
+              <p>
+                Choose a cell, then tap a number. Every row, column and box
+                needs each number once. Bold numbers cannot be changed.
+              </p>
+              <p>
+                With a keyboard, move with the arrow keys, type a number, and
+                press Backspace to clear it.
+              </p>
+            </>
+          }
+          helpId={helpId}
+          level={SUDOKU_LEVEL_INFO[game.level].label}
+          best={session.bests[game.level]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

@@ -72,21 +72,19 @@ export function SudokuBoard({
   return (
     <div
       onKeyDown={handleKeyDown}
-      className={`flex w-full touch-manipulation flex-col gap-4 ${
-        size === 4 ? "max-w-xs" : "max-w-md"
-      }`}
+      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:4rem]"
     >
       <div
         role="grid"
         aria-label={`Sudoku, ${size} by ${size}`}
         aria-describedby={describedBy}
-        className="flex flex-col gap-1 rounded-3xl border border-line bg-chip p-2"
+        className="flex aspect-square flex-col gap-1 rounded-3xl border border-line bg-chip p-2"
       >
         {lines.map((row) => (
           <div
             key={row}
             role="row"
-            className={`flex gap-1 ${row > 0 && row % boxRows === 0 ? "mt-2" : ""}`}
+            className={`flex min-h-0 flex-1 gap-1 ${row > 0 && row % boxRows === 0 ? "mt-2" : ""}`}
           >
             {lines.map((column) => {
               const index = row * size + column;
@@ -116,7 +114,7 @@ export function SudokuBoard({
                       onSelect(index);
                     }}
                     onFocus={() => onSelect(index)}
-                    className={`relative flex aspect-square w-full cursor-pointer scroll-mt-20 items-center justify-center rounded-xl border border-muted text-2xl tabular-nums sm:text-3xl ${focusClasses} ${
+                    className={`relative flex h-full w-full cursor-pointer scroll-mt-20 items-center justify-center rounded-xl border border-muted text-2xl tabular-nums @md:text-4xl ${focusClasses} ${
                       lockReason(game, index) === null
                         ? "font-medium"
                         : "font-extrabold"

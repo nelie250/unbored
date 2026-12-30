@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 
 import { CheckIcon, SparklesIcon } from "@/components/Icons";
 import { MemoryFace, memoryFaceTone } from "@/components/games/MemoryFace";
@@ -40,9 +46,8 @@ export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
     <div
       role="grid"
       aria-label="Memory cards"
-      className={`flex w-full flex-col gap-1.5 sm:gap-3 ${
-        columns > 4 ? "" : "max-w-md"
-      }`}
+      style={{ "--board-ratio": columns / rows } as CSSProperties}
+      className="game-board flex flex-col gap-1.5 sm:gap-3"
     >
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} role="row" className="flex gap-1.5 sm:gap-3">

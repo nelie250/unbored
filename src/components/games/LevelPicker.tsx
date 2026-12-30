@@ -61,7 +61,9 @@ export function LevelPicker<Level extends string>({
       >
         {dailyOption ? "Ready?" : heading}
       </h2>
-      {children}
+      <div className="flex max-w-2xl flex-col gap-2 text-base leading-relaxed text-muted">
+        {children}
+      </div>
       {dailyOption ? (
         <div>
           <button
@@ -73,13 +75,13 @@ export function LevelPicker<Level extends string>({
           </button>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 lg:grid lg:auto-cols-fr lg:grid-flow-col">
           {options.map(({ id, label, detail, best }) => (
             <li key={id}>
               <button
                 type="button"
                 onClick={() => onChoose(id)}
-                className={`${secondaryButtonClasses} w-full flex-wrap justify-between! gap-x-4 gap-y-0 rounded-3xl! py-3 text-left`}
+                className={`${secondaryButtonClasses} h-full w-full flex-wrap justify-between! gap-x-4 gap-y-0 rounded-3xl! py-3 text-left`}
               >
                 <span>
                   {label}{" "}

@@ -1,0 +1,126 @@
+import { expect, test, type Locator } from "@playwright/test";
+
+const SCREENS = [
+  { width: 360, height: 740 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+];
+
+/** `square` is what must be as wide as it is high. */
+const BOARDS = [
+  { path: "/play/memory-match", level: /^Easy/, board: "Memory cards" },
+  {
+    path: "/play/memory-match",
+    level: /^Medium/,
+    board: "Memory cards",
+    square: true,
+  },
+  { path: "/play/memory-match", level: /^Hard/, board: "Memory cards" },
+  { path: "/play/word-scramble", level: /^Hard/, board: "Letters to use" },
+  {
+    path: "/play/tile-slide",
+    level: /^Easy/,
+    board: "Board, 3 by 3",
+    square: true,
+  },
+  {
+    path: "/play/tile-slide",
+    level: /^Normal/,
+    board: "Board, 4 by 4",
+    square: true,
+  },
+  {
+    path: "/play/mini-sudoku",
+    level: /^4 by 4 Easy/,
+    board: "Sudoku, 4 by 4",
+    square: true,
+  },
+  {
+    path: "/play/mini-sudoku",
+    level: /^6 by 6 Easy/,
+    board: "Sudoku, 6 by 6",
+    square: true,
+  },
+  {
+    path: "/play/goodnight-windows",
+    level: /^Hard/,
+    board: "Windows, 5 by 5",
+    square: true,
+  },
+  // A Thursday, so the daily puzzle is Goodnight Windows.
+  {
+    path: "/daily",
+    level: "Start the puzzle",
+    board: "Windows, 4 by 4",
+    square: true,
+  },
+];
+
+async function boxOf(target: Locator) {
+  const box = await target.boundingBox();
+  if (box === null) {
+    throw new Error("not on the page");
+  }
+  return { ...box, right: box.x + box.width, bottom: box.y + box.height };
+}
+
+for (const { width, height } of SCREENS) {
+  test(`every board fits the screen at ${width}x${height}`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+
+    for (const { path, level, board: name, square } of BOARDS) {
+      const where = `${path} ${name}`;
+      await page.goto(path);
+      await page.getByRole("button", { name: level }).click();
+      const board = page.getByLabel(name, { exact: true });
+      await expect(board, where).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => window.scrollY), where).toBe(0);
+
+      const box = await boxOf(board);
+      const nav = await boxOf(page.getByRole("navigation", { name: "Main" }));
+      expect(box.bottom, where).toBeLessThanOrEqual(
+        width < 640 ? nav.y : height,
+      );
+      expect(box.width, where).toBeLessThanOrEqual(640);
+      // As large as possible: boards fill the page on a phone.
+      expect(box.width, where).toBeGreaterThan(width < 640 ? 300 : 500);
+      if (square) {
+        expect(Math.abs(box.width - box.height), where).toBeLessThan(1.5);
+      }
+      if (path === "/play/mini-sudoku") {
+        await expect(page.getByLabel("Numbers"), where).toBeInViewport({
+          ratio: 1,
+        });
+      }
+
+      const sideways = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(sideways, where).toBeLessThanOrEqual(0);
+
+      // How to play: open beside the board, or folded away below it.
+      const about = page.getByRole("region", { name: "About this game" });
+      const toggle = about.getByRole("button", { name: "How to play" });
+      const help = about.getByText(/^With a keyboard/);
+      const panel = await boxOf(about);
+      if (width >= 1024) {
+        await expect(help, where).toBeInViewport({ ratio: 1 });
+        await expect(toggle, where).toBeHidden();
+        expect(panel.x, where).toBeGreaterThanOrEqual(box.right);
+      } else {
+        await expect(help, where).toBeHidden();
+        expect(panel.y, where).toBeGreaterThanOrEqual(box.bottom);
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+        await expect(help, where).toBeVisible();
+      }
+    }
+  });
+}

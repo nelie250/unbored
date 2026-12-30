@@ -3,15 +3,11 @@
 import { useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
+import { GameLayout, GameTable } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
 import { LevelPicker } from "@/components/games/LevelPicker";
 import { LightsBoard } from "@/components/games/LightsBoard";
-import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-} from "@/components/ui";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   LIGHTS_LAYOUTS,
@@ -100,12 +96,22 @@ export function LightsScreen() {
   );
 
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Goodnight Windows" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {progress}
-      </p>
-
+    <GameLayout
+      title="Goodnight Windows"
+      status={progress}
+      stats={
+        game === null || session.finish ? null : (
+          <GameStats
+            onRestart={() => deal(game.size, false)}
+            elapsedMs={session.elapsedMs}
+            counts={[
+              { label: "Moves", value: game.moves },
+              { label: "Hints", value: game.hints },
+            ]}
+          />
+        )
+      }
+    >
       {game === null ? (
         <LevelPicker
           options={LIGHTS_SIZES.map((size) => {
@@ -120,7 +126,7 @@ export function LightsScreen() {
           onChoose={(size) => deal(size, true)}
           focusOnMount={round > 0}
         >
-          <p className="text-base leading-relaxed text-muted">
+          <p>
             It is bedtime, so switch off every window. Pressing one also
             switches the windows above, below, left and right of it. Par is the
             fewest presses that can do it.
@@ -139,56 +145,51 @@ export function LightsScreen() {
           extraActions={changeSizeButton}
         />
       ) : (
-        <>
-          <div className="flex flex-col gap-2">
-            <GameStats
-              onRestart={() => deal(game.size, false)}
-              elapsedMs={session.elapsedMs}
-              counts={[
-                { label: "Moves", value: game.moves },
-                { label: "Hints", value: game.hints },
-              ]}
+        <GameTable
+          board={
+            <LightsBoard
+              key={round}
+              game={game}
+              onPress={press}
+              describedBy={helpId}
+              focusOnMount={focusBoard}
             />
-            <p className="text-lg font-semibold text-ink">Par: {game.par}</p>
-          </div>
-          <LightsBoard
-            key={round}
-            game={game}
-            onPress={press}
-            describedBy={helpId}
-            focusOnMount={focusBoard}
-          />
-          <p
-            aria-live="polite"
-            className="min-h-7 text-lg font-semibold text-ink"
-          >
-            {message}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={hint}
-              className={secondaryButtonClasses}
-            >
-              Hint
-            </button>
-            {changeSizeButton}
-          </div>
-          <div
-            id={helpId}
-            className="flex flex-col gap-2 text-base leading-relaxed text-muted"
-          >
-            <p>
-              Switch off every window. Each press also switches the windows
-              above, below, left and right. A lamp means on, a moon means off.
-            </p>
-            <p>
-              With a keyboard, move with the arrow keys and press Space or
-              Enter.
-            </p>
-          </div>
-        </>
+          }
+          controls={
+            <>
+              <div className="flex flex-wrap items-baseline gap-x-4 text-lg font-semibold text-ink">
+                <p>Par: {game.par}</p>
+                <p aria-live="polite">{message}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={hint}
+                  className={secondaryButtonClasses}
+                >
+                  Hint
+                </button>
+                {changeSizeButton}
+              </div>
+            </>
+          }
+          help={
+            <>
+              <p>
+                Switch off every window. Each press also switches the windows
+                above, below, left and right. A lamp means on, a moon means off.
+              </p>
+              <p>
+                With a keyboard, move with the arrow keys and press Space or
+                Enter.
+              </p>
+            </>
+          }
+          helpId={helpId}
+          level={LIGHTS_LAYOUTS[game.size].label}
+          best={session.bests[game.size]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

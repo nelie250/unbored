@@ -4,7 +4,7 @@ import { focusTargetClasses } from "@/components/ui";
 import type { WordScrambleGame } from "@/lib/games/word-scramble";
 
 const tileClasses =
-  "flex h-12 max-w-14 min-w-0 flex-1 items-center justify-center rounded-xl border border-line text-2xl font-extrabold uppercase sm:h-14";
+  "flex h-12 max-w-16 min-w-0 flex-1 items-center justify-center rounded-xl border border-line text-2xl font-extrabold uppercase sm:h-16 sm:text-3xl";
 
 const tileButtonClasses = `${tileClasses} cursor-pointer bg-tone text-tone-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none`;
 
@@ -58,7 +58,7 @@ export function WordScrambleBoard({
     <div
       ref={boardRef}
       data-tone="learn"
-      className="flex max-w-lg touch-manipulation flex-col gap-4"
+      className="mx-auto flex w-full max-w-160 touch-manipulation flex-col gap-4"
     >
       <h2
         ref={headingRef}

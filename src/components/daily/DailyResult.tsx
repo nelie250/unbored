@@ -51,7 +51,7 @@ export function DailyResult({
     <section
       aria-label="Daily puzzle finished"
       data-tone={gameByKey(puzzle.game).tone}
-      className={cardClasses}
+      className={`${cardClasses} mx-auto w-full max-w-2xl`}
     >
       <MoodFace face="happy" className="face-pop h-16 w-16" />
       <div className="flex flex-col gap-3">
