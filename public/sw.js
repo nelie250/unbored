@@ -1,7 +1,9 @@
 /* global self, caches, fetch, Response, URL, Set */
 
 const CACHE_PREFIX = "unbored-";
-const CACHE_VERSION = "v1";
+// Each build registers "/sw.js?v=<build>", so every deploy gets its own cache.
+const CACHE_VERSION =
+  new URL(self.location.href).searchParams.get("v") || "dev";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 const APP_SHELL_URLS = ["/", "/pick", "/saved", "/history", "/unwind", OFFLINE_URL];
@@ -52,8 +54,18 @@ function extractStaticAssetUrls(text) {
   return text.match(/\/_next\/static\/[A-Za-z0-9_./~%-]+/g) || [];
 }
 
-async function cacheAsset(cache, assetUrl, cssTexts) {
+// A dropped connection or server error fails the install, so the previous
+// worker and its complete cache stay in use until the next visit.
+async function fetchAsset(assetUrl) {
   const response = await fetch(assetUrl);
+  if (response.status >= 500) {
+    throw new Error(`Failed to pre-cache ${assetUrl}`);
+  }
+  return response;
+}
+
+async function cacheAsset(cache, assetUrl, cssTexts) {
+  const response = await fetchAsset(assetUrl);
   if (!response.ok) {
     return;
   }
@@ -96,7 +108,7 @@ async function precacheAppShell() {
   }
 
   const cssTexts = [];
-  await Promise.allSettled(
+  await Promise.all(
     [...assetUrls].map((assetUrl) => cacheAsset(cache, assetUrl, cssTexts)),
   );
 
@@ -106,11 +118,11 @@ async function precacheAppShell() {
       mediaUrls.add(toUrl(mediaPath));
     }
   }
-  await Promise.allSettled(
+  await Promise.all(
     [...mediaUrls]
       .filter((mediaUrl) => !assetUrls.has(mediaUrl))
       .map(async (mediaUrl) => {
-        const response = await fetch(mediaUrl);
+        const response = await fetchAsset(mediaUrl);
         if (response.ok) {
           await cache.put(mediaUrl, response);
         }

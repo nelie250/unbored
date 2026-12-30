@@ -60,6 +60,9 @@ Do not add any other dependency without asking the developer first.
 - No `any`. Prefer explicit types and union types over strings.
 - All `localStorage` access goes through `src/lib/storage.ts`, wrapped in
   try/catch, and must be safe during server rendering (`typeof window` check).
+- Offline: `public/sw.js` is registered as `/sw.js?v=<build>` (`SW_VERSION` in
+  `next.config.ts`), so each deploy caches all pages afresh. Add new pages to
+  `APP_SHELL_URLS` in both `public/sw.js` and `src/lib/sw.ts`.
 - Accessibility: semantic HTML, real `<button>`s, visible focus styles, labels on
   every form control, colour contrast AA, works with keyboard only.
 - When a pressed button disappears, move focus somewhere sensible. Every page's

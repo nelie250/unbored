@@ -2,9 +2,12 @@
 
 import { useEffect } from "react";
 
+import { serviceWorkerUrl } from "@/lib/sw";
+
 /**
  * Registers `public/sw.js` in production only, after the page has finished
- * loading so it never competes with the first render.
+ * loading so it never competes with the first render. The build version in the
+ * URL makes every deploy install a new worker, which caches the new pages.
  */
 export function ServiceWorkerRegistrar() {
   useEffect(() => {
@@ -16,9 +19,11 @@ export function ServiceWorkerRegistrar() {
     }
 
     function register() {
-      navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
-        console.error("Service worker registration failed", error);
-      });
+      navigator.serviceWorker
+        .register(serviceWorkerUrl(process.env.SW_VERSION))
+        .catch((error: unknown) => {
+          console.error("Service worker registration failed", error);
+        });
     }
 
     if (document.readyState === "complete") {

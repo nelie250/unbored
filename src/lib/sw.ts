@@ -1,6 +1,14 @@
-/** Versioned cache name shared by the service worker and its tests. */
 export const CACHE_PREFIX = "unbored-";
-export const CACHE_NAME = `${CACHE_PREFIX}v1`;
+
+/** Address of the service worker for one build. */
+export function serviceWorkerUrl(version = "dev"): string {
+  return `/sw.js?v=${encodeURIComponent(version)}`;
+}
+
+/** Name of the cache that holds one build's pages and assets. */
+export function cacheNameForVersion(version: string): string {
+  return `${CACHE_PREFIX}${version}`;
+}
 
 /** App shell pages pre-cached while the service worker installs. */
 export const APP_SHELL_URLS = [
@@ -65,7 +73,7 @@ export function cachingStrategyForUrl(
 /** True for old Unbored caches that should be removed during activation. */
 export function isOutdatedCache(
   cacheName: string,
-  currentCacheName = CACHE_NAME,
+  currentCacheName: string,
 ): boolean {
   return cacheName.startsWith(CACHE_PREFIX) && cacheName !== currentCacheName;
 }

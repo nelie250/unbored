@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   APP_SHELL_URLS,
-  CACHE_NAME,
   OFFLINE_URL,
+  cacheNameForVersion,
   cachingStrategyForUrl,
   isOutdatedCache,
+  serviceWorkerUrl,
 } from "@/lib/sw";
 
 const ORIGIN = "https://unbored.example";
@@ -79,7 +80,12 @@ describe("service worker cache constants", () => {
       ]),
     );
     expect(APP_SHELL_URLS).toContain(OFFLINE_URL);
-    expect(CACHE_NAME).toMatch(/^unbored-v\d+$/);
+  });
+
+  it("gives every build its own worker address and cache", () => {
+    expect(serviceWorkerUrl("abc")).toBe("/sw.js?v=abc");
+    expect(serviceWorkerUrl("abc")).not.toBe(serviceWorkerUrl("def"));
+    expect(cacheNameForVersion("abc")).toBe("unbored-abc");
   });
 
   it("detects outdated Unbored caches only", () => {
