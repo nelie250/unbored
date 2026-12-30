@@ -79,4 +79,4 @@ To add an activity, add an entry to `src/data/activities.ts` and run `npm test`.
 
 ## Next steps
 
-- End-to-end tests with Playwright
+- More small games in Play

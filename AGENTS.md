@@ -14,7 +14,7 @@ Home screen has two actions:
 The user can accept (starts a timer), skip (shows another), or save an activity.
 Completed activities build a history and a daily streak.
 
-## Current phase: Phase 1 (frontend only, no backend)
+## Current phase: Phase 1 done, adding the Play section (frontend only, no backend)
 
 Do NOT build features from later phases unless the developer asks.
 
@@ -206,9 +206,9 @@ interface Activity {
 7. ✅ Timer for accepted activities (start, pause, finish); tests for timer logic
 8. ✅ History + daily streak saved in localStorage; tests for streak logic
 9. ✅ Saved activities page
-10. PWA: manifest, icons, works offline
-11. Accessibility pass + Playwright smoke test of the main flow
-12. Deploy to Netlify (connect the GitHub repo; Netlify auto-detects Next.js) and add a README with screenshots and the live link
+10. ✅ PWA: manifest, icons, works offline
+11. ✅ Accessibility pass + Playwright smoke test of the main flow
+12. ✅ Deploy to Netlify (connect the GitHub repo; Netlify auto-detects Next.js) and add a README with screenshots and the live link
 
 ## Later phases (do not build yet)
 
