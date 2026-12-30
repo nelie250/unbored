@@ -73,6 +73,16 @@ describe("SiteNav", () => {
     }
   });
 
+  it("marks the nav on Unwind only, for the page-wide styles", () => {
+    nav.pathname = "/unwind";
+    const { rerender } = render(<SiteNav />);
+    expect(screen.getByRole("banner")).toHaveAttribute("data-unwind");
+
+    nav.pathname = "/";
+    rerender(<SiteNav />);
+    expect(screen.getByRole("banner")).not.toHaveAttribute("data-unwind");
+  });
+
   it("keeps the section current on nested paths", () => {
     nav.pathname = "/history/2026";
     render(<SiteNav />);

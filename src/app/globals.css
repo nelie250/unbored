@@ -158,12 +158,13 @@
   box-shadow: 0 0 20px 14px var(--shade);
 }
 
-/* It covers the page background, so do not spend frames drawing that. */
-body:has(.unwind-scene) :is(.aurora, .site-footer) {
+/* It covers the page background, so do not spend frames drawing that. This
+   follows the nav, because Next.js keeps pages you have left in the DOM. */
+body:has(.site-nav[data-unwind]) :is(.aurora, .site-footer) {
   display: none;
 }
 
-body:has(.unwind-scene) .site-nav {
+.site-nav[data-unwind] {
   background-color: var(--canvas);
   backdrop-filter: none;
 }

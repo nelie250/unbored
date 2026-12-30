@@ -108,6 +108,32 @@ test("works offline after one visit", async ({ page, context }) => {
   await expect(page.getByRole("button", { name: "Let's do it" })).toBeVisible();
 });
 
+test("the footer and background come back after leaving Unwind", async ({
+  page,
+}) => {
+  const footer = page.getByRole("contentinfo");
+  const background = page.locator(".aurora");
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Unwind" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Unwind");
+  await expect(footer).toBeHidden();
+  await expect(background).toBeHidden();
+
+  await page.getByRole("link", { name: "Home" }).click();
+  await expect(footer).toBeVisible();
+  await expect(background).toBeVisible();
+
+  await page.goBack();
+  await expect(footer).toBeHidden();
+  await page.goForward();
+  await expect(footer).toBeVisible();
+
+  // Opening Unwind directly hides them too.
+  await page.goto("/unwind");
+  await expect(footer).toBeHidden();
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of ["/", "/pick", "/saved", "/history", "/unwind"]) {
     await page.goto(path);
