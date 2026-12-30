@@ -1,4 +1,5 @@
 import { WORDS } from "@/data/words";
+import { hasRudeRun } from "@/lib/games/rude-letters";
 import { shuffle, type RandomSource } from "@/lib/games/shuffle";
 import { WORD_LEVELS, type WordLevel } from "@/types/games";
 
@@ -63,8 +64,9 @@ export function answerText({ word, placed }: WordPuzzle): string {
 const SHUFFLE_TRIES = 20;
 
 /**
- * Puts the tiles in a new order that never shows an accepted word, and that
- * looks different from before to the player, who sees only the unplaced tiles.
+ * Puts the tiles in a new order that never shows an accepted word or a rude
+ * run of letters, and that looks different from before to the player, who sees
+ * only the unplaced tiles.
  */
 function mixTiles(puzzle: WordPuzzle, random: RandomSource): WordPuzzle {
   const { word, order, placed } = puzzle;
@@ -75,7 +77,9 @@ function mixTiles(puzzle: WordPuzzle, random: RandomSource): WordPuzzle {
       ids.filter((id) => !placed.includes(id)),
     );
   const isFresh = (ids: readonly number[]) =>
-    !accepted.includes(spell(word, ids)) && visible(ids) !== visible(order);
+    !accepted.includes(spell(word, ids)) &&
+    !hasRudeRun(spell(word, ids)) &&
+    visible(ids) !== visible(order);
 
   for (let tries = 0; tries < SHUFFLE_TRIES; tries += 1) {
     const mixed = shuffle(order, random);

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { WORDS } from "@/data/words";
+import { hasRudeRun } from "@/lib/games/rude-letters";
+import { shuffle } from "@/lib/games/shuffle";
 import {
   HINTS_PER_WORD,
   WORDS_PER_ROUND,
@@ -52,7 +54,7 @@ const answer = (game: WordScrambleGame) => answerText(game.puzzle);
 const EVERY_WORD = WORD_LEVELS.flatMap((level) => WORDS[level]);
 
 describe("scrambling", () => {
-  it("keeps the letters but never shows an accepted word", () => {
+  it("always finds a clean scramble for every word", () => {
     // The last source leaves every shuffle unchanged, the hardest case.
     const sources = [seeded(1), seeded(2), seeded(3), () => 0, () => 0.999999];
     for (const word of EVERY_WORD) {
@@ -60,7 +62,28 @@ describe("scrambling", () => {
         const puzzle = createPuzzle(word, random);
         expect([...shown(puzzle)].sort()).toEqual([...word].sort());
         expect(acceptedWords(word)).not.toContain(shown(puzzle));
+        expect(hasRudeRun(shown(puzzle)), shown(puzzle)).toBe(false);
       }
+    }
+  });
+
+  it("shuffles again when a scramble has a rude run of letters", () => {
+    // The first shuffle from this seed is what players used to see.
+    const seed = 16219;
+    const before = shuffle([..."sunlight"], seeded(seed)).join("");
+    expect(hasRudeRun(before)).toBe(true);
+
+    const puzzle = createPuzzle("sunlight", seeded(seed));
+    expect(hasRudeRun(shown(puzzle))).toBe(false);
+    expect([...shown(puzzle)].sort()).toEqual([..."sunlight"].sort());
+  });
+
+  it("keeps rude runs out when the player shuffles again", () => {
+    const random = seeded(11);
+    let game = type(gameWith(["sunlight"]), "u");
+    for (let times = 0; times < 500; times += 1) {
+      game = shuffleAgain(game, random);
+      expect(hasRudeRun(shown(game.puzzle))).toBe(false);
     }
   });
 
