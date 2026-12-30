@@ -92,7 +92,8 @@ Do not add any other dependency without asking the developer first.
     boxes or nested cards.
   - Background: two big flat circles and two hills in `scene-near` and
     `scene-far`, close to the canvas so text stays readable. Four category
-    stickers float beside the content from `lg` up. Grain and ripples stay faint.
+    stickers float in the empty margins of Home only, from `xl` (1280px) up; no
+    decoration may ever overlap content. Grain and ripples stay faint.
   - Illustrations come from `CategoryArt` (inline SVG, no image files), one per
     category, always decorative.
   - Unwind (`/unwind`) is a full-height night scene in both themes: a canvas

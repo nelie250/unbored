@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
+import { usePathname } from "next/navigation";
 
 import { CategoryArt } from "@/components/CategoryArt";
 import {
@@ -29,12 +30,31 @@ interface Sticker {
   delay: string;
 }
 
-/** Side illustrations, only shown where there is room beside the content. */
+/**
+ * Side illustrations for Home. They are placed from the middle of the page: its
+ * column reaches 21rem to each side, so from 24rem on they can never touch it.
+ */
 const STICKERS: Sticker[] = [
-  { category: "explore", className: "top-[18%] left-[5%]", delay: "0s" },
-  { category: "relax", className: "top-[56%] left-[8%]", delay: "-4s" },
-  { category: "move", className: "top-[26%] right-[7%]", delay: "-7s" },
-  { category: "connect", className: "top-[62%] right-[4%]", delay: "-2s" },
+  {
+    category: "explore",
+    className: "top-[18%] right-[calc(50%+29rem)]",
+    delay: "0s",
+  },
+  {
+    category: "relax",
+    className: "top-[56%] right-[calc(50%+25rem)]",
+    delay: "-4s",
+  },
+  {
+    category: "move",
+    className: "top-[26%] left-[calc(50%+25rem)]",
+    delay: "-7s",
+  },
+  {
+    category: "connect",
+    className: "top-[62%] left-[calc(50%+29rem)]",
+    delay: "-2s",
+  },
 ];
 
 function subscribeVisibility(onChange: () => void): () => void {
@@ -52,7 +72,7 @@ function getServerHiddenSnapshot(): boolean {
 
 /**
  * Decorative scene: two big slow circles, flat hills, floating category
- * stickers on wide screens and very subtle inline-SVG grain. Clicking or
+ * stickers beside Home on wide screens and very subtle inline-SVG grain. Clicking or
  * tapping anywhere spawns thin, faint 3-ring ripples in the two glow colours.
  *
  * - Purely decorative: `pointer-events-none`, hidden from assistive tech.
@@ -62,6 +82,7 @@ function getServerHiddenSnapshot(): boolean {
  */
 export function AmbientBackground() {
   const reducedMotion = usePrefersReducedMotion();
+  const isHome = usePathname() === "/";
   const hidden = useSyncExternalStore(
     subscribeVisibility,
     getHiddenSnapshot,
@@ -162,11 +183,11 @@ export function AmbientBackground() {
           d="M0 230c260-90 470-30 720 20s480 10 720-70v140H0Z"
         />
       </svg>
-      {STICKERS.map((sticker) => (
+      {(isHome ? STICKERS : []).map((sticker) => (
         <div
           key={sticker.category}
           data-tone={sticker.category}
-          className={`sticker hidden h-24 w-24 items-center justify-center rounded-full bg-tone lg:flex ${sticker.className}`}
+          className={`sticker hidden h-24 w-24 items-center justify-center rounded-full bg-tone xl:flex ${sticker.className}`}
           style={{ animationDelay: sticker.delay }}
         >
           <CategoryArt category={sticker.category} className="h-14 w-14" />
