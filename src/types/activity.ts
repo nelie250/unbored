@@ -32,6 +32,14 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
+export const PLACES = ["home", "outside", "anywhere"] as const;
+
+export type Place = (typeof PLACES)[number];
+
+export const ENERGIES = ["low", "medium", "high"] as const;
+
+export type Energy = (typeof ENERGIES)[number];
+
 export interface Activity {
   /** Kebab-case, unique across all activities. */
   id: string;
@@ -45,4 +53,11 @@ export interface Activity {
   minutes: number;
   social: Social;
   budget: Budget;
+  place: Place;
+  /** How much effort it takes, from restful to active. */
+  energy: Energy;
+  /** Two to four short imperative steps, each under 80 characters. */
+  steps: string[];
+  /** One optional practical tip. */
+  tip?: string;
 }

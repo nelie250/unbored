@@ -22,6 +22,9 @@ function makeActivity(
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: ["Get ready.", "Begin."],
     ...overrides,
   };
 }

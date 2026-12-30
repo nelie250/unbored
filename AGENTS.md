@@ -117,6 +117,8 @@ type Mood = "bored" | "tired" | "motivated" | "adventurous" | "lonely";
 type TimeSlot = 5 | 15 | 30 | 60 | 120; // minutes available
 type Social = "alone" | "with-people" | "either";
 type Budget = "free" | "low";
+type Place = "home" | "outside" | "anywhere";
+type Energy = "low" | "medium" | "high";
 type Category =
   "create" | "learn" | "move" | "connect" | "explore" | "relax" | "help";
 
@@ -129,6 +131,10 @@ interface Activity {
   minutes: number; // typical duration
   social: Social;
   budget: Budget;
+  place: Place;
+  energy: Energy;
+  steps: string[]; // 2-4 short imperative steps, each under 80 characters
+  tip?: string; // one optional practical tip
 }
 ```
 
@@ -139,6 +145,8 @@ interface Activity {
 - Nothing risky (no heights, traffic, fire, strangers' homes, alcohol, etc.).
 - When the mood is **lonely**, prefer `connect` activities (message a friend, call
   family, join a group) over solo ones.
+- Never rename or remove an existing activity id: saved items and history store
+  these ids.
 - Write in plain, warm English.
 
 ## Phase 1 plan

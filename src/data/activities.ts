@@ -11,6 +11,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "home",
+    energy: "low",
+    steps: [
+      "Find a pen and any scrap of paper.",
+      "Look at the object for a full minute before you start.",
+      "Draw its outline, then add shadows and small details.",
+    ],
+    tip: "Try not to rub anything out. Wobbly lines have character.",
   },
   {
     id: "write-six-word-story",
@@ -22,6 +30,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Pick a moment, a person or a place to write about.",
+      "Write one sentence about it, then trim it to six words.",
+      "Write two more versions and circle your favourite.",
+    ],
   },
   {
     id: "fold-paper-airplane",
@@ -33,6 +48,14 @@ export const activities: Activity[] = [
     minutes: 5,
     social: "alone",
     budget: "free",
+    place: "home",
+    energy: "low",
+    steps: [
+      "Fold a sheet of paper in half lengthways, then open it.",
+      "Fold the top corners in to meet the middle crease.",
+      "Fold it in half again and bend down a wing on each side.",
+      "Throw it gently and adjust the wings until it glides.",
+    ],
   },
   {
     id: "make-magazine-collage",
@@ -44,6 +67,15 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "alone",
     budget: "free",
+    place: "home",
+    energy: "medium",
+    steps: [
+      "Gather old magazines, leaflets or packaging.",
+      "Cut or tear out anything that catches your eye.",
+      "Move the pieces around on a page until you like the layout.",
+      "Glue everything down.",
+    ],
+    tip: "No glue? Tape works, or just take a photo of the layout.",
   },
   {
     id: "invent-a-new-sandwich",
@@ -55,6 +87,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "either",
     budget: "low",
+    place: "home",
+    energy: "medium",
+    steps: [
+      "Look through the kitchen and pick three fillings.",
+      "Choose one you would not normally put in a sandwich.",
+      "Build it, taste it and give it a name.",
+    ],
+    tip: "Something crunchy is often the missing piece.",
   },
   {
     id: "learn-five-words-new-language",
@@ -66,6 +106,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "medium",
+    steps: [
+      "Pick a language you are curious about.",
+      "Look up five words you would use on a normal day.",
+      "Say each one out loud a few times.",
+      "Cover the list and see how many you remember.",
+    ],
   },
   {
     id: "lookup-how-something-works",
@@ -77,6 +125,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "medium",
+    steps: [
+      "Choose something nearby, like a zip, a kettle or a lock.",
+      "Guess how it works before you look it up.",
+      "Read or watch a short explanation.",
+      "Explain it back in your own words.",
+    ],
   },
   {
     id: "try-a-brain-teaser",
@@ -88,6 +144,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "medium",
+    steps: [
+      "Find a riddle, sudoku or logic puzzle you have not tried.",
+      "Work on it without looking at the answer.",
+      "If you get stuck, take a short break and try again.",
+    ],
   },
   {
     id: "read-about-a-new-topic",
@@ -99,6 +162,14 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "medium",
+    steps: [
+      "Write down three topics you know almost nothing about.",
+      "Pick one and find an article or book chapter on it.",
+      "Read it slowly and note one thing that surprised you.",
+    ],
+    tip: "A library website or app may have free books to borrow.",
   },
   {
     id: "stretch-for-five-minutes",
@@ -110,6 +181,15 @@ export const activities: Activity[] = [
     minutes: 5,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Stand up and roll your shoulders slowly.",
+      "Tilt your head gently from side to side.",
+      "Reach both arms up, then let them drop.",
+      "Finish with one long, slow breath.",
+    ],
+    tip: "Stop if anything hurts. It should feel easy.",
   },
   {
     id: "take-a-brisk-walk-around-the-block",
@@ -121,6 +201,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "outside",
+    energy: "medium",
+    steps: [
+      "Put on comfortable shoes.",
+      "Walk a loop near home at a lively pace.",
+      "Notice one thing you hear and one thing you see.",
+    ],
   },
   {
     id: "five-minute-dance-break",
@@ -132,6 +219,13 @@ export const activities: Activity[] = [
     minutes: 5,
     social: "alone",
     budget: "free",
+    place: "home",
+    energy: "high",
+    steps: [
+      "Pick a song that always gets you moving.",
+      "Clear a little space around you.",
+      "Dance until the song ends, then play one more.",
+    ],
   },
   {
     id: "longer-walk-or-bike-ride",
@@ -143,6 +237,14 @@ export const activities: Activity[] = [
     minutes: 60,
     social: "alone",
     budget: "free",
+    place: "outside",
+    energy: "high",
+    steps: [
+      "Choose a familiar route that takes about an hour.",
+      "Pack some water and check the weather.",
+      "Go at an easy pace and stop whenever you like.",
+    ],
+    tip: "Tell someone where you are going before you set off.",
   },
   {
     id: "text-someone-you-miss",
@@ -154,6 +256,14 @@ export const activities: Activity[] = [
     minutes: 5,
     social: "with-people",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Think of someone who has been on your mind.",
+      "Write a short hello and mention a memory you share.",
+      "Send it without rewriting it too much.",
+    ],
+    tip: "No need to explain the silence. A hello is enough.",
   },
   {
     id: "call-a-family-member",
@@ -165,6 +275,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "with-people",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Choose someone you would enjoy talking to.",
+      "Call them, or message first to ask if now is good.",
+      "Ask about their week and share something from yours.",
+    ],
   },
   {
     id: "ask-someone-about-their-day",
@@ -176,6 +293,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "with-people",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Find someone nearby, or call a friend.",
+      "Ask what the best and hardest parts of their day were.",
+      "Ask one follow-up question before sharing your own.",
+    ],
   },
   {
     id: "invite-a-friend-for-a-walk",
@@ -187,6 +311,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "with-people",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Pick a friend you would like to see.",
+      "Choose a day, a time and an easy place to meet.",
+      "Send the invitation in one short message.",
+    ],
+    tip: "Offering one clear time makes it easier to say yes.",
   },
   {
     id: "find-a-local-club-or-group",
@@ -198,6 +330,15 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "either",
     budget: "free",
+    place: "anywhere",
+    energy: "medium",
+    steps: [
+      "Write down two or three things you enjoy.",
+      "Search for a local club or online group for one of them.",
+      "Save when they meet and how to join.",
+      "Send a message to say hello or ask a question.",
+    ],
+    tip: "Look for groups that say beginners are welcome.",
   },
   {
     id: "walk-down-a-new-street",
@@ -209,6 +350,13 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "alone",
     budget: "free",
+    place: "outside",
+    energy: "medium",
+    steps: [
+      "Look at a map and find a nearby street you do not know.",
+      "Walk there during daylight.",
+      "Look for three details you would like to remember.",
+    ],
   },
   {
     id: "find-a-free-local-event",
@@ -220,6 +368,14 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "either",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Check your library, town or community listings.",
+      "Pick one free event that sounds fun.",
+      "Add it to your calendar.",
+      "Invite someone to come along if you like.",
+    ],
   },
   {
     id: "photograph-five-textures",
@@ -231,6 +387,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "medium",
+    steps: [
+      "Look for surfaces that are rough, smooth, woven or worn.",
+      "Take a close-up photo of five of them.",
+      "Look through the photos and choose a favourite.",
+    ],
+    tip: "Light from the side makes textures stand out.",
   },
   {
     id: "visit-a-park-or-library",
@@ -242,6 +406,13 @@ export const activities: Activity[] = [
     minutes: 60,
     social: "either",
     budget: "free",
+    place: "outside",
+    energy: "medium",
+    steps: [
+      "Choose a park or library that is open now.",
+      "Go without a plan and wander for a while.",
+      "Find a comfortable spot and stay a little longer.",
+    ],
   },
   {
     id: "take-five-slow-breaths",
@@ -253,6 +424,14 @@ export const activities: Activity[] = [
     minutes: 5,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Sit comfortably and relax your shoulders.",
+      "Breathe in for four, hold for four, breathe out for six.",
+      "Repeat five times, then notice how you feel.",
+    ],
+    tip: "Skip the hold if it feels uncomfortable.",
   },
   {
     id: "sit-with-a-warm-drink",
@@ -264,6 +443,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "home",
+    energy: "low",
+    steps: [
+      "Make a warm drink you like.",
+      "Leave your phone in another room.",
+      "Sit by a window and sip it slowly.",
+    ],
   },
   {
     id: "listen-to-an-album",
@@ -275,6 +461,13 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Pick an album you have been meaning to hear.",
+      "Get comfortable and put your phone face down.",
+      "Listen from the first song to the last.",
+    ],
   },
   {
     id: "watch-the-sky-for-five-minutes",
@@ -286,6 +479,14 @@ export const activities: Activity[] = [
     minutes: 5,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Find a window or a safe spot outside.",
+      "Look up and let your eyes follow the clouds.",
+      "Look for shapes, colours or birds.",
+    ],
+    tip: "Keep your eyes away from the sun itself.",
   },
   {
     id: "offer-a-neighbour-a-hand",
@@ -297,6 +498,13 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "with-people",
     budget: "free",
+    place: "outside",
+    energy: "medium",
+    steps: [
+      "Think of a neighbour you already know.",
+      "Ask if there is anything small you could help with.",
+      "Do it, or agree on a time that suits you both.",
+    ],
   },
   {
     id: "write-a-thank-you-note",
@@ -308,6 +516,13 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Think of someone who made your week easier.",
+      "Write what they did and why it mattered to you.",
+      "Send it, or leave it where they will find it.",
+    ],
   },
   {
     id: "set-aside-items-to-donate",
@@ -319,6 +534,15 @@ export const activities: Activity[] = [
     minutes: 30,
     social: "alone",
     budget: "free",
+    place: "home",
+    energy: "medium",
+    steps: [
+      "Choose one drawer, shelf or box.",
+      "Pick out things that are clean, working and unused.",
+      "Put them in a bag by the door.",
+      "Look up a place nearby that accepts donations.",
+    ],
+    tip: "Start with one small space, not the whole room.",
   },
   {
     id: "pick-up-litter-on-a-walk",
@@ -330,5 +554,14 @@ export const activities: Activity[] = [
     minutes: 15,
     social: "alone",
     budget: "free",
+    place: "outside",
+    energy: "medium",
+    steps: [
+      "Take a bag and a pair of gloves.",
+      "Walk a short route away from traffic.",
+      "Pick up light litter such as paper and plastic.",
+      "Put it in a bin and wash your hands.",
+    ],
+    tip: "Leave anything sharp or unpleasant where it is.",
   },
 ];
