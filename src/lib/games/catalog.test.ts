@@ -44,6 +44,12 @@ describe("game catalog", () => {
     expect(gameById("chess")).toBeUndefined();
   });
 
+  it("describes every game in one short line", () => {
+    for (const game of GAMES) {
+      expect(game.description.length, game.id).toBeLessThanOrEqual(28);
+    }
+  });
+
   it("describes the difficulty", () => {
     expect(formatDifficulty(["Easy", "Hard"])).toBe("Easy to Hard");
     expect(formatDifficulty(["Medium", "Medium"])).toBe("Medium");

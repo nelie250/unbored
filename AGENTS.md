@@ -197,8 +197,10 @@ interface Activity {
 `/play/<id>` and uses the shared `GameLayout`, `LevelPicker`, `GameStats`,
 `GameTable`, `GameFinish` and `useGameSession` (clock, best results and finish).
 
-- On the hub each game is one compact card, covered by a single link: 1, 2 (`sm`) or 3
-  (`lg`) columns. Today's puzzle and at least 3 cards fit on a 360x740 screen.
+- On the hub each game is one compact card, covered by a single link, with a small
+  drawing of the game from `GamePreview`. The grid has 1, 2 (`sm`) or 3 (`lg`)
+  columns and no empty places. Today's puzzle is a feature card that fills 2 by 2
+  places from `lg` up; with it, at least 3 games fit on a 360x740 screen.
 - Game logic is pure, in `src/lib/games/`, with tests for every rule. Randomness
   is passed in, so tests can repeat a game.
 - Every generated puzzle must be solvable, with a test that proves it.

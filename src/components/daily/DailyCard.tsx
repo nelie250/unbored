@@ -8,7 +8,7 @@ import { useToday } from "@/hooks/useToday";
 import { dailyPuzzleFor, dailyStreak, isDayDone } from "@/lib/daily";
 import { gameByKey } from "@/lib/games/catalog";
 
-/** The way to today's puzzle, on Home and Play. */
+/** The way to today's puzzle, on Home. Play has the larger `DailyFeature`. */
 export function DailyCard() {
   // Null until the device has told us its date, so the first text fits any day.
   const today = useToday();
@@ -25,7 +25,7 @@ export function DailyCard() {
   return (
     <section
       aria-labelledby="daily-card"
-      data-tone="learn"
+      data-tone="move"
       className="tone-card flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl bg-tone px-5 py-4 shadow-card sm:p-6"
     >
       <div className="flex min-w-0 flex-col sm:gap-1">

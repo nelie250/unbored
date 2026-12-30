@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-import { CategoryArt } from "@/components/CategoryArt";
 import { ChevronDownIcon, ClockIcon } from "@/components/Icons";
-import { DailyCard } from "@/components/daily/DailyCard";
+import { DailyFeature } from "@/components/daily/DailyFeature";
+import { GamePreview } from "@/components/games/GamePreview";
 import {
   mainProps,
   pageTitleClasses,
@@ -26,54 +26,57 @@ export function PlayHub() {
         </p>
       </header>
 
-      <DailyCard />
-
-      <ul
-        role="list"
-        className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
-      >
-        {GAMES.map((game) => (
-          <li key={game.id} className="group relative">
-            {game.playable ? (
-              <>
-                <div
-                  data-tone={game.tone}
-                  className="tone-card flex h-full items-center gap-3 rounded-3xl border-2 border-transparent bg-tone p-3 shadow-card transition-transform duration-150 group-hover:-translate-y-1 group-hover:border-ink group-active:scale-98 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100"
-                >
-                  <CategoryArt
-                    category={game.tone}
-                    className="h-12 w-12 shrink-0"
-                  />
-                  <GameText game={game} />
-                  <ChevronDownIcon className="h-5 w-5 shrink-0 -rotate-90 text-ink" />
-                </div>
-                {/* Covers the card, so all of it can be pressed, while the
+      {/* No empty places: from `lg` up today's puzzle takes 4 of the 9 and the
+          5 games the rest. In 2 columns the last game is as wide as both. */}
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:auto-rows-fr lg:grid-cols-3">
+        <DailyFeature />
+        <ul role="list" className="contents">
+          {GAMES.map((game) => (
+            <li
+              key={game.id}
+              className="group relative sm:max-lg:last:odd:col-span-2"
+            >
+              {game.playable ? (
+                <>
+                  <div
+                    data-tone={game.tone}
+                    className="tone-card flex h-full items-center gap-3 rounded-3xl border-2 border-transparent bg-tone p-3 shadow-card transition-transform duration-150 group-hover:-translate-y-1 group-hover:border-ink group-active:scale-98 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100 sm:flex-col sm:items-start sm:p-4 sm:max-lg:group-last:group-odd:flex-row sm:max-lg:group-last:group-odd:items-center"
+                  >
+                    <GamePreview
+                      game={game.key}
+                      className="h-16 w-16 shrink-0 sm:h-24 sm:w-24"
+                    />
+                    <GameText game={game} />
+                    <ChevronDownIcon className="h-5 w-5 shrink-0 -rotate-90 text-ink sm:absolute sm:top-4 sm:right-4" />
+                  </div>
+                  {/* Covers the card, so all of it can be pressed, while the
                     link's name stays short. */}
-                <Link
-                  href={gameHref(game)}
-                  aria-label={`Play ${game.name}`}
-                  aria-describedby={`about-${game.id}`}
-                  className="absolute inset-0 rounded-3xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
-                />
-              </>
-            ) : (
-              <div className="flex h-full items-center gap-3 rounded-3xl border border-line bg-chip p-3">
-                <GameText game={game} />
-                <span className="text-sm font-semibold text-ink">
-                  Coming soon
-                </span>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+                  <Link
+                    href={gameHref(game)}
+                    aria-label={`Play ${game.name}`}
+                    aria-describedby={`about-${game.id}`}
+                    className="absolute inset-0 rounded-3xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                  />
+                </>
+              ) : (
+                <div className="flex h-full items-center gap-3 rounded-3xl border border-line bg-chip p-3">
+                  <GameText game={game} />
+                  <span className="text-sm font-semibold text-ink">
+                    Coming soon
+                  </span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }
 
 function GameText({ game }: { game: GameInfo }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:justify-end">
       <h2 className="text-lg leading-6 font-bold tracking-tight text-ink">
         {game.name}
       </h2>

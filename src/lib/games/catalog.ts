@@ -7,13 +7,13 @@ export interface GameInfo {
   /** What its saved results are filed under. */
   key: GameKey;
   name: string;
-  /** One short line. */
+  /** Fits on one line of a phone: at most 28 characters. */
   description: string;
   /** Rough time, e.g. "2-5 min". */
   time: string;
   /** Easiest and hardest level; the same one twice means a single level. */
   difficulty: readonly [GameDifficulty, GameDifficulty];
-  /** Card colour and drawing, borrowed from the activity categories. */
+  /** Card colour, borrowed from the activity categories. */
   tone: Category;
   playable: boolean;
 }
@@ -23,7 +23,7 @@ export const GAMES: readonly GameInfo[] = [
     id: "memory-match",
     key: "memory",
     name: "Memory Match",
-    description: "Turn over two cards at a time and find every pair.",
+    description: "Find every matching pair.",
     time: "1-5 min",
     difficulty: ["Easy", "Hard"],
     tone: "relax",
@@ -33,7 +33,7 @@ export const GAMES: readonly GameInfo[] = [
     id: "word-scramble",
     key: "wordScramble",
     name: "Word Scramble",
-    description: "Put the mixed-up letters back in order.",
+    description: "Unscramble every word.",
     time: "2-5 min",
     difficulty: ["Easy", "Hard"],
     tone: "learn",
@@ -43,7 +43,7 @@ export const GAMES: readonly GameInfo[] = [
     id: "tile-slide",
     key: "tileSlide",
     name: "Tile Slide",
-    description: "Slide the tiles around until the numbers line up.",
+    description: "Slide the tiles into order.",
     time: "3-10 min",
     difficulty: ["Easy", "Normal"],
     tone: "explore",
@@ -53,7 +53,7 @@ export const GAMES: readonly GameInfo[] = [
     id: "mini-sudoku",
     key: "miniSudoku",
     name: "Mini Sudoku",
-    description: "Fill a small grid so that no number repeats.",
+    description: "Fill the grid, no repeats.",
     time: "2-10 min",
     difficulty: ["Easy", "Hard"],
     tone: "create",
@@ -63,7 +63,7 @@ export const GAMES: readonly GameInfo[] = [
     id: "goodnight-windows",
     key: "goodnightWindows",
     name: "Goodnight Windows",
-    description: "Switch off every window. Each press changes its neighbours.",
+    description: "Switch off every window.",
     time: "1-10 min",
     difficulty: ["Easy", "Hard"],
     tone: "help",

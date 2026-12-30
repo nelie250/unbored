@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+
+import { CheckIcon, FlameIcon } from "@/components/Icons";
+import { GamePreview } from "@/components/games/GamePreview";
+import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
+import { useDailyRecords } from "@/hooks/useDailyRecords";
+import { useToday } from "@/hooks/useToday";
+import { formatShortDay } from "@/lib/calendar";
+import { dailyPuzzleFor, dailyStreak, isDayDone } from "@/lib/daily";
+import { gameByKey } from "@/lib/games/catalog";
+import { levelLabel } from "@/lib/games/play";
+
+/** Makes a link cover the card it is in, so that all of it can be pressed. */
+const coverClasses = "after:absolute after:inset-0 after:rounded-3xl";
+
+/** Today's puzzle as the main card of the play hub. */
+export function DailyFeature() {
+  // Null until the device has told us its date. The space is kept free.
+  const today = useToday();
+  const { records } = useDailyRecords();
+  const puzzle = today === null ? null : dailyPuzzleFor(today);
+  const done = today !== null && isDayDone(records, today);
+  const streak = today === null ? 0 : dailyStreak(records, today).current;
+
+  return (
+    <section
+      aria-labelledby="daily-feature"
+      data-tone="move"
+      className="tone-card group relative flex flex-col justify-center gap-4 rounded-3xl border-2 border-transparent bg-tone p-4 shadow-card transition-transform duration-150 hover:-translate-y-1 hover:border-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-span-2 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:p-6 lg:row-span-2 lg:p-8"
+    >
+      <div className="flex items-center gap-4 sm:contents">
+        <div className="aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center">
+          {puzzle ? (
+            <GamePreview game={puzzle.game} className="h-full w-full" />
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end">
+          <h2
+            id="daily-feature"
+            className="text-base font-semibold text-ink sm:text-lg"
+          >
+            Today&apos;s puzzle
+          </h2>
+          <p className="text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+            {puzzle ? gameByKey(puzzle.game).name : "A new one every day"}
+          </p>
+          <p className="min-h-6 text-base text-muted">
+            {puzzle
+              ? `${levelLabel(puzzle)} · ${formatShortDay(puzzle.dayKey)}`
+              : null}
+          </p>
+          {streak > 0 ? (
+            <p className="flex items-center gap-1 text-base font-semibold text-ink">
+              <FlameIcon className="h-5 w-5" />
+              {streak}-day puzzle streak
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 sm:self-start">
+        {done ? (
+          <>
+            <p className="flex min-h-12 items-center gap-2 text-lg font-bold text-ink">
+              <CheckIcon
+                strokeWidth={3}
+                className="h-6 w-6 rounded-full bg-primary p-1 text-on-accent"
+              />
+              Done today
+            </p>
+            <Link
+              href="/daily"
+              aria-label="See result of today's puzzle"
+              className={`${secondaryButtonClasses} static! translate-0! ${coverClasses}`}
+            >
+              See result
+            </Link>
+          </>
+        ) : (
+          <Link
+            href="/daily"
+            className={`${solidButtonClasses} w-full translate-0! sm:min-h-14 sm:w-auto sm:px-8 sm:text-lg ${coverClasses}`}
+          >
+            Play today&apos;s puzzle
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}

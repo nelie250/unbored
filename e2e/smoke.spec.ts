@@ -673,40 +673,71 @@ test("Netlify's badge never covers the tabs, a board or the end of a page", asyn
   }
 });
 
-test("the play hub shows today's puzzle and three games on a phone", async ({
+test("the play hub shows today's puzzle and three games, without gaps", async ({
   page,
 }) => {
   // The page moves while it appears, which would change what is measured.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const [width, height, columns] of [
-    [360, 740, 1],
-    [768, 1024, 2],
-    [1440, 900, 3],
+  // The longest game name, with a streak: the most the first card can hold.
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.addInitScript(() => {
+    const play = {
+      game: "tileSlide",
+      level: "easy",
+      result: { moves: 30, timeMs: 60_000 },
+    };
+    localStorage.setItem(
+      "unbored:v1:daily",
+      JSON.stringify({ completed: { "2026-12-30": play } }),
+    );
+  });
+  for (const [width, height] of [
+    [360, 740],
+    [640, 900],
+    [768, 1024],
+    [1023, 900],
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
   ]) {
+    const where = `${width}px`;
     await page.setViewportSize({ width, height });
     await page.goto("/play");
-    await expect(
-      page.getByRole("link", { name: "Play today's puzzle" }),
-    ).toBeInViewport({ ratio: 1 });
+    const daily = page.getByRole("link", { name: "Play today's puzzle" });
+    await expect(daily, where).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("1-day puzzle streak"), where).toBeVisible();
     const cards = page.getByRole("main").getByRole("listitem");
     await expect(cards).toHaveCount(5);
 
     const nav = page.getByRole("navigation", { name: "Main" });
     const end = width < 640 ? ((await nav.boundingBox())?.y ?? 0) : height;
     const boxes = await Promise.all(
-      (await cards.all()).map((card) => card.boundingBox()),
+      [
+        page.getByRole("region", { name: "Today's puzzle" }),
+        ...(await cards.all()),
+      ].map(async (card) => {
+        const box = await card.boundingBox();
+        return box ?? { x: 0, y: 0, width: 0, height: 0 };
+      }),
     );
-    const whole = boxes.filter(
-      (box) => box !== null && box.y + box.height <= end,
-    );
-    expect(whole.length, `${width}px`).toBeGreaterThanOrEqual(3);
+    const whole = boxes.filter((box) => box.y + box.height <= end);
+    if ([360, 768, 1440].includes(width)) {
+      expect(whole.length, where).toBeGreaterThanOrEqual(4);
+    }
     // Every part of a card belongs to its link.
     const [first] = await cards.all();
-    const link = await first.getByRole("link").boundingBox();
-    expect(link).toEqual(boxes[0]);
+    expect(await first.getByRole("link").boundingBox()).toEqual(boxes[1]);
 
-    const firstRow = boxes.filter((box) => box?.y === boxes[0]?.y);
-    expect(firstRow, `${width}px`).toHaveLength(columns);
+    // With the gaps between them, the cards fill the whole grid.
+    const gap = width < 640 ? 12 : 16;
+    const right = Math.max(...boxes.map((box) => box.x + box.width));
+    const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+    const grid = (right - boxes[0].x + gap) * (bottom - boxes[0].y + gap);
+    const filled = boxes.reduce(
+      (sum, box) => sum + (box.width + gap) * (box.height + gap),
+      0,
+    );
+    expect(filled / grid, where).toBeCloseTo(1, 2);
   }
 });
 
