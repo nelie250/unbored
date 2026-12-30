@@ -191,6 +191,12 @@ body:has(.site-nav[data-unwind]) :is(.aurora, .site-footer) {
   backdrop-filter: none;
 }
 
+@media (width >= 64rem) {
+  body:has(.site-nav[data-wide]) .site-footer {
+    max-width: 64rem;
+  }
+}
+
 html {
   background-color: var(--canvas);
   scroll-behavior: smooth;

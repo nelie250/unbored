@@ -26,12 +26,12 @@ export function DailyCard() {
     <section
       aria-labelledby="daily-card"
       data-tone="learn"
-      className="tone-card flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-tone p-6 shadow-card"
+      className="tone-card flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-3xl bg-tone px-5 py-4 shadow-card sm:p-6"
     >
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-col sm:gap-1">
         <h2
           id="daily-card"
-          className="text-2xl font-bold tracking-tight text-ink"
+          className="text-xl font-bold tracking-tight text-ink sm:text-2xl"
         >
           Today&apos;s puzzle
         </h2>

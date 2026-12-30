@@ -15,9 +15,12 @@ it("lists every game, with a link only for the ones you can play", () => {
     expect(item.getByText(game.description)).toBeInTheDocument();
     expect(item.getByText(game.time)).toBeInTheDocument();
     if (game.playable) {
-      expect(
-        item.getByRole("link", { name: `Play ${game.name}` }),
-      ).toHaveAttribute("href", `/play/${game.id}`);
+      const link = item.getByRole("link", { name: `Play ${game.name}` });
+      expect(link).toHaveAttribute("href", `/play/${game.id}`);
+      // What the card says is read with the link that covers it.
+      expect(link).toHaveAccessibleDescription(
+        expect.stringContaining(game.description),
+      );
     } else {
       expect(item.queryByRole("link")).not.toBeInTheDocument();
       expect(item.getByText("Coming soon")).toBeInTheDocument();

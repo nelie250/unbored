@@ -110,7 +110,8 @@ Do not add any other dependency without asking the developer first.
   - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
     `text-8xl`; `text-xs` is for the footer, notices and
     tab labels only.
-  - One `max-w-2xl` container for nav and content. From `sm` up the nav is a row at
+  - One `max-w-2xl` container for nav and content; `/play` and `/daily` pages, and
+    the nav and footer there, widen to `max-w-5xl` from `lg` up. From `sm` up the nav is a row at
     the top and the active link has a small underline. Below `sm` it is a tab bar
     fixed to the bottom, with an icon and a short label for each page and no brand.
     Its height is `--tab-bar`, which the page, sticky buttons and full-height
@@ -195,6 +196,8 @@ interface Activity {
 `/play/<id>` and uses the shared `GameHeader`, `LevelPicker`, `GameStats`,
 `GameFinish` and `useGameSession` (clock, best results and finish).
 
+- On the hub each game is one compact card, covered by a single link: 1, 2 (`sm`) or 3
+  (`lg`) columns. Today's puzzle and at least 3 cards fit on a 360x740 screen.
 - Game logic is pure, in `src/lib/games/`, with tests for every rule. Randomness
   is passed in, so tests can repeat a game.
 - Every generated puzzle must be solvable, with a test that proves it.

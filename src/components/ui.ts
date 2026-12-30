@@ -8,6 +8,10 @@ export const focusTargetClasses =
 const containerBaseClasses =
   "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 sm:px-6 sm:py-12";
 
+/** The play hub, with room for three columns. The nav is as wide there. */
+export const wideContainerClasses =
+  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-8 lg:max-w-5xl";
+
 export const containerClasses = `${containerBaseClasses} py-8`;
 
 /** Tighter on phones, so that the whole board fits on the screen. */

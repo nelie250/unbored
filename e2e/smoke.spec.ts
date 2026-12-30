@@ -673,6 +673,43 @@ test("Netlify's badge never covers the tabs, a board or the end of a page", asyn
   }
 });
 
+test("the play hub shows today's puzzle and three games on a phone", async ({
+  page,
+}) => {
+  // The page moves while it appears, which would change what is measured.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height, columns] of [
+    [360, 740, 1],
+    [768, 1024, 2],
+    [1440, 900, 3],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/play");
+    await expect(
+      page.getByRole("link", { name: "Play today's puzzle" }),
+    ).toBeInViewport({ ratio: 1 });
+    const cards = page.getByRole("main").getByRole("listitem");
+    await expect(cards).toHaveCount(5);
+
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const end = width < 640 ? ((await nav.boundingBox())?.y ?? 0) : height;
+    const boxes = await Promise.all(
+      (await cards.all()).map((card) => card.boundingBox()),
+    );
+    const whole = boxes.filter(
+      (box) => box !== null && box.y + box.height <= end,
+    );
+    expect(whole.length, `${width}px`).toBeGreaterThanOrEqual(3);
+    // Every part of a card belongs to its link.
+    const [first] = await cards.all();
+    const link = await first.getByRole("link").boundingBox();
+    expect(link).toEqual(boxes[0]);
+
+    const firstRow = boxes.filter((box) => box?.y === boxes[0]?.y);
+    expect(firstRow, `${width}px`).toHaveLength(columns);
+  }
+});
+
 test("no page scrolls sideways", async ({ page }) => {
   for (const path of [
     "/",
