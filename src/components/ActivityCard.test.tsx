@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,6 +12,7 @@ import {
   readSavedActivityIds,
   writeHistory,
 } from "@/lib/storage";
+import type { Activity } from "@/types/activity";
 import type { HistoryEntry } from "@/types/history";
 
 const activity = activities[0];
@@ -447,5 +448,160 @@ describe("ActivityCard", () => {
     );
 
     expect(html).toContain('aria-pressed="false"');
+  });
+});
+
+describe("ActivityCard steps", () => {
+  const steps = ["Find a pen.", "Draw a line.", "Sign your work."];
+  const stepActivity: Activity = {
+    ...activity,
+    steps,
+    tip: "Use a soft pencil.",
+    place: "outside",
+    energy: "high",
+  };
+
+  function stubWideScreen(isWide: boolean) {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: isWide && query.includes("min-width"),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  }
+
+  it.each([
+    ["home", "low", "At home", "Low energy"],
+    ["outside", "medium", "Outside", "Medium energy"],
+    ["anywhere", "high", "Anywhere", "High energy"],
+  ] as const)("shows chips for %s and %s", (place, energy, first, second) => {
+    render(
+      <ActivityCard
+        activity={{ ...activity, place, energy }}
+        onAnother={vi.fn()}
+      />,
+    );
+    const chips = within(
+      screen.getByRole("list", { name: "Place and energy" }),
+    ).getAllByRole("listitem");
+    expect(chips.map((chip) => chip.textContent)).toEqual([first, second]);
+  });
+
+  it("keeps the steps in a closed disclosure on small screens", async () => {
+    stubWideScreen(false);
+    const user = userEvent.setup();
+    render(<ActivityCard activity={stepActivity} onAnother={vi.fn()} />);
+
+    expect(screen.getByText(steps[0])).not.toBeVisible();
+    await user.click(screen.getByText("What you'll do"));
+    for (const step of steps) {
+      expect(screen.getByText(step)).toBeVisible();
+    }
+  });
+
+  it("lists the steps openly on wider screens", () => {
+    stubWideScreen(true);
+    render(<ActivityCard activity={stepActivity} onAnother={vi.fn()} />);
+
+    expect(document.querySelector("details")).toBeNull();
+    const items = within(
+      screen.getByRole("list", { name: "What you'll do" }),
+    ).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual(steps);
+  });
+
+  it("counts ticked steps and highlights I did it without finishing", async () => {
+    const user = userEvent.setup();
+    render(<ActivityCard activity={stepActivity} onAnother={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+
+    expect(
+      within(screen.getByRole("list", { name: "Your steps" })).getAllByRole(
+        "checkbox",
+      ),
+    ).toHaveLength(3);
+    expect(screen.getByText("0 of 3 done")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
+    const finish = () => screen.getByRole("button", { name: "I did it" });
+
+    await user.click(screen.getByRole("checkbox", { name: steps[0] }));
+    await user.click(screen.getByRole("checkbox", { name: steps[2] }));
+    expect(screen.getByText("2 of 3 done")).toBeInTheDocument();
+    expect(finish()).toHaveAttribute("data-ready", "false");
+
+    await user.click(screen.getByRole("checkbox", { name: steps[1] }));
+    expect(screen.getByText("3 of 3 done")).toBeInTheDocument();
+    expect(finish()).toHaveAttribute("data-ready", "true");
+    expect(screen.getByText("In progress")).toBeInTheDocument();
+    expect(readHistory()).toEqual([]);
+
+    await user.click(screen.getByRole("checkbox", { name: steps[1] }));
+    expect(screen.getByText("2 of 3 done")).toBeInTheDocument();
+    expect(finish()).toHaveAttribute("data-ready", "false");
+  });
+
+  it("keeps the ticks when time runs out", () => {
+    vi.useFakeTimers();
+    render(
+      <ActivityCard
+        activity={{ ...stepActivity, minutes: 5 }}
+        onAnother={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Let's do it" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: steps[0] }));
+    act(() => {
+      vi.advanceTimersByTime(5 * 60 * 1000 + 1000);
+    });
+
+    expect(screen.getByText("Time's up! Did you do it?")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: steps[0] })).toBeChecked();
+    expect(screen.getByText("1 of 3 done")).toBeInTheDocument();
+  });
+
+  it("starts with an empty checklist for a new activity", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <ActivityCard activity={stepActivity} onAnother={vi.fn()} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    await user.click(screen.getByRole("checkbox", { name: steps[0] }));
+    await user.click(screen.getByRole("button", { name: "I did it" }));
+    await user.click(screen.getByRole("button", { name: "Show me another" }));
+    rerender(
+      <ActivityCard
+        activity={{ ...stepActivity, id: "another", steps: ["One.", "Two."] }}
+        onAnother={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+
+    expect(screen.getByText("0 of 2 done")).toBeInTheDocument();
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).not.toBeChecked();
+    }
+  });
+
+  it("shows the tip only when there is one", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <ActivityCard activity={stepActivity} onAnother={vi.fn()} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    expect(screen.getByText("Tip:").parentElement).toHaveTextContent(
+      "Tip: Use a soft pencil.",
+    );
+    unmount();
+
+    render(
+      <ActivityCard
+        activity={{ ...stepActivity, tip: undefined }}
+        onAnother={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Let's do it" }));
+    expect(screen.queryByText("Tip:")).not.toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 
+import { StepChecklist, StepsPreview } from "@/components/ActivitySteps";
 import { CategoryArt } from "@/components/CategoryArt";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import {
@@ -21,6 +22,8 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { cardStatusReducer } from "@/lib/cardState";
+import { allStepsDone, toggleStep } from "@/lib/checklist";
+import { ENERGY_LABELS, PLACE_LABELS } from "@/lib/labels";
 import { formatStreakMessage } from "@/lib/streak";
 import {
   MINUTE_MS,
@@ -35,6 +38,11 @@ export { CATEGORY_LABELS };
 const ADD_TIME_MINUTES = 5;
 const CONFETTI_LIFETIME_MS = 1400;
 const DEFAULT_DONE_MESSAGE = "Nice! You did it.";
+
+const chipClasses =
+  "inline-flex items-center rounded-full bg-chip px-3 py-1 text-sm font-medium text-ink";
+/** An outline, so it never hides the focus ring. */
+const readyClasses = "outline-2 outline-offset-4 outline-primary";
 
 export interface ActivityCardProps {
   activity: Activity;
@@ -59,6 +67,8 @@ export function ActivityCard({
   const [status, dispatch] = useReducer(cardStatusReducer, "suggested");
   const [announcement, setAnnouncement] = useState("");
   const [doneMessage, setDoneMessage] = useState(DEFAULT_DONE_MESSAGE);
+  const [tickedSteps, setTickedSteps] = useState<number[]>([]);
+  const stepsDone = allStepsDone(tickedSteps, activity.steps.length);
   const countdown = useCountdown({ minutes: activity.minutes });
   const { addEntry } = useHistory();
   const { isSaved, toggleSaved } = useSavedActivities();
@@ -102,6 +112,7 @@ export function ActivityCard({
 
   function handleAccept() {
     countdown.start();
+    setTickedSteps([]);
     dispatch("accept");
     setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement(
@@ -180,11 +191,24 @@ export function ActivityCard({
   function handleAnother() {
     countdown.reset();
     dispatch("new");
+    setTickedSteps([]);
     setDoneMessage(DEFAULT_DONE_MESSAGE);
     setAnnouncement("");
     stopConfetti();
     onAnother();
   }
+
+  // Ticking every step only highlights this button; finishing stays a choice.
+  const finishButton = (
+    <button
+      type="button"
+      data-ready={stepsDone}
+      onClick={handleFinish}
+      className={`${solidButtonClasses} ${stepsDone ? readyClasses : ""}`}
+    >
+      {stepsDone ? <CheckIcon className="h-4 w-4" /> : null}I did it
+    </button>
+  );
 
   return (
     <article
@@ -218,6 +242,15 @@ export function ActivityCard({
       <p className="text-base leading-relaxed text-muted">
         {activity.description}
       </p>
+      <ul
+        role="list"
+        aria-label="Place and energy"
+        className="flex flex-wrap gap-2"
+      >
+        <li className={chipClasses}>{PLACE_LABELS[activity.place]}</li>
+        <li className={chipClasses}>{ENERGY_LABELS[activity.energy]}</li>
+      </ul>
+      {status === "suggested" ? <StepsPreview steps={activity.steps} /> : null}
 
       <p
         role="status"
@@ -260,91 +293,88 @@ export function ActivityCard({
         </div>
       ) : null}
 
-      {inProgress && !timeUp ? (
+      {inProgress ? (
         // aria-live="off" keeps the once-a-second time from being announced;
-        // the status region above handles start/pause/resume/time's up.
+        // the status region above handles start/pause/resume/time's up, and the
+        // checklist announces its own progress.
         <div
           aria-live="off"
           className="flex flex-col gap-6 border-t border-line pt-6"
         >
-          <div className="flex min-h-12 flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2 text-base font-semibold text-accent-ink">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full motion-reduce:animate-none ${
-                  countdown.isPaused ? "bg-muted" : "animate-pulse bg-primary"
-                }`}
-              />
-              {countdown.isPaused ? "Paused" : "In progress"}
-            </span>
-            <time
-              dateTime={formatIsoDuration(remainingMs)}
-              aria-label={`${formatSpokenTime(remainingMs)} remaining`}
-              className="font-mono text-5xl font-bold tracking-tight text-ink tabular-nums"
-            >
-              {formatTime(remainingMs)}
-            </time>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Time remaining"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress)}
-            aria-valuetext={`${formatSpokenTime(remainingMs)} remaining`}
-            className="h-2 w-full overflow-hidden rounded-full bg-surface/60"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear motion-reduce:transition-none"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          {timeUp ? (
+            <p className="text-base font-semibold text-ink">
+              Time&apos;s up! Did you do it?
+            </p>
+          ) : (
+            <>
+              <div className="flex min-h-12 flex-wrap items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2 text-base font-semibold text-accent-ink">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full motion-reduce:animate-none ${
+                      countdown.isPaused
+                        ? "bg-muted"
+                        : "animate-pulse bg-primary"
+                    }`}
+                  />
+                  {countdown.isPaused ? "Paused" : "In progress"}
+                </span>
+                <time
+                  dateTime={formatIsoDuration(remainingMs)}
+                  aria-label={`${formatSpokenTime(remainingMs)} remaining`}
+                  className="font-mono text-5xl font-bold tracking-tight text-ink tabular-nums"
+                >
+                  {formatTime(remainingMs)}
+                </time>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Time remaining"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progress)}
+                aria-valuetext={`${formatSpokenTime(remainingMs)} remaining`}
+                className="h-2 w-full overflow-hidden rounded-full bg-surface/60"
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-500 ease-linear motion-reduce:transition-none"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </>
+          )}
+          <StepChecklist
+            steps={activity.steps}
+            ticked={tickedSteps}
+            onToggle={(index) =>
+              setTickedSteps((current) => toggleStep(current, index))
+            }
+            tip={activity.tip}
+          />
           <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              onClick={countdown.isPaused ? handleResume : handlePause}
-              className={secondaryButtonClasses}
-            >
-              {countdown.isPaused ? "Resume" : "Pause"}
-            </button>
-            <button
-              type="button"
-              onClick={handleFinish}
-              className={solidButtonClasses}
-            >
-              I did it
-            </button>
-            <button
-              type="button"
-              onClick={handleCancel}
-              className={secondaryButtonClasses}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {timeUp ? (
-        <div className="flex flex-col gap-4 border-t border-line pt-6">
-          <p className="text-base font-semibold text-ink">
-            Time&apos;s up! Did you do it?
-          </p>
-          <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              onClick={handleFinish}
-              className={solidButtonClasses}
-            >
-              I did it
-            </button>
-            <button
-              type="button"
-              onClick={handleAddFiveMinutes}
-              className={secondaryButtonClasses}
-            >
-              Add 5 minutes
-            </button>
+            {timeUp ? (
+              <>
+                {finishButton}
+                <button
+                  type="button"
+                  onClick={handleAddFiveMinutes}
+                  className={secondaryButtonClasses}
+                >
+                  Add 5 minutes
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={countdown.isPaused ? handleResume : handlePause}
+                  className={secondaryButtonClasses}
+                >
+                  {countdown.isPaused ? "Resume" : "Pause"}
+                </button>
+                {finishButton}
+              </>
+            )}
             <button
               type="button"
               onClick={handleCancel}

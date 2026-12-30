@@ -78,7 +78,10 @@ describe("SavedScreen", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: first.title }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+    // Only rows in the saved list have a Remove button.
+    expect(
+      screen.queryByRole("button", { name: "Remove" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Back to saved" }),
     ).toBeInTheDocument();

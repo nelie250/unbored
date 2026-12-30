@@ -98,6 +98,10 @@ Do not add any other dependency without asking the developer first.
     `text-8xl`; `text-xs` is for the footer and notices only.
   - One `max-w-2xl` container for nav and content. Nav stays on one row; below
     `sm` the brand shows only its mark. The active link has a small underline.
+  - The activity card shows place and energy as small `bg-chip` chips. Its steps
+    are a closed `<details>` below `sm` and a plain list from `sm` up. In
+    progress they become a checklist; ticking them all outlines `I did it` but
+    never finishes the activity.
   - Pick shows each question as a solid tone panel (`.tone-card`) holding one
     compact bar of radio options. `Any` comes first and looks quietly selected
     by default; a real answer uses `primary`. Selection is styled with
