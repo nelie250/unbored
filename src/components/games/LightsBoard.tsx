@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
+import { pieceClasses, trayClasses } from "@/components/games/pieces";
 import { nextGridIndex } from "@/lib/games/grid";
 import {
   LIGHTS_LAYOUTS,
@@ -90,7 +91,7 @@ export function LightsBoard({
         role="grid"
         aria-label={`Windows, ${columns} by ${columns}`}
         aria-describedby={describedBy}
-        className="mx-2 flex flex-col gap-2 rounded-b-3xl border border-line bg-chip p-3 sm:gap-3 sm:p-4"
+        className={`mx-2 flex flex-col gap-2 rounded-b-3xl sm:gap-3 ${trayClasses}`}
       >
         {lines.map((row) => (
           <div key={row} role="row" className="flex gap-2 sm:gap-3">
@@ -111,7 +112,7 @@ export function LightsBoard({
                     onClick={() => onPress(index)}
                     onFocus={() => setActiveIndex(index)}
                     onKeyDown={(event) => handleKeyDown(event, index)}
-                    className={`relative flex aspect-square w-full cursor-pointer scroll-mt-20 items-center justify-center rounded-xl border border-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none ${
+                    className={`relative aspect-square w-full cursor-pointer scroll-mt-20 border border-muted ${pieceClasses} ${
                       on ? "bg-tone text-tone-ink" : "bg-canvas text-muted"
                     }`}
                   >

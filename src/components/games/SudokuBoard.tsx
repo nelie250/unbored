@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 
+import { pieceClasses, trayClasses } from "@/components/games/pieces";
 import { nextGridIndex } from "@/lib/games/grid";
 import {
   EMPTY,
@@ -8,9 +9,6 @@ import {
   lockReason,
   type SudokuGame,
 } from "@/lib/games/sudoku";
-
-const focusClasses =
-  "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none";
 
 interface SudokuBoardProps {
   game: SudokuGame;
@@ -78,7 +76,7 @@ export function SudokuBoard({
         role="grid"
         aria-label={`Sudoku, ${size} by ${size}`}
         aria-describedby={describedBy}
-        className="flex aspect-square flex-col gap-1 rounded-3xl border border-line bg-chip p-2"
+        className={`flex aspect-square flex-col gap-1 rounded-3xl ${trayClasses}`}
       >
         {lines.map((row) => (
           <div
@@ -114,7 +112,7 @@ export function SudokuBoard({
                       onSelect(index);
                     }}
                     onFocus={() => onSelect(index)}
-                    className={`relative flex h-full w-full cursor-pointer scroll-mt-20 items-center justify-center rounded-xl border border-muted text-2xl tabular-nums @md:text-4xl ${focusClasses} ${
+                    className={`relative h-full w-full cursor-pointer scroll-mt-20 border border-muted text-2xl tabular-nums @md:text-4xl ${pieceClasses} ${
                       lockReason(game, index) === null
                         ? "font-medium"
                         : "font-extrabold"
@@ -142,14 +140,14 @@ export function SudokuBoard({
           </div>
         ))}
       </div>
-      <div role="group" aria-label="Numbers" className="flex gap-1.5 sm:gap-2">
+      <div role="group" aria-label="Numbers" className="flex gap-2 sm:gap-3">
         {lines.map((line) => (
           <button
             key={line}
             type="button"
             aria-label={`Write ${line + 1}`}
             onClick={() => onNumber(line + 1)}
-            className={`flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-xl bg-primary text-2xl font-bold text-on-accent tabular-nums ${focusClasses}`}
+            className={`h-12 min-w-0 flex-1 cursor-pointer bg-primary text-2xl font-extrabold text-on-accent tabular-nums ${pieceClasses}`}
           >
             {line + 1}
           </button>

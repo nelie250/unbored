@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 
+import { pieceClasses, trayClasses } from "@/components/games/pieces";
 import { focusTargetClasses } from "@/components/ui";
 import type { WordScrambleGame } from "@/lib/games/word-scramble";
 
-const tileClasses =
-  "flex h-12 max-w-16 min-w-0 flex-1 items-center justify-center rounded-xl border border-line text-2xl font-extrabold uppercase sm:h-16 sm:text-3xl";
+/** As wide as the word allows; square from `sm` up, where there is room. */
+const tileClasses = `h-12 max-w-16 min-w-0 flex-1 border border-line text-2xl font-extrabold uppercase sm:aspect-square sm:h-auto sm:max-w-20 sm:text-4xl ${pieceClasses}`;
 
-const tileButtonClasses = `${tileClasses} cursor-pointer bg-tone text-tone-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none`;
+const tileButtonClasses = `${tileClasses} cursor-pointer bg-tone text-tone-ink`;
 
 interface WordScrambleBoardProps {
   game: WordScrambleGame;
@@ -73,7 +74,7 @@ export function WordScrambleBoard({
           aria-label={`Your answer, ${placed.length} of ${word.length} letters`}
           aria-describedby={describedBy}
           data-shake={wrongCount === 0 ? undefined : wrongCount % 2}
-          className="word-answer flex gap-1 rounded-3xl border border-line bg-chip p-2 sm:gap-2"
+          className={`word-answer flex justify-center gap-1 rounded-3xl sm:gap-2 ${trayClasses}`}
         >
           {order.map((_, slot) => {
             const id = placed.at(slot);
@@ -95,7 +96,7 @@ export function WordScrambleBoard({
         <div
           role="group"
           aria-label="Letters to use"
-          className="flex gap-1 p-2 sm:gap-2"
+          className="flex justify-center gap-1 p-2 sm:gap-2 sm:p-3"
         >
           {order.map((id) => {
             // A used tile stays as an empty button, so focus is not lost.

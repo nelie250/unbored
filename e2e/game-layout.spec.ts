@@ -64,6 +64,23 @@ async function boxOf(target: Locator) {
   return { ...box, right: box.x + box.width, bottom: box.y + box.height };
 }
 
+test("pieces stay big enough to tap on a phone on its side", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [path, level, piece] of [
+    ["/play/memory-match", /^Hard/, /^Card 1,/],
+    ["/play/mini-sudoku", /^6 by 6 Easy/, /^Row 1, column 1/],
+    ["/play/goodnight-windows", /^Hard/, /^Row 1, column 1/],
+  ] as const) {
+    await page.goto(path);
+    await page.getByRole("button", { name: level }).click();
+    const box = await boxOf(page.getByRole("button", { name: piece }));
+    expect(Math.min(box.width, box.height), path).toBeGreaterThanOrEqual(40);
+  }
+});
+
 for (const { width, height } of SCREENS) {
   test(`every board fits the screen at ${width}x${height}`, async ({
     page,
@@ -80,6 +97,15 @@ for (const { width, height } of SCREENS) {
       const board = page.getByLabel(name, { exact: true });
       await expect(board, where).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => window.scrollY), where).toBe(0);
+
+      // Reduced motion is on, so nothing on the page may be moving.
+      const moving = await page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(({ playState }) => playState === "running").length,
+      );
+      expect(moving, where).toBe(0);
 
       const box = await boxOf(board);
       const nav = await boxOf(page.getByRole("navigation", { name: "Main" }));

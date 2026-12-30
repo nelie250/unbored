@@ -8,6 +8,10 @@ import {
 
 import { CheckIcon, SparklesIcon } from "@/components/Icons";
 import { MemoryFace, memoryFaceTone } from "@/components/games/MemoryFace";
+import {
+  pieceFocusClasses,
+  pieceRadiusClasses,
+} from "@/components/games/pieces";
 import { nextGridIndex } from "@/lib/games/grid";
 import { MEMORY_LAYOUTS, cardLabel, type MemoryGame } from "@/lib/games/memory";
 
@@ -47,10 +51,10 @@ export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
       role="grid"
       aria-label="Memory cards"
       style={{ "--board-ratio": columns / rows } as CSSProperties}
-      className="game-board flex flex-col gap-1.5 sm:gap-3"
+      className="game-board flex flex-col gap-2 sm:gap-3"
     >
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} role="row" className="flex gap-1.5 sm:gap-3">
+        <div key={row} role="row" className="flex gap-2 sm:gap-3">
           {Array.from({ length: columns }, (_, column) => {
             const index = row * columns + column;
             const card = game.cards[index];
@@ -68,7 +72,7 @@ export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
                   onClick={() => onFlip(index)}
                   onFocus={() => setActiveIndex(index)}
                   onKeyDown={(event) => handleKeyDown(event, index)}
-                  className="memory-card block aspect-square w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none aria-disabled:cursor-default sm:rounded-2xl"
+                  className={`memory-card block aspect-square w-full cursor-pointer aria-disabled:cursor-default ${pieceRadiusClasses} ${pieceFocusClasses}`}
                 >
                   <span
                     aria-hidden="true"

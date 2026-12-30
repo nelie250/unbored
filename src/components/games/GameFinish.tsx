@@ -1,14 +1,9 @@
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { MoodFace } from "@/components/MoodFace";
 import { DailyResult } from "@/components/daily/DailyResult";
-import {
-  cardClasses,
-  focusTargetClasses,
-  secondaryButtonClasses,
-  solidButtonClasses,
-} from "@/components/ui";
+import { FinishCard } from "@/components/games/FinishCard";
+import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatResult, isFinished } from "@/lib/games/records";
 import { MIN_SOLVED_WORDS } from "@/lib/games/word-scramble";
@@ -62,49 +57,45 @@ function RoundFinish({
   extraActions,
 }: GameFinishProps) {
   const finished = isFinished(result);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
 
   return (
-    <section
-      aria-label={finished ? "Game finished" : "Round over"}
-      data-tone={tone}
-      className={`${cardClasses} mx-auto w-full max-w-2xl`}
+    <FinishCard
+      label={finished ? "Game finished" : "Round over"}
+      tone={tone}
+      heading={
+        <>
+          {finished ? "Nice!" : "Round over:"} {headline}
+        </>
+      }
+      focusOnMount
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={onPlayAgain}
+            className={solidButtonClasses}
+          >
+            Play again
+          </button>
+          {extraActions}
+          <Link href="/play" className={secondaryButtonClasses}>
+            Back to Play
+          </Link>
+        </>
+      }
     >
-      <MoodFace face="happy" className="face-pop h-16 w-16" />
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
-      >
-        {finished ? "Nice!" : "Round over:"} {headline}
-      </h2>
-      {details ? (
-        <p className="text-lg font-semibold text-ink">{details}</p>
-      ) : null}
-      <p className="text-base leading-relaxed text-ink">
-        {!finished
-          ? `Solve at least ${MIN_SOLVED_WORDS} words to finish`
-          : isNewBest || !best
-            ? `That is your best on ${level} so far.`
-            : `Your best on ${level}: ${formatResult(best)}.`}
-      </p>
-      <div className="flex flex-wrap gap-4">
-        <button
-          type="button"
-          onClick={onPlayAgain}
-          className={solidButtonClasses}
-        >
-          Play again
-        </button>
-        {extraActions}
-        <Link href="/play" className={secondaryButtonClasses}>
-          Back to Play
-        </Link>
+      <div className="flex flex-col gap-2">
+        {details ? (
+          <p className="text-lg font-semibold text-ink">{details}</p>
+        ) : null}
+        <p className="text-base leading-relaxed text-ink">
+          {!finished
+            ? `Solve at least ${MIN_SOLVED_WORDS} words to finish`
+            : isNewBest || !best
+              ? `That is your best on ${level} so far.`
+              : `Your best on ${level}: ${formatResult(best)}.`}
+        </p>
       </div>
-    </section>
+    </FinishCard>
   );
 }

@@ -209,6 +209,8 @@ interface Activity {
 - Boards use `.game-board`: as large as the page and the room under the header
   allow, at most 640px, and square where the game is. If the header changes
   height, update `--board-top` in `GameLayout`.
+- Pieces and trays share the radius, padding and focus ring in
+  `src/components/games/pieces.ts`, and every game ends in a `FinishCard`.
 - Original names and designs only. Draw with the app's own icons and colours.
 - No new dependencies.
 - Deal or generate after a press, never while rendering (server and client must

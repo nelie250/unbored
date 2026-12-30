@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 
+import { pieceClasses, trayClasses } from "@/components/games/pieces";
 import {
   SPACE,
   TILE_SLIDE_LAYOUTS,
@@ -72,7 +73,7 @@ export function TileSlideBoard({
       aria-label={`Board, ${columns} by ${columns}`}
       aria-describedby={describedBy}
       onKeyDown={handleKeyDown}
-      className={`game-board grid touch-manipulation gap-2 rounded-3xl border border-line bg-chip p-2 ${
+      className={`game-board grid touch-manipulation gap-2 rounded-3xl ${trayClasses} ${
         columns === 3 ? "grid-cols-3" : "grid-cols-4"
       }`}
     >
@@ -99,7 +100,7 @@ export function TileSlideBoard({
               aria-label={tileLabel(game, tile)}
               aria-disabled={movable ? undefined : true}
               onClick={() => onTile(tile)}
-              className="slide-tile flex h-full w-full cursor-pointer items-center justify-center rounded-2xl border border-line bg-tone text-3xl font-extrabold text-tone-ink tabular-nums focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none aria-disabled:cursor-default @md:text-5xl"
+              className={`slide-tile h-full w-full cursor-pointer border border-line bg-tone text-3xl font-extrabold text-tone-ink tabular-nums aria-disabled:cursor-default @md:text-5xl ${pieceClasses}`}
             >
               {tile}
             </button>
