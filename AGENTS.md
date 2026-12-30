@@ -39,6 +39,8 @@ Do not add any other dependency without asking the developer first.
    - `npm run lint`
    - `npm run test` (once tests exist)
    - `npm run build`
+   - `npm run test:e2e` when a user-facing flow, the service worker or the layout
+     changes (it makes its own build)
      All must pass. Fix problems before committing.
 4. Make **one git commit per step**, using Conventional Commits
    (e.g. `feat: add activity picker logic`, `test: ...`, `chore: ...`).

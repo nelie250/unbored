@@ -27,7 +27,7 @@ There are 130 activities so far, all free or low-cost, across seven categories: 
 
 - [Next.js](https://nextjs.org) (App Router), React and TypeScript
 - Tailwind CSS
-- Vitest and React Testing Library
+- Vitest and React Testing Library, plus Playwright for tests in a real browser
 - A service worker for offline use, and `localStorage` for saved data
 
 There is no backend.
@@ -52,12 +52,15 @@ npm run build
 npm start
 ```
 
-| Command              | What it does                    |
-| -------------------- | ------------------------------- |
-| `npm test`           | Run all the tests once          |
-| `npm run test:watch` | Run the tests again as you edit |
-| `npm run lint`       | Check the code with ESLint      |
-| `npm run format`     | Format the code with Prettier   |
+| Command              | What it does                                |
+| -------------------- | ------------------------------------------- |
+| `npm test`           | Run all the tests once                      |
+| `npm run test:watch` | Run the tests again as you edit             |
+| `npm run test:e2e`   | Build the app and test it in a real browser |
+| `npm run lint`       | Check the code with ESLint                  |
+| `npm run format`     | Format the code with Prettier               |
+
+Before the first `npm run test:e2e`, run `npx playwright install chromium` once.
 
 ## Code layout
 
@@ -68,6 +71,7 @@ npm start
 | `src/hooks`      | React hooks for the timer, history and saved activities                        |
 | `src/lib`        | The main logic, such as picking, streaks and storage, kept separate from React |
 | `src/data`       | The list of activities                                                         |
+| `e2e`            | Playwright tests of the main flows                                             |
 | `src/types`      | Shared TypeScript types                                                        |
 
 To add an activity, add an entry to `src/data/activities.ts` and run `npm test`. The tests check that every activity is valid and has its own ID.
