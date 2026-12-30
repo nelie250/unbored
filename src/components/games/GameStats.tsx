@@ -50,7 +50,7 @@ export function GameStats({ elapsedMs, counts, onRestart }: GameStatsProps) {
       <button
         type="button"
         onClick={onRestart}
-        className="inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-chip text-base font-semibold text-ink hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none sm:h-12 sm:px-6"
+        className="inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-muted bg-chip text-base font-semibold text-ink hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none sm:h-12 sm:px-6"
       >
         <RestartIcon className="h-5 w-5 sm:h-4 sm:w-4" />
         <span className="sr-only sm:not-sr-only">Restart</span>

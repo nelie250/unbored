@@ -1,0 +1,262 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { measureControls, type Measured } from "./measure";
+
+/** WCAG 1.4.11: controls and focus rings against what is around them. */
+const MIN_CONTRAST = 3;
+const MIN_TARGET = 44;
+
+const DAILY = JSON.stringify({
+  completed: {
+    "2026-12-31": {
+      game: "goodnightWindows",
+      level: "medium",
+      result: { moves: 7, par: 6, hints: 0, timeMs: 83_000 },
+    },
+  },
+});
+
+const HISTORY = JSON.stringify([
+  {
+    id: "one",
+    activityId: "word-scramble",
+    completedAt: "2026-12-31T08:00:00.000Z",
+    minutesSpent: 5,
+    finishedEarly: false,
+    play: {
+      game: "wordScramble",
+      level: "medium",
+      result: { solved: 10, hints: 3, timeMs: 300_000 },
+    },
+  },
+  {
+    id: "two",
+    activityId: "learn-a-folk-dance",
+    completedAt: "2026-12-30T08:00:00.000Z",
+    minutesSpent: 120,
+    finishedEarly: true,
+  },
+]);
+
+/** A page, and the buttons to press there to reach what is checked. */
+type View = readonly [path: string, ...press: RegExp[]];
+
+const VIEWS: readonly View[] = [
+  ["/"],
+  ["/", /^Surprise me/],
+  ["/", /^Surprise me/, /^Let's do it/],
+  ["/pick"],
+  ["/pick?mood=tired&time=15&social=alone&budget=free"],
+  ["/play"],
+  ["/play/mini-sudoku"],
+  ["/play/mini-sudoku", /^6 by 6 Easy/],
+  ["/play/tile-slide", /^Easy/],
+  ["/play/memory-match", /^Hard/],
+  ["/play/goodnight-windows", /^Hard/],
+  ["/play/word-scramble", /^Hard/],
+  ["/daily"],
+  ["/saved"],
+  ["/history"],
+  ["/history", /^Clear history/],
+  ["/unwind"],
+];
+
+/** Gives every run the same day, saved data and random picks. */
+async function prepare(page: Page) {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.addInitScript(
+    ([daily, history]) => {
+      // The first activity, which is not a game.
+      Math.random = () => 0.003;
+      localStorage.setItem("unbored:v1:daily", daily);
+      localStorage.setItem("unbored:v1:history", history);
+      localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');
+    },
+    [DAILY, HISTORY],
+  );
+}
+
+async function open(page: Page, [path, ...press]: View) {
+  await page.goto(path);
+  for (const name of press) {
+    await page.getByRole("button", { name }).first().click();
+  }
+}
+
+const describeView = ([path, ...press]: View) =>
+  [path, ...press.map((name) => name.source)].join(" > ");
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`buttons and focus rings stand out in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await prepare(page);
+
+    const isRingClear = ({ ring, bestBand, bands }: Measured) =>
+      ring >= MIN_CONTRAST ||
+      // A two-tone ring shows on anything one of its bands stands out from.
+      (bestBand >= MIN_CONTRAST && bands >= MIN_CONTRAST);
+
+    const problems: string[] = [];
+    for (const view of VIEWS) {
+      await open(page, view);
+      // An open dialog is the only thing that can be used.
+      const hasDialog = (await page.getByRole("dialog").count()) > 0;
+      const scope = hasDialog ? "[role=dialog] " : "";
+      const all = await measureControls(
+        page,
+        `${scope}:is(a[href], button, input, summary)`,
+      );
+      expect(all.length, describeView(view)).toBeGreaterThan(1);
+      problems.push(
+        ...all
+          .filter((control) => !isRingClear(control))
+          .map(
+            ({ name, ring }) =>
+              `${describeView(view)}: ring of "${name}" ${ring.toFixed(2)}`,
+          ),
+      );
+      // On phones the way back is a plain link, without an edge.
+      const secondary = await measureControls(
+        page,
+        `${scope}:is(a, button):is(.border.bg-chip, .sm\\:border.sm\\:bg-chip)`,
+      );
+      problems.push(
+        ...secondary
+          .filter(({ edge, border }) => border > 1 && edge < MIN_CONTRAST)
+          .map(
+            ({ name, edge }) =>
+              `${describeView(view)}: edge of "${name}" ${edge.toFixed(2)}`,
+          ),
+      );
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", async ({
+  page,
+}) => {
+  test.slow();
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await prepare(page);
+
+  for (const view of VIEWS) {
+    await open(page, view);
+    const { sideways, cut } = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      const problems = new Set<string>();
+      const texts = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      while (texts.nextNode()) {
+        const parent = texts.currentNode.parentElement;
+        const text = texts.currentNode.textContent?.trim();
+        if (
+          !text ||
+          !parent?.checkVisibility() ||
+          // Text for screen readers, and the skip link, are hidden on purpose.
+          parent.closest(".sr-only, [href='#main']")
+        ) {
+          continue;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(texts.currentNode);
+        const box = range.getBoundingClientRect();
+        if (box.left < -0.5 || box.right > width + 0.5) {
+          problems.add(`off the screen: ${text}`);
+        }
+        for (
+          let around: Element | null = parent;
+          around && around !== document.body;
+          around = around.parentElement
+        ) {
+          if (getComputedStyle(around).overflowX === "visible") {
+            continue;
+          }
+          const frame = around.getBoundingClientRect();
+          if (
+            box.left < frame.left - 0.5 ||
+            box.right > frame.right + 0.5 ||
+            box.top < frame.top - 0.5 ||
+            box.bottom > frame.bottom + 0.5
+          ) {
+            problems.add(`cut off: ${text}`);
+          }
+        }
+      }
+      const dialog = document.querySelector("[role=dialog]");
+      for (const control of (dialog ?? document).querySelectorAll(
+        "a, button, summary",
+      )) {
+        control.scrollIntoView({ block: "center", behavior: "instant" });
+        const box = control.getBoundingClientRect();
+        if (!control.checkVisibility() || control.matches("[href='#main']")) {
+          continue;
+        }
+        const name = control.getAttribute("aria-label") ?? control.textContent;
+        if (box.left < -0.5 || box.right > width + 0.5) {
+          problems.add(`off the screen: ${name}`);
+        }
+        if (box.top < -0.5 || box.bottom > window.innerHeight + 0.5) {
+          problems.add(`cannot be scrolled to: ${name}`);
+        }
+        if (control.scrollWidth > control.clientWidth + 1) {
+          problems.add(`too small for its text: ${name}`);
+        }
+      }
+      return {
+        sideways: document.documentElement.scrollWidth - width,
+        cut: [...problems],
+      };
+    });
+    expect(cut, describeView(view)).toEqual([]);
+    expect(sideways, describeView(view)).toBeLessThanOrEqual(0);
+  }
+});
+
+test("buttons and links are big enough to tap on a phone", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await prepare(page);
+
+  // Words of 7 and 8 letters do not fit in one row at 44px each. Their tiles
+  // stay 48px tall and well above the 24px that WCAG 2.2 AA asks for.
+  const isLetter = (name: string) => /^Letter [A-Z]/.test(name);
+  const minLetterWidth = 34;
+
+  const small: string[] = [];
+  for (const view of VIEWS) {
+    await open(page, view);
+    const found = await page.evaluate(() => {
+      const controls = document.querySelectorAll<HTMLElement>(
+        "a[href], button, summary, label",
+      );
+      return [...controls]
+        .filter((control) => control.checkVisibility())
+        .map((control) => {
+          const { width, height } = control.getBoundingClientRect();
+          const name = control.getAttribute("aria-label") ?? control.innerText;
+          return { name, width, height };
+        });
+    });
+    small.push(
+      ...found
+        .filter(
+          ({ name, width, height }) =>
+            height < MIN_TARGET ||
+            width < (isLetter(name) ? minLetterWidth : MIN_TARGET),
+        )
+        .map(
+          ({ name, width, height }) =>
+            `${describeView(view)}: "${name}" ${width.toFixed(1)} x ${height.toFixed(1)}`,
+        ),
+    );
+  }
+  expect(small).toEqual([]);
+});

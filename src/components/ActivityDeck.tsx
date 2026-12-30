@@ -41,7 +41,7 @@ export function ActivityDeck() {
         <div
           key={card.category}
           data-tone={card.category}
-          className={`deck-card tone-card -mx-1 flex h-48 w-28 shrink-0 flex-col justify-between rounded-3xl bg-tone p-3 shadow-card transition-transform duration-200 hover:-translate-y-2 motion-reduce:transition-none sm:h-64 sm:w-48 sm:p-6 ${card.className}`}
+          className={`deck-card tone-card -mx-1 flex h-48 w-28 min-w-0 flex-col justify-between rounded-3xl bg-tone p-3 shadow-card transition-transform duration-200 hover:-translate-y-2 motion-reduce:transition-none sm:h-64 sm:w-48 sm:p-6 ${card.className}`}
           style={{ "--fan-from": card.fanFrom } as CSSProperties}
         >
           <span className="text-sm font-medium text-muted">

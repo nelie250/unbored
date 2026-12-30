@@ -9,7 +9,7 @@ import { levelLabel } from "@/lib/games/play";
 
 /** A plain link on phones, where space is short, and a button from `sm` up. */
 const backClasses =
-  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-base font-semibold text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none sm:min-h-12 sm:gap-2 sm:rounded-full sm:border sm:border-line sm:bg-chip sm:px-6 sm:hover:bg-surface/60";
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-base font-semibold text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none sm:min-h-12 sm:gap-2 sm:rounded-full sm:border sm:border-muted sm:bg-chip sm:px-6 sm:hover:bg-surface/60";
 
 /**
  * The way back and the title, shared by every game, on one line on phones. In

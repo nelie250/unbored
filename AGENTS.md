@@ -100,7 +100,11 @@ Do not add any other dependency without asking the developer first.
     picture.
   - Entrances: pages rise, the Home deck fans out, a new activity flips over and
     the Home face pops. They run once and fill backwards only.
-  - Hairline 1px `border-line` borders only; focus rings stay visible.
+  - Borders are 1px. Panels and cards use `border-line`; secondary buttons use
+    `border-muted`, because a control's edge needs 3:1 against what is around it.
+  - Focus rings need 3:1 too. Where one ring cannot manage that, use two bands,
+    one light and one dark. `e2e/accessibility.spec.ts` measures both in each
+    theme, plus 320px reflow and 44px touch targets.
   - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
     `text-8xl`; `text-xs` is for the footer, notices and
     tab labels only.

@@ -114,6 +114,8 @@ function Question<T extends string | number>({
         {choices.map((choice) => {
           // Styled with :checked, so a tap shows even before the page's
           // JavaScript is ready. A real answer is solid; "Any" stays quiet.
+          // The focus ring is light outside and dark inside, because it has to
+          // show on both, and inset, because the options touch each other.
           const checkedClasses =
             choice.value === undefined
               ? "peer-checked:bg-surface peer-checked:text-ink"
@@ -129,7 +131,7 @@ function Question<T extends string | number>({
                 className="peer sr-only"
               />
               <span
-                className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 px-1 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:font-semibold peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:outline-none peer-not-checked:hover:text-ink motion-reduce:transition-none ${checkedClasses} ${choice.face ? "rounded-2xl py-2" : "rounded-full"}`}
+                className={`flex min-h-11 w-full flex-col items-center justify-center gap-1 px-1 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none ${checkedClasses} ${choice.face ? "rounded-2xl py-2" : "rounded-full"}`}
               >
                 {choice.face ? (
                   <MoodFace
