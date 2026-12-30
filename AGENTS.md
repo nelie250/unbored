@@ -44,7 +44,9 @@ Do not add any other dependency without asking the developer first.
      All must pass. Fix problems before committing.
 4. Make **one git commit per step**, using Conventional Commits
    (e.g. `feat: add activity picker logic`, `test: ...`, `chore: ...`).
-5. Never push. The developer pushes after testing.
+5. All work happens on the `dev` branch. Never push, and never merge to `main`: the
+   developer pushes after testing, and merges `dev` into `main` through a pull
+   request when a feature is finished. Each production deploy costs Netlify credits.
 6. After committing, summarise: files changed, how to test it manually, and the
    next step. Then wait.
 7. Do not rewrite or reformat files unrelated to the current step.
