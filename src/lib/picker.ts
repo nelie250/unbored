@@ -1,7 +1,9 @@
 import type {
   Activity,
   Budget,
+  Energy,
   Mood,
+  Place,
   Social,
   TimeSlot,
 } from "@/types/activity";
@@ -18,6 +20,10 @@ export interface PickerFilters {
   social?: Social;
   /** "free" matches free activities only; "low" allows free or low-cost. */
   budget?: Budget;
+  /** "home" and "outside" also accept activities marked "anywhere". */
+  place?: Place;
+  /** The most effort wanted: "medium" also accepts "low", "high" accepts all. */
+  energy?: Energy;
 }
 
 export interface PickOptions {
@@ -41,6 +47,15 @@ function matchesSocial(activitySocial: Social, wanted: Social): boolean {
   return activitySocial === wanted || activitySocial === "either";
 }
 
+function matchesPlace(activityPlace: Place, wanted: Place): boolean {
+  if (wanted === "anywhere") {
+    return true;
+  }
+  return activityPlace === wanted || activityPlace === "anywhere";
+}
+
+const ENERGY_LEVEL: Record<Energy, number> = { low: 0, medium: 1, high: 2 };
+
 /** Pure filter: returns the activities that fit every given preference. */
 export function filterActivities(
   activities: readonly Activity[],
@@ -62,6 +77,18 @@ export function filterActivities(
     if (filters.budget === "free" && activity.budget !== "free") {
       return false;
     }
+    if (
+      filters.place !== undefined &&
+      !matchesPlace(activity.place, filters.place)
+    ) {
+      return false;
+    }
+    if (
+      filters.energy !== undefined &&
+      ENERGY_LEVEL[activity.energy] > ENERGY_LEVEL[filters.energy]
+    ) {
+      return false;
+    }
     return true;
   });
 }
@@ -70,7 +97,14 @@ export function filterActivities(
  * Time is relaxed before mood so a chosen mood (for example "lonely", which
  * leans on connect activities) keeps its activities for longer.
  */
-const RELAX_ORDER = ["budget", "social", "time", "mood"] as const;
+const RELAX_ORDER = [
+  "energy",
+  "place",
+  "budget",
+  "social",
+  "time",
+  "mood",
+] as const;
 
 /** Filter levels tried in order, from strictest to no filters at all. */
 function fallbackLevels(filters: PickerFilters): PickerFilters[] {
@@ -111,7 +145,7 @@ function pickRandom<T>(items: readonly T[], random: () => number): T {
  * - If every matching activity was shown recently, repeats a matching one
  *   rather than ignoring the user's preferences.
  * - If nothing matches, relaxes filters one at a time in this order:
- *   budget, social, time, mood. The last level uses all activities.
+ *   energy, place, budget, social, time, mood. The last level uses all activities.
  * - Returns null only when `activities` is empty.
  */
 export function pickActivity(

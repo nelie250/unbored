@@ -12,7 +12,12 @@ import {
   type Activity,
 } from "@/types/activity";
 
-const MIN_ACTIVITY_COUNT = 30;
+const MIN_ACTIVITY_COUNT = 120;
+const MIN_PER_MOOD = 15;
+const MIN_PER_CATEGORY = 12;
+const MIN_PER_TIME_SLOT = 10;
+/** Share of meaningful words two titles may have in common. */
+const MAX_TITLE_SIMILARITY = 0.5;
 const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_TITLE_LENGTH = 60;
 const MIN_STEPS = 2;
@@ -69,6 +74,47 @@ function countSentences(text: string): number {
     .split(/[.!?]+/)
     .map((part) => part.trim())
     .filter((part) => part.length > 0).length;
+}
+
+const FILLER_WORDS = new Set(
+  "a an and at for from in into is it of on one or some someone the to with you your".split(
+    " ",
+  ),
+);
+
+/** Lowercases, drops punctuation and filler words, and trims plural endings. */
+function titleWords(title: string): Set<string> {
+  const words = title
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length > 0 && !FILLER_WORDS.has(word))
+    .map((word) => (word.length > 3 ? word.replace(/s$/, "") : word));
+  return new Set(words);
+}
+
+/** Shared words divided by all words: 0 is unrelated, 1 is the same title. */
+function titleSimilarity(a: string, b: string): number {
+  const wordsA = titleWords(a);
+  const wordsB = titleWords(b);
+  const all = new Set([...wordsA, ...wordsB]);
+  const shared = [...wordsA].filter((word) => wordsB.has(word));
+  return all.size === 0 ? 1 : shared.length / all.size;
+}
+
+/** Returns the values used by fewer than `minimum` activities. */
+function underused<T>(
+  values: readonly T[],
+  minimum: number,
+  uses: (activity: Activity, value: T) => boolean,
+): string[] {
+  return values
+    .map((value) => ({
+      value,
+      count: activities.filter((activity) => uses(activity, value)).length,
+    }))
+    .filter(({ count }) => count < minimum)
+    .map(({ value, count }) => `${value}: ${count}`);
 }
 
 /** Returns a list of human-readable problems; an empty list means valid. */
@@ -169,7 +215,7 @@ function validateActivity(activity: Activity): string[] {
   return problems;
 }
 
-describe("starter activities", () => {
+describe("activities", () => {
   it(`contains at least ${MIN_ACTIVITY_COUNT} activities`, () => {
     expect(activities.length).toBeGreaterThanOrEqual(MIN_ACTIVITY_COUNT);
   });
@@ -201,16 +247,72 @@ describe("starter activities", () => {
     expect(invalid).toEqual([]);
   });
 
-  it("covers every category", () => {
-    const used = new Set(activities.map((activity) => activity.category));
-    expect([...CATEGORIES].filter((category) => !used.has(category))).toEqual(
+  it("has no two titles that are too similar", () => {
+    const similar = activities.flatMap((first, index) =>
+      activities
+        .slice(index + 1)
+        .filter(
+          (second) =>
+            titleSimilarity(first.title, second.title) >= MAX_TITLE_SIMILARITY,
+        )
+        .map((second) => `${first.title} / ${second.title}`),
+    );
+    expect(similar).toEqual([]);
+  });
+
+  it("spots near-duplicate titles", () => {
+    expect(
+      titleSimilarity("Call a family member", "Call your family members!"),
+    ).toBe(1);
+    expect(titleSimilarity("Build a blanket fort", "Text a friend")).toBe(0);
+  });
+
+  it(`has at least ${MIN_PER_CATEGORY} activities per category`, () => {
+    expect(
+      underused(
+        CATEGORIES,
+        MIN_PER_CATEGORY,
+        (a, value) => a.category === value,
+      ),
+    ).toEqual([]);
+  });
+
+  it(`has at least ${MIN_PER_MOOD} activities per mood`, () => {
+    expect(
+      underused(MOODS, MIN_PER_MOOD, (a, value) => a.moods.includes(value)),
+    ).toEqual([]);
+  });
+
+  // Exact durations, which is stricter than "fits within the slot".
+  it(`has at least ${MIN_PER_TIME_SLOT} activities per time slot`, () => {
+    expect(
+      underused(
+        TIME_SLOTS,
+        MIN_PER_TIME_SLOT,
+        (a, value) => a.minutes === value,
+      ),
+    ).toEqual([]);
+  });
+
+  it("uses every place and energy level", () => {
+    expect(underused(PLACES, 1, (a, value) => a.place === value)).toEqual([]);
+    expect(underused(ENERGIES, 1, (a, value) => a.energy === value)).toEqual(
       [],
     );
   });
 
-  it("covers every mood", () => {
-    const used = new Set(activities.flatMap((activity) => activity.moods));
-    expect([...MOODS].filter((mood) => !used.has(mood))).toEqual([]);
+  it("is mostly free", () => {
+    const free = activities.filter((activity) => activity.budget === "free");
+    expect(free.length * 2).toBeGreaterThan(activities.length);
+  });
+
+  it("keeps tired activities restful", () => {
+    const tired = activities.filter((a) => a.moods.includes("tired"));
+    const low = tired.filter((a) => a.energy === "low");
+    expect(tired.filter((a) => a.energy === "high").map((a) => a.id)).toEqual(
+      [],
+    );
+    expect(low.length * 2).toBeGreaterThan(tired.length);
   });
 
   it("prefers connect activities for the lonely mood", () => {

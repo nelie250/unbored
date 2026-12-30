@@ -147,6 +147,17 @@ interface Activity {
   family, join a group) over solo ones.
 - Never rename or remove an existing activity id: saved items and history store
   these ids.
+- Concrete and doable right now: "Write down three things you'd teach a younger
+  you", not "Be creative".
+- Possible for most people with ordinary things at home.
+- No factual claims that could be wrong: no "fun facts", quotes or proverbs typed
+  from memory.
+- Low-energy and tired options are restful, not chores. Tired activities are never
+  high energy.
+- No duplicates or near-duplicates.
+- Keep the set balanced (checked in `src/data/activities.test.ts`): at least 15
+  activities per mood, 12 per category and 10 per time slot; every place and
+  energy level used; lonely mostly `connect`; most activities free.
 - Write in plain, warm English.
 
 ## Phase 1 plan

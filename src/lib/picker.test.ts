@@ -126,6 +126,41 @@ describe("filterActivities", () => {
     );
   });
 
+  it("filters by place and always accepts anywhere", () => {
+    const places = [
+      makeActivity("home", { place: "home" }),
+      makeActivity("outside", { place: "outside" }),
+      makeActivity("anywhere", { place: "anywhere" }),
+    ];
+    expect(ids(filterActivities(places, { place: "home" }))).toEqual([
+      "home",
+      "anywhere",
+    ]);
+    expect(ids(filterActivities(places, { place: "outside" }))).toEqual([
+      "outside",
+      "anywhere",
+    ]);
+    expect(ids(filterActivities(places, { place: "anywhere" }))).toEqual(
+      ids(places),
+    );
+  });
+
+  it("treats energy as the most effort wanted", () => {
+    const energies = [
+      makeActivity("low", { energy: "low" }),
+      makeActivity("medium", { energy: "medium" }),
+      makeActivity("high", { energy: "high" }),
+    ];
+    expect(ids(filterActivities(energies, { energy: "low" }))).toEqual(["low"]);
+    expect(ids(filterActivities(energies, { energy: "medium" }))).toEqual([
+      "low",
+      "medium",
+    ]);
+    expect(ids(filterActivities(energies, { energy: "high" }))).toEqual(
+      ids(energies),
+    );
+  });
+
   it("combines all filters", () => {
     expect(
       ids(
@@ -264,6 +299,23 @@ describe("pickActivity", () => {
 
     expect(picked?.activity.id).toBe("bored-one");
     expect(picked?.relaxed).toBe(false);
+  });
+
+  it("relaxes energy first, then place, before the other filters", () => {
+    const highEnergy = makeActivity("high-energy", { energy: "high" });
+    const outside = makeActivity("outside", { place: "outside" });
+    const lowCost = makeActivity("low-cost", { budget: "low" });
+    const options = {
+      filters: { place: "home", energy: "low", budget: "free" },
+      random: fixedRandom(0),
+    } as const;
+
+    expect(
+      pickActivity([lowCost, outside, highEnergy], options)?.activity.id,
+    ).toBe("high-energy");
+    const picked = pickActivity([lowCost, outside], options);
+    expect(picked?.activity.id).toBe("outside");
+    expect(picked?.relaxed).toBe(true);
   });
 
   it("relaxes the budget first when nothing matches the filters", () => {
