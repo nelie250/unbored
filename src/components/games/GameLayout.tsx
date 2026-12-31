@@ -55,7 +55,7 @@ export function GameLayout({
 
 interface GameTableProps {
   board: ReactNode;
-  /** Messages and buttons, for the games that have them. */
+  /** Buttons, for the games that have them. */
   controls?: ReactNode;
   /** How to play. */
   help: ReactNode;
@@ -82,7 +82,7 @@ export function GameTable({
   const [helpOpen, setHelpOpen] = useState(false);
 
   return (
-    <div className="mx-auto flex w-full max-w-160 flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-160 flex-col gap-(--game-gap)">
       {board}
       {controls}
       {/* The daily puzzle has no best result: everyone plays it once. */}

@@ -25,7 +25,7 @@ export function GameHeader({ title, children }: GameHeaderProps) {
   const daily = useDailyPuzzle();
 
   return (
-    <header className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
+    <header className="flex flex-col gap-[calc(var(--game-gap)/2)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-3">
           <Link href="/play" aria-label="Back to Play" className={backClasses}>

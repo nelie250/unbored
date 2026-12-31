@@ -160,3 +160,137 @@ for (const { width, height } of SCREENS) {
     }
   });
 }
+
+/** Every game at every level, and the daily puzzle on each day of a week. */
+const PHONE_GAMES = [
+  ...[
+    { path: "/play/memory-match", levels: ["Easy", "Medium", "Hard"] },
+    { path: "/play/word-scramble", levels: ["Easy", "Medium", "Hard"] },
+    { path: "/play/tile-slide", levels: ["Easy", "Normal"] },
+    {
+      path: "/play/mini-sudoku",
+      levels: ["4 by 4 Easy", "4 by 4 Harder", "6 by 6 Easy", "6 by 6 Harder"],
+    },
+    { path: "/play/goodnight-windows", levels: ["Easy", "Medium", "Hard"] },
+  ].map((game) => ({ ...game, day: 31 })),
+  ...[25, 26, 27, 28, 29, 30, 31].map((day) => ({
+    path: "/daily",
+    levels: [null],
+    day,
+  })),
+];
+
+for (const badge of [false, true]) {
+  test(`every control is above the tab bar at 360x740${badge ? " with Netlify's badge" : ""}`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    for (const { path, levels, day } of PHONE_GAMES) {
+      await page.clock.setFixedTime(new Date(2026, 11, day, 12));
+      await page.goto(path);
+      if (badge) {
+        await page.evaluate(() => {
+          const frame = document.createElement("div");
+          frame.id = "nl-badge-frame";
+          document.body.append(frame);
+        });
+      }
+      const main = page.getByRole("main");
+      await expect(main.getByRole("button").nth(5)).toBeVisible();
+
+      for (const level of levels) {
+        if (level !== null) {
+          await main.getByRole("button", { name: level, exact: true }).click();
+          await expect(
+            main.getByRole("button", { name: level, exact: true }),
+          ).toHaveAttribute("aria-pressed", "true");
+        }
+        const where = `${path} ${level ?? `on day ${day}`}`;
+
+        /** Where every button is, except the folded help under the game. */
+        const controls = () =>
+          main.getByRole("button").evaluateAll((buttons) =>
+            buttons
+              .filter((button) => button.textContent !== "How to play")
+              .map((button) => {
+                const box = button.getBoundingClientRect();
+                return { top: box.top, bottom: box.bottom };
+              }),
+          );
+        const checkFit = async (when: string) => {
+          const nav = await boxOf(
+            page.getByRole("navigation", { name: "Main" }),
+          );
+          const boxes = await controls();
+          expect(boxes.length, when).toBeGreaterThan(5);
+          expect(await page.evaluate(() => window.scrollY), when).toBe(0);
+          expect(
+            Math.min(...boxes.map(({ top }) => top)),
+            when,
+          ).toBeGreaterThanOrEqual(0);
+          expect(
+            Math.max(...boxes.map(({ bottom }) => bottom)),
+            when,
+          ).toBeLessThanOrEqual(nav.y);
+          return boxes;
+        };
+        const before = await checkFit(where);
+
+        // A message is on the screen too, and moves or covers no control.
+        const hint = main.getByRole("button", {
+          name: /^(Hint|Reveal next letter)/,
+        });
+        if ((await hint.count()) > 0) {
+          await hint.click();
+          const message = main.getByText(/^(Hint: |Letter 1 is )/);
+          await expect(message, where).toBeInViewport({ ratio: 1 });
+          const after = await checkFit(`${where} with a message`);
+          // Word Scramble's letter moves up to the answer; the last buttons stay.
+          expect(after.slice(-3), where).toEqual(before.slice(-3));
+          const box = await boxOf(message);
+          const covered = await main.getByRole("button").evaluateAll(
+            (buttons, { x, y, right, bottom }) =>
+              buttons.filter((button) => {
+                const other = button.getBoundingClientRect();
+                return (
+                  other.left < right - 1 &&
+                  other.right > x + 1 &&
+                  other.top < bottom - 1 &&
+                  other.bottom > y + 1
+                );
+              }).length,
+            box,
+          );
+          expect(covered, where).toBe(0);
+          await main.getByRole("button", { name: "Restart" }).click();
+        }
+      }
+    }
+  });
+}
+
+test("Word Scramble's messages never move its buttons on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/play/word-scramble");
+  await page.getByRole("button", { name: "Hard", exact: true }).click();
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  const { y } = await boxOf(skip);
+  // The last message goes with the board after a moment, so everything is
+  // measured inside the page.
+  const tops = await skip.evaluate(async (button) => {
+    const found: number[] = [];
+    for (let word = 0; word < 10; word++) {
+      (button as HTMLButtonElement).click();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      found.push(button.getBoundingClientRect().y);
+    }
+    return found;
+  });
+  expect(tops).toEqual(Array(10).fill(y));
+});

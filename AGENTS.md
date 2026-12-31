@@ -208,8 +208,12 @@ and finish).
 - Every game works with a keyboard and with touch, from 360px wide.
 - The whole board is on the screen as soon as it is dealt, above the tab bar on
   phones (`e2e/game-layout.spec.ts`: 360x740, 768x1024 and 1440x900). `GameTable`
-  is one centred column: the board, messages and buttons, the best result, and a
-  folded "How to play".
+  is one centred column: the board, its buttons, the best result, and a folded
+  "How to play".
+- At 360x740 every piece and button of a game is above the tab bar without
+  scrolling, also with Netlify's badge. Never keep an empty line for messages, and
+  never let one move the controls: it goes on the board's edge or beside text that
+  is already there.
 - A game opens straight into play, at the level played last (`unbored:v1:game-levels`)
   or its easiest. Opening a page never takes focus. `LevelControl` sits above the
   board, and stays above the result. Another level starts a new game, and asks first
@@ -221,7 +225,7 @@ and finish).
 - Boards use `.game-board`: as large as the page and the room under the header
   allow, at most 640px, and square where the game is. If the header changes
   height, update `--board-top` in `GameLayout`. `--board-extra` leaves room for a
-  game's own buttons from `sm` up.
+  game's own buttons.
 - Pieces and trays share the radius, padding and focus ring in
   `src/components/games/pieces.ts`, and every game ends in a `FinishCard`.
 - Original names and designs only. Draw with the app's own icons and colours.

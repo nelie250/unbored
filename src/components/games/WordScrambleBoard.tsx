@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { pieceClasses, trayClasses } from "@/components/games/pieces";
 import { focusTargetClasses } from "@/components/ui";
@@ -15,6 +15,8 @@ interface WordScrambleBoardProps {
   onTakeBack: (id: number) => void;
   /** Goes up with every wrong answer, which shakes the answer. */
   wrongCount: number;
+  /** Shown beside the heading and announced. */
+  message: ReactNode;
   /** Id of the help text. */
   describedBy: string;
   /** Focuses the heading, for when the button that dealt the word has gone. */
@@ -27,6 +29,7 @@ export function WordScrambleBoard({
   onPlace,
   onTakeBack,
   wrongCount,
+  message,
   describedBy,
   focusOnMount,
 }: WordScrambleBoardProps) {
@@ -67,13 +70,22 @@ export function WordScrambleBoard({
       data-tone="learn"
       className="mx-auto flex w-full max-w-160 touch-manipulation flex-col gap-4"
     >
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className={`w-fit text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
-      >
-        Word {game.index + 1} of {game.words.length}
-      </h2>
+      {/* High enough for a message of two lines, so nothing below it moves. */}
+      <div className="flex min-h-10 items-center justify-between gap-3">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className={`shrink-0 text-xl font-bold tracking-tight text-ink sm:text-2xl ${focusTargetClasses}`}
+        >
+          Word {game.index + 1} of {game.words.length}
+        </h2>
+        <div
+          aria-live="polite"
+          className="text-right text-sm leading-5 font-semibold text-ink sm:text-lg"
+        >
+          {message}
+        </div>
+      </div>
       <div key={game.index} className="flex flex-col gap-4">
         <div
           role="group"

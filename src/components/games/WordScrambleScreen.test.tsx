@@ -183,7 +183,7 @@ describe("WordScrambleScreen", () => {
       typeWord(word);
       press("Enter");
     }
-    expect(screen.getByText(/That was the last word\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/Round over\.$/)).toBeInTheDocument();
     wait(800);
     expect(heading("Nice! 9 of 10 words in 1:01, no hints")).toHaveFocus();
     expect(readGameRecords()).toEqual({

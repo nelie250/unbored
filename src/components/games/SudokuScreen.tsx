@@ -32,6 +32,9 @@ import {
 } from "@/lib/games/sudoku";
 import type { SudokuLevel } from "@/types/games";
 
+/** Narrower on phones, where all three buttons share one row. */
+const controlClasses = `${secondaryButtonClasses} whitespace-nowrap max-sm:flex-auto max-sm:px-3 max-sm:text-sm`;
+
 const NO_CONFLICTS: ReadonlySet<number> = new Set();
 
 export function SudokuScreen() {
@@ -78,7 +81,7 @@ export function SudokuScreen() {
         timeMs,
       }));
     } else if (isFull(next)) {
-      setMessage("The grid is full, but some numbers are not right yet.");
+      setMessage("Full, but some numbers are not right yet.");
     } else {
       setMessage(text);
     }
@@ -167,49 +170,38 @@ export function SudokuScreen() {
               onSelect={setSelected}
               onNumber={write}
               conflicts={conflictsIn(game)}
+              message={message}
               describedBy={helpId}
               focusOnMount={focusBoard}
             />
           }
           controls={
-            <>
-              <p
-                aria-live="polite"
-                className="min-h-7 text-lg font-semibold text-ink sm:text-center"
+            <div className="flex flex-wrap gap-2 sm:justify-center sm:gap-3">
+              <button
+                type="button"
+                onClick={() => write(EMPTY)}
+                className={controlClasses}
               >
-                {message}
-              </p>
-              <div className="flex flex-wrap gap-3 sm:justify-center">
-                <button
-                  type="button"
-                  onClick={() => write(EMPTY)}
-                  className={secondaryButtonClasses}
+                Clear cell
+              </button>
+              <button type="button" onClick={hint} className={controlClasses}>
+                Hint
+              </button>
+              <button
+                type="button"
+                aria-pressed={showConflicts}
+                onClick={() => setShowConflicts((shown) => !shown)}
+                className={controlClasses}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-current"
                 >
-                  Clear cell
-                </button>
-                <button
-                  type="button"
-                  onClick={hint}
-                  className={secondaryButtonClasses}
-                >
-                  Hint
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={showConflicts}
-                  onClick={() => setShowConflicts((shown) => !shown)}
-                  className={secondaryButtonClasses}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-current"
-                  >
-                    {showConflicts ? <CheckIcon className="h-4 w-4" /> : null}
-                  </span>
-                  Show conflicts
-                </button>
-              </div>
-            </>
+                  {showConflicts ? <CheckIcon className="h-4 w-4" /> : null}
+                </span>
+                Show conflicts
+              </button>
+            </div>
           }
           help={
             <>

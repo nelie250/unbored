@@ -18,6 +18,8 @@ interface SudokuBoardProps {
   onNumber: (number: number) => void;
   /** Cells to mark as repeated. */
   conflicts: ReadonlySet<number>;
+  /** Shown on the bottom edge of the grid and announced. */
+  message: string;
   /** Id of the help text. */
   describedBy: string;
   /** Focuses the selected cell, for when the button that dealt it has gone. */
@@ -34,6 +36,7 @@ export function SudokuBoard({
   onSelect,
   onNumber,
   conflicts,
+  message,
   describedBy,
   focusOnMount,
 }: SudokuBoardProps) {
@@ -70,75 +73,85 @@ export function SudokuBoard({
   return (
     <div
       onKeyDown={handleKeyDown}
-      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:4rem] sm:[--board-extra:10.25rem]"
+      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:8rem]"
     >
-      <div
-        role="grid"
-        aria-label={`Sudoku, ${size} by ${size}`}
-        aria-describedby={describedBy}
-        className={`flex aspect-square flex-col gap-1 rounded-3xl ${trayClasses}`}
-      >
-        {lines.map((row) => (
-          <div
-            key={row}
-            role="row"
-            className={`flex min-h-0 flex-1 gap-1 ${row > 0 && row % boxRows === 0 ? "mt-2" : ""}`}
-          >
-            {lines.map((column) => {
-              const index = row * size + column;
-              const number = game.cells[index];
-              const isSelected = index === selected;
-              const conflict = conflicts.has(index);
-              return (
-                <div
-                  key={column}
-                  role="gridcell"
-                  aria-selected={isSelected}
-                  className={`min-w-0 flex-1 ${
-                    column > 0 && column % boxColumns === 0 ? "ml-2" : ""
-                  }`}
-                >
-                  <button
-                    ref={(element) => {
-                      buttons.current[index] = element;
-                    }}
-                    type="button"
-                    data-tone="learn"
-                    tabIndex={isSelected ? 0 : -1}
-                    aria-label={cellLabel(game, index, conflict)}
-                    onClick={(event) => {
-                      // Safari does not focus a button that is clicked.
-                      event.currentTarget.focus();
-                      onSelect(index);
-                    }}
-                    onFocus={() => onSelect(index)}
-                    className={`relative h-full w-full cursor-pointer scroll-mt-20 border border-muted text-2xl tabular-nums @md:text-4xl ${pieceClasses} ${
-                      lockReason(game, index) === null
-                        ? "font-medium"
-                        : "font-extrabold"
-                    } ${
-                      isSelected
-                        ? "bg-tone text-tone-ink inset-ring-3 inset-ring-tone-ink"
-                        : `${game.start[index] === EMPTY ? "bg-surface" : "bg-canvas"} ${
-                            conflict ? "text-danger" : "text-ink"
-                          }`
-                    } ${conflict ? "underline decoration-wavy decoration-2 underline-offset-4" : ""}`}
+      <div className="relative">
+        <div
+          role="grid"
+          aria-label={`Sudoku, ${size} by ${size}`}
+          aria-describedby={describedBy}
+          className={`flex aspect-square flex-col gap-1 rounded-3xl ${trayClasses}`}
+        >
+          {lines.map((row) => (
+            <div
+              key={row}
+              role="row"
+              className={`flex min-h-0 flex-1 gap-1 ${row > 0 && row % boxRows === 0 ? "mt-2" : ""}`}
+            >
+              {lines.map((column) => {
+                const index = row * size + column;
+                const number = game.cells[index];
+                const isSelected = index === selected;
+                const conflict = conflicts.has(index);
+                return (
+                  <div
+                    key={column}
+                    role="gridcell"
+                    aria-selected={isSelected}
+                    className={`min-w-0 flex-1 ${
+                      column > 0 && column % boxColumns === 0 ? "ml-2" : ""
+                    }`}
                   >
-                    {number === EMPTY ? null : number}
-                    {conflict ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-xs font-bold text-on-danger"
-                      >
-                        !
-                      </span>
-                    ) : null}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        ))}
+                    <button
+                      ref={(element) => {
+                        buttons.current[index] = element;
+                      }}
+                      type="button"
+                      data-tone="learn"
+                      tabIndex={isSelected ? 0 : -1}
+                      aria-label={cellLabel(game, index, conflict)}
+                      onClick={(event) => {
+                        // Safari does not focus a button that is clicked.
+                        event.currentTarget.focus();
+                        onSelect(index);
+                      }}
+                      onFocus={() => onSelect(index)}
+                      className={`relative h-full w-full cursor-pointer scroll-mt-20 border border-muted text-2xl tabular-nums @md:text-4xl ${pieceClasses} ${
+                        lockReason(game, index) === null
+                          ? "font-medium"
+                          : "font-extrabold"
+                      } ${
+                        isSelected
+                          ? "bg-tone text-tone-ink inset-ring-3 inset-ring-tone-ink"
+                          : `${game.start[index] === EMPTY ? "bg-surface" : "bg-canvas"} ${
+                              conflict ? "text-danger" : "text-ink"
+                            }`
+                      } ${conflict ? "underline decoration-wavy decoration-2 underline-offset-4" : ""}`}
+                    >
+                      {number === EMPTY ? null : number}
+                      {conflict ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-xs font-bold text-on-danger"
+                        >
+                          !
+                        </span>
+                      ) : null}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        {/* Lies in the gap between the cells and the number pad, so it covers
+            neither and moves nothing. If it needs two lines, it grows up. */}
+        <p
+          aria-live="polite"
+          className="pointer-events-none absolute -bottom-3.5 left-1/2 w-max max-w-full -translate-x-1/2 rounded-xl bg-ink px-3 py-0.5 text-center text-sm leading-5 font-semibold text-canvas empty:opacity-0 sm:text-base sm:leading-6"
+        >
+          {message}
+        </p>
       </div>
       <div role="group" aria-label="Numbers" className="flex gap-2 sm:gap-3">
         {lines.map((line) => (

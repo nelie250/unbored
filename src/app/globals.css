@@ -74,6 +74,8 @@
      whatever the phone or Netlify puts under the tabs. */
   --below-tabs: env(safe-area-inset-bottom, 0px);
   --tab-bar: calc(4rem + 1px + var(--below-tabs));
+  /* The space between the parts of a game's page. */
+  --game-gap: 1rem;
 }
 
 /* Netlify can add a badge, 4rem high, fixed to the bottom right corner. It gets
@@ -90,6 +92,13 @@
 
   :root:has(#nl-badge-frame) {
     --tab-bar: 4rem;
+  }
+}
+
+/* The badge's strip takes room from the games on phones, so they sit closer. */
+@media (width < 40rem) {
+  :root:has(#nl-badge-frame) {
+    --game-gap: 0.5rem;
   }
 }
 
@@ -438,7 +447,7 @@ html[data-paused="true"] .confetti-piece {
    taller than the room under the header, and at most 40rem. On a very short
    screen it stops shrinking at 20rem, so that its pieces can still be pressed.
    `--board-ratio` is width over height; `--board-extra` is a fixed height that
-   belongs to the board, such as a number pad. */
+   belongs to the board, such as a number pad and the buttons under it. */
 .game-board {
   container-type: inline-size;
   width: min(

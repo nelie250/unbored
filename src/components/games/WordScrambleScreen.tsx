@@ -84,7 +84,7 @@ export function WordScrambleScreen() {
     session.startClock();
     setGame(next);
     setWrongCount(0);
-    say(next.done ? `${text} That was the last word.` : text);
+    say(next.done ? `${text} Round over.` : text);
     if (next.done) {
       session.complete(next.level, (timeMs) => ({
         solved: next.solved,
@@ -255,50 +255,43 @@ export function WordScrambleScreen() {
               onPlace={(id) => edit(placeLetter(game, id))}
               onTakeBack={(id) => edit(takeBackLetter(game, id))}
               wrongCount={wrongCount}
+              message={<p key={feedback.id}>{feedback.text}</p>}
               describedBy={helpId}
               focusOnMount={focusBoard}
             />
           }
           controls={
-            <>
-              <div
-                aria-live="polite"
-                className="min-h-7 text-lg font-semibold text-ink sm:text-center"
+            <div className="flex flex-wrap gap-3 sm:justify-center">
+              <button
+                type="button"
+                onClick={check}
+                className={solidButtonClasses}
               >
-                <p key={feedback.id}>{feedback.text}</p>
-              </div>
-              <div className="flex flex-wrap gap-3 sm:justify-center">
-                <button
-                  type="button"
-                  onClick={check}
-                  className={solidButtonClasses}
-                >
-                  Check
-                </button>
-                <button
-                  type="button"
-                  onClick={reveal}
-                  aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
-                  className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
-                >
-                  Reveal next letter ({game.puzzle.hintsLeft} left)
-                </button>
-                <button
-                  type="button"
-                  onClick={reshuffle}
-                  className={secondaryButtonClasses}
-                >
-                  Shuffle again
-                </button>
-                <button
-                  type="button"
-                  onClick={skip}
-                  className={secondaryButtonClasses}
-                >
-                  Skip
-                </button>
-              </div>
-            </>
+                Check
+              </button>
+              <button
+                type="button"
+                onClick={reveal}
+                aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
+                className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
+              >
+                Reveal next letter ({game.puzzle.hintsLeft} left)
+              </button>
+              <button
+                type="button"
+                onClick={reshuffle}
+                className={secondaryButtonClasses}
+              >
+                Shuffle again
+              </button>
+              <button
+                type="button"
+                onClick={skip}
+                className={secondaryButtonClasses}
+              >
+                Skip
+              </button>
+            </div>
           }
           help={help}
           helpId={helpId}
