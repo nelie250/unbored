@@ -13,11 +13,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function boxOf(target: Locator) {
-  const box = await target.boundingBox();
-  if (box === null) {
-    throw new Error(`Not visible: ${target}`);
-  }
-  const { x, y, width, height } = box;
+  let box: Awaited<ReturnType<Locator["boundingBox"]>> = null;
+  // Help me pick shows another `<main>` for a moment while it loads.
+  await expect(async () => {
+    box = await target.boundingBox();
+    expect(box, `${target}`).not.toBeNull();
+  }).toPass();
+  const { x, y, width, height } = box!;
   return { left: x, top: y, right: x + width, bottom: y + height };
 }
 
@@ -39,7 +41,7 @@ for (const viewport of SIZES) {
       const sidebar = page.getByRole("banner");
       const { left, top, right, bottom } = await boxOf(sidebar);
       expect([left, top, bottom], path).toEqual([0, 0, viewport.height]);
-      expect(right, path).toBeLessThanOrEqual(240);
+      expect(right, path).toBe(76);
       expect((await boxOf(page.getByRole("main"))).left).toBeGreaterThanOrEqual(
         right,
       );
@@ -161,6 +163,81 @@ for (const viewport of SIZES) {
   });
 }
 
+for (const viewport of SIZES) {
+  test(`the sidebar opens over the page on hover and for the keyboard at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/play");
+    const sidebar = page.getByRole("banner");
+    const links = await sidebar.getByRole("link").all();
+    const word = sidebar.getByText("Help me pick", { exact: true });
+    const title = page.getByRole("heading", { level: 1 });
+    const width = async () => {
+      const { left, right } = await boxOf(sidebar);
+      return right - left;
+    };
+    /** The icons and the page, which may not move. */
+    const places = async () => [
+      await boxOf(title),
+      ...(await Promise.all(
+        links.map((link) => boxOf(link.locator("svg").first())),
+      )),
+    ];
+    expect(await width()).toBe(76);
+    await expect(word).toHaveCSS("opacity", "0");
+    for (const link of links) {
+      const { left, right } = await boxOf(link);
+      expect(right - left).toBeGreaterThanOrEqual(44);
+      expect(right).toBeLessThanOrEqual(76);
+    }
+    const before = await places();
+
+    await links[1].hover();
+    await expect.poll(width).toBe(240);
+    await expect(word).toHaveCSS("opacity", "1");
+    expect(await places()).toEqual(before);
+    await page.mouse.move(viewport.width - 100, 300);
+    await expect.poll(width).toBe(76);
+    await expect(word).toHaveCSS("opacity", "0");
+
+    // Tab: the skip link, then the first page. It closes again after the last.
+    await page.keyboard.press("Tab");
+    expect(await width()).toBe(76);
+    await page.keyboard.press("Tab");
+    await expect(links[0]).toBeFocused();
+    await expect.poll(width).toBe(240);
+    await expect(word).toHaveCSS("opacity", "1");
+    expect(await places()).toEqual(before);
+    for (let step = 0; step < links.length; step += 1) {
+      await page.keyboard.press("Tab");
+    }
+    await expect.poll(width).toBe(76);
+  });
+}
+
+test("the sidebar slides open slowly, but not with reduced motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sidebar = page.getByRole("banner");
+  for (const [reducedMotion, property] of [
+    ["no-preference", "width"],
+    ["reduce", "none"],
+  ] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/play");
+    await sidebar.getByRole("link", { name: "Saved" }).hover();
+    await expect(sidebar).toHaveCSS("transition-property", property);
+    if (property === "width") {
+      await expect(sidebar).toHaveCSS("transition-duration", "0.5s");
+    }
+    await expect(sidebar).toHaveCSS("width", "240px");
+    await page.mouse.move(1300, 300);
+    await expect(sidebar).toHaveCSS("width", "76px");
+  }
+});
+
 test("a page opened from further down starts at the top, beside the sidebar", async ({
   page,
 }) => {
@@ -181,7 +258,8 @@ test("a page opened from further down starts at the top, beside the sidebar", as
       .toBe(0);
     const main = await boxOf(page.getByRole("main"));
     expect(main.top).toBe(0);
-    expect(main.left).toBeGreaterThanOrEqual((await boxOf(header)).right);
+    // The mouse is still on the sidebar, which is open over the page.
+    expect(main.left).toBeGreaterThanOrEqual(76);
   }
 });
 

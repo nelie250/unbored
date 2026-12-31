@@ -15,6 +15,20 @@
 /* Phones as short as 375 by 667, where games need every bit of height. */
 @custom-variant short (@media (width < 40rem) and (height < 44rem));
 
+/* The sidebar while the mouse or the keyboard is on it, when it shows its words. */
+@custom-variant unfolded {
+  @media (width >= 64rem) {
+    &:where(.site-nav:has(:focus-visible), .site-nav:has(:focus-visible) *) {
+      @slot;
+    }
+    @media (hover: hover) {
+      &:where(.site-nav:hover, .site-nav:hover *) {
+        @slot;
+      }
+    }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
   --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
@@ -150,10 +164,11 @@
   }
 }
 
-/* From `lg` up the navigation is a sidebar. */
+/* From `lg` up the navigation is a sidebar of icons. It opens over the page, so
+   the page only keeps this much free. */
 @media (width >= 64rem) {
   :root {
-    --sidebar: 15rem;
+    --sidebar: 4.75rem;
   }
 }
 

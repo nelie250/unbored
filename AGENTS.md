@@ -111,8 +111,10 @@ Do not add any other dependency without asking the developer first.
     `text-8xl`; `text-xs` is for the footer, notices and
     tab labels only.
   - Below `lg` content and footer are `max-w-2xl`. The nav never moves between
-    pages. From `lg` up it is a sidebar, `--sidebar` wide, with an icon and a word
-    for each page and Settings at the bottom; `body` keeps that space free. From `sm`
+    pages. From `lg` up it is a sidebar of icons, with Settings at the bottom; `body`
+    keeps `--sidebar` free for it. While the mouse or the keyboard is on it
+    (`unfolded:`), it opens over the page and shows a word beside each icon. The page and
+    the icons never move, so its width may be animated. From `sm`
     to `lg` it is a row at the top and the active link has a small underline.
     Below `sm` it is a tab bar
     fixed to the bottom, with an icon and a short label for each page and no brand.
