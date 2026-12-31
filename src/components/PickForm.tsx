@@ -112,7 +112,7 @@ function Question<T extends string | number>({
   return (
     <fieldset
       data-tone={tone}
-      className="tone-card tone-below-lg min-w-0 rounded-[20px] border-[2.5px] border-outline bg-tone px-3 pt-1.5 pb-2 shadow-card max-sm:shadow-hard-sm sm:p-4 sm:max-lg:px-3 lg:bg-surface lg:p-5 tall:pt-2.5 tall:pb-3"
+      className="tone-card tone-below-lg min-w-0 rounded-[20px] border-[2.5px] border-outline bg-tone px-3 pt-1.5 pb-1.5 shadow-card max-sm:shadow-hard-sm sm:p-4 sm:max-lg:px-3 lg:bg-surface lg:p-5 tall:pt-2.5 tall:pb-3"
     >
       {/* Floating keeps the legend inside the panel instead of on its edge. */}
       <legend className="float-left mb-1 flex w-full items-center gap-1.5 font-display text-base leading-6 font-extrabold tracking-tight text-ink sm:mb-3 sm:gap-2.5 sm:text-xl">
@@ -161,10 +161,13 @@ function answerRows({ mood, time, social, budget }: PickerFilters) {
   ] as const;
 }
 
-/** "Any · 15 min · Any · Free", beside the button on phones. */
+/**
+ * "Any · 15 min · Any · Free", beside the button on phones. It always has room
+ * for two lines, so that the bar never grows over the last question.
+ */
 function OrderLine({ answers }: { answers: PickerFilters }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col font-mono text-xs leading-4 font-bold text-muted uppercase sm:hidden">
+    <div className="flex min-h-12 min-w-0 flex-1 flex-col justify-center font-mono text-xs leading-4 font-bold text-muted uppercase sm:hidden">
       <p className="text-ink">Your order</p>
       <p className="flex flex-wrap gap-x-1">
         {answerRows(answers).map(([question, answer], index) => (
@@ -298,14 +301,14 @@ export function PickForm({
               the order on it as well. */}
           <div
             data-strip
-            className="sticky bottom-[calc(var(--tab-bar)-1px)] z-20 -mx-4 bg-canvas px-4 pt-1.5 pb-2.5 sm:static sm:mx-0 sm:-mt-3 sm:bg-transparent sm:p-0 lg:mt-0"
+            className="sticky bottom-[calc(var(--tab-bar)-1px)] z-20 -mx-4 bg-canvas px-4 pt-1 pb-2.5 sm:static sm:mx-0 sm:-mt-3 sm:bg-transparent sm:p-0 lg:mt-0"
           >
             <div className="flex items-center gap-3 rounded-2xl border-[2.5px] border-outline bg-surface py-1 pr-2 pl-3 shadow-card sm:contents">
               <OrderLine answers={answers} />
               <button
                 type="submit"
                 form={formId}
-                className={`${primaryActionClasses} max-sm:min-h-11 max-sm:shrink-0 max-sm:rounded-full max-sm:px-5 max-sm:whitespace-nowrap sm:w-full`}
+                className={`${primaryActionClasses} max-sm:min-h-11 max-sm:shrink-0 max-sm:rounded-full max-sm:px-4 max-sm:whitespace-nowrap sm:w-full`}
               >
                 Pick for me
               </button>

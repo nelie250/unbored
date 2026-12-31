@@ -151,7 +151,7 @@ test("works offline after one visit", async ({ page, context }) => {
   await context.setOffline(true);
 
   for (const [path, heading] of [
-    ["/pick", /Order something to do\.$/],
+    ["/pick", "Help me pick"],
     ["/saved", "Saved"],
     ["/history", "History"],
     ["/unwind", "Unwind"],
@@ -1254,9 +1254,24 @@ test("everything on Home, Play and Pick is above the tab bar on a phone", async 
       expect(bottom, where).toBeLessThanOrEqual(nav);
       if (path === "/pick") {
         const budget = page.getByRole("group", { name: /budget/ });
-        const strip = await page.locator("[data-strip]").boundingBox();
-        const box = await budget.boundingBox();
-        expect(box!.y + box!.height, where).toBeLessThanOrEqual(strip!.y);
+        // The panel's hard shadow is 3px. The longest order is the hardest.
+        const expectBudgetInView = async () => {
+          const strip = await page.locator("[data-strip]").boundingBox();
+          const box = await budget.boundingBox();
+          expect(box!.y + box!.height + 3, where).toBeLessThanOrEqual(strip!.y);
+        };
+        await expectBudgetInView();
+        for (const name of [
+          "Adventurous",
+          "120 min",
+          "With people",
+          "Low cost",
+        ]) {
+          await page.locator("label").getByText(name, { exact: true }).click();
+          await expect(page.getByRole("radio", { name })).toBeChecked();
+        }
+        await page.evaluate(() => scrollTo(0, 0));
+        await expectBudgetInView();
       }
     }
   }

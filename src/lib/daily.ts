@@ -1,5 +1,7 @@
 import { dayNumberFromKey, formatShortDay, weekdayOf } from "@/lib/calendar";
 import { gameByKey } from "@/lib/games/catalog";
+import { createLightsGame } from "@/lib/games/lights";
+import { seededRandom } from "@/lib/games/random";
 import {
   formatHints,
   formatMoves,
@@ -25,10 +27,24 @@ export const DAILY_ROTATION: readonly AnySlot[] = [
   { game: "wordScramble", level: "hard" },
 ];
 
+function slotFor(dayKey: string): AnySlot {
+  return DAILY_ROTATION[weekdayOf(dayNumberFromKey(dayKey) ?? 0)];
+}
+
 /** The puzzle for a local day; the same for everyone with that date. */
 export function dailyPuzzleFor(dayKey: string): DailyPuzzle {
-  const day = dayNumberFromKey(dayKey) ?? 0;
-  return { dayKey, ...DAILY_ROTATION[weekdayOf(day)] };
+  return { dayKey, ...slotFor(dayKey) };
+}
+
+/**
+ * The fewest moves that solve the day's puzzle, or null for a game without a
+ * par. It deals the puzzle from the same seed as the game's own screen.
+ */
+export function dailyPar(dayKey: string): number | null {
+  const slot = slotFor(dayKey);
+  return slot.game === "goodnightWindows"
+    ? createLightsGame(slot.level, seededRandom(dayKey)).par
+    : null;
 }
 
 export const EMPTY_DAILY_RECORDS: DailyRecords = { completed: {} };

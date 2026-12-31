@@ -135,11 +135,13 @@ Do not add any other dependency without asking the developer first.
       `Surprise me` beside the deck with the links under it, the ticket as one row,
       `PickUp` as a row to swipe with a bar for games that have `progress`, and the
       streak card. An activity goes under the links.
-    - Pick: the title is "Help me pick". Feelings are white tiles with 40px faces, and
-      the other answers pills in 3 columns. The order and `Pick for me` are pinned.
+    - Pick: feelings are white tiles with 40px faces, and
+      the other answers pills in 3 columns. The order and `Pick for me` are pinned, in a
+      bar with room for two lines, so that it never grows over the last question.
     - Games: the name is a label at the right, the numbers are small boxes, `Restart` and
       `New` are words, and "6 by 6" is written 6×6 (read out in full).
-  - Pick numbers its questions. Each is a solid tone panel (`.tone-card`) with radio
+  - Pick is titled "Help me pick", with "Order something to do." as the smaller line under
+    it. It numbers its questions. Each is a solid tone panel (`.tone-card`) with radio
     chips; from `lg` up it is a plain panel (`.tone-below-lg`). `Any` comes first and is
     selected by default. A selected chip is sun, bold and tilted, with a check, and
     choosing it moves nothing. It is styled with `:checked`, so it never depends on

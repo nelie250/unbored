@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
-import { Highlight } from "@/components/Highlight";
 import { PickForm } from "@/components/PickForm";
 import {
   containerClasses,
@@ -78,14 +77,8 @@ export function PickScreen() {
       className={`${containerClasses} gap-8 max-sm:gap-2 max-sm:pt-2 max-sm:pb-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:content-start lg:items-start lg:gap-x-8 lg:gap-y-5 lg:py-8 xl:grid-cols-[minmax(0,1fr)_23rem]`}
     >
       <header className="flex flex-col gap-4 max-sm:gap-0.5 lg:col-span-2 lg:gap-2">
-        {/* On phones the title is the page's name, with the order below it. */}
-        <h1 className={`${pageTitleClasses} max-sm:text-3xl`}>
-          <span className="sm:hidden">Help me pick</span>
-          <span className="max-sm:hidden">
-            Order <Highlight tone="connect">something to do.</Highlight>
-          </span>
-        </h1>
-        <p className="text-sm text-muted sm:hidden">
+        <h1 className={`${pageTitleClasses} max-sm:text-3xl`}>Help me pick</h1>
+        <p className="text-sm text-muted sm:text-lg">
           Order{" "}
           <span
             data-tone="create"
@@ -94,9 +87,6 @@ export function PickScreen() {
             something to do.
           </span>{" "}
           Skip any question.
-        </p>
-        <p className="hidden text-base text-muted sm:block">
-          Skip any question you like.
         </p>
       </header>
 

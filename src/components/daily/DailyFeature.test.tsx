@@ -80,6 +80,22 @@ it("gives the streak and today's time a place of their own on the hub", () => {
   expect(valueOf("Your time today")).toHaveTextContent("1:23");
 });
 
+it.each(LAYOUTS)("shows the par of Goodnight Windows on %s", (layout) => {
+  render(<DailyFeature layout={layout} />);
+  expect(
+    screen.getByRole("region", { name: "Today's puzzle" }),
+  ).toHaveTextContent(/par\s\d/);
+});
+
+it.each(LAYOUTS)("shows no par for a game without one on %s", (layout) => {
+  // A Wednesday: Tile Slide.
+  vi.setSystemTime(new Date(2026, 11, 30, 12));
+  render(<DailyFeature layout={layout} />);
+  expect(
+    screen.getByRole("region", { name: "Today's puzzle" }),
+  ).not.toHaveTextContent(/par\s/);
+});
+
 it("does not guess the day on the server", () => {
   expect(renderToString(<DailyFeature layout="home" />)).toContain(
     "A new one every day",

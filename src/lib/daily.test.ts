@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { toLocalDayKey } from "@/lib/calendar";
 import {
   DAILY_ROTATION,
+  dailyPar,
   dailyPuzzleFor,
   dailyStreak,
   formatDailyShare,
@@ -54,6 +55,18 @@ function makePuzzle(dayKey: string): unknown {
       throw new Error(`Nothing for ${dayKey}`);
   }
 }
+
+describe("dailyPar", () => {
+  it("is the par of the puzzle that the game deals, for a year", () => {
+    for (const dayKey of daysFrom(new Date(2026, 11, 31), 365)) {
+      expect(dailyPar(dayKey)).toBe(
+        dailyPuzzleFor(dayKey).game === "goodnightWindows"
+          ? (makePuzzle(dayKey) as { par: number }).par
+          : null,
+      );
+    }
+  });
+});
 
 const PLAY: GamePlay = {
   game: "goodnightWindows",

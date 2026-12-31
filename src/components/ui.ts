@@ -31,7 +31,7 @@ export const sectionTitleClasses =
 export const textLinkClasses =
   "inline-flex min-h-11 items-center rounded-lg px-2 text-base font-semibold text-accent-ink underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none";
 
-/** On Home, Play, Pick, Saved and History a part of it is a `Highlight`. */
+/** On Home, Play, Saved and History a part of it is a `Highlight`. */
 export const pageTitleClasses =
   "text-title font-extrabold tracking-tight text-ink lg:text-title-lg";
 

@@ -9,7 +9,7 @@ import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
 import { useDailyRecords } from "@/hooks/useDailyRecords";
 import { useToday } from "@/hooks/useToday";
 import { formatShortDay } from "@/lib/calendar";
-import { dailyPuzzleFor, dailyStreak, isDayDone } from "@/lib/daily";
+import { dailyPar, dailyPuzzleFor, dailyStreak, isDayDone } from "@/lib/daily";
 import { gameByKey } from "@/lib/games/catalog";
 import { levelLabel } from "@/lib/games/play";
 import { formatClock } from "@/lib/games/stopwatch";
@@ -152,6 +152,8 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
   const streak = today === null ? 0 : dailyStreak(records, today).current;
 
   const day = puzzle ? formatShortDay(puzzle.dayKey) : undefined;
+  const par = today === null ? null : dailyPar(today);
+  const parText = par === null ? null : ` · ${together("par", par)}`;
 
   if (layout === "home") {
     return (
@@ -184,7 +186,11 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
           <p
             className={`col-start-2 flex min-h-5 flex-wrap gap-x-1 text-sm font-medium text-ink sm:min-h-6 sm:justify-between sm:gap-x-3 sm:text-base sm:font-semibold ${done ? "max-sm:hidden" : "row-start-3"}`}
           >
-            <span>{puzzle ? levelLabel(puzzle) : null}</span>
+            <span>
+              {puzzle ? levelLabel(puzzle) : null}
+              {/* No room for it on phones, beside the streak. */}
+              <span className="max-sm:hidden">{parText}</span>
+            </span>
             {streak > 0 ? (
               <span aria-hidden="true" className="sm:hidden">
                 ·
@@ -219,6 +225,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
               className={`min-h-5 text-sm text-ink sm:hidden ${done ? "hidden" : ""}`}
             >
               {puzzle ? levelLabel(puzzle) : null}
+              {parText}
             </p>
           </div>
           <div className="hidden h-28 w-28 shrink-0 sm:block">
@@ -239,7 +246,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
       <div className="row-span-2 flex flex-col justify-center px-1.5 sm:p-6">
         <dl className="flex flex-col gap-3 max-sm:text-center">
           <Stat
-            label="Level"
+            label={par === null ? "Level" : `Level · ${together("par", par)}`}
             value={puzzle ? levelLabel(puzzle) : "–"}
             className="max-sm:hidden"
           />
