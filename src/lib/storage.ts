@@ -1,3 +1,4 @@
+import { sanitizeBackupData, type BackupData } from "@/lib/backup";
 import { sanitizeDailyRecords } from "@/lib/daily";
 import {
   currentGameIn,
@@ -83,6 +84,16 @@ export function writeStorageItem(key: string, value: string): boolean {
   }
   try {
     storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes an item. Returns false when that fails. */
+export function removeStorageItem(key: string): boolean {
+  try {
+    getStorage()?.removeItem(key);
     return true;
   } catch {
     return false;
@@ -233,4 +244,55 @@ export function readSettings(): Settings {
 /** Saves the settings. Returns false when the write fails. */
 export function writeSettings(settings: Settings): boolean {
   return writeStoredJson(SETTINGS_KEY, settings);
+}
+
+/** Where each part of a backup is kept. A new key must be added here. */
+const BACKUP_KEYS = {
+  history: HISTORY_KEY,
+  saved: SAVED_ACTIVITY_IDS_KEY,
+  games: GAMES_KEY,
+  gameLevels: GAME_LEVELS_KEY,
+  pixelPictures: PIXEL_PICTURES_KEY,
+  daily: DAILY_KEY,
+  currentGames: CURRENT_GAMES_KEY,
+  settings: SETTINGS_KEY,
+} as const satisfies Record<keyof BackupData, string>;
+
+const BACKUP_PARTS = Object.keys(BACKUP_KEYS) as (keyof BackupData)[];
+
+/** Everything Unbored keeps on this device, for a backup. */
+export function readAllData(): BackupData {
+  return sanitizeBackupData(
+    Object.fromEntries(
+      BACKUP_PARTS.map((part) => [
+        part,
+        // Settings that were never changed are the defaults.
+        readStoredJson<unknown>(BACKUP_KEYS[part]) ?? {},
+      ]),
+    ),
+  );
+}
+
+/**
+ * Replaces everything with a backup, or changes nothing and returns false. Open
+ * the page afresh afterwards: pages kept in memory still have the old data.
+ */
+export function replaceAllData(data: BackupData): boolean {
+  const parts = BACKUP_PARTS.filter((part) => data[part] !== null);
+  const before = parts.map(
+    (part) => [BACKUP_KEYS[part], readStorageItem(BACKUP_KEYS[part])] as const,
+  );
+  if (parts.every((part) => writeStoredJson(BACKUP_KEYS[part], data[part]))) {
+    return true;
+  }
+  // All the new parts go first, so that there is room for the old ones.
+  for (const [key] of before) {
+    removeStorageItem(key);
+  }
+  for (const [key, value] of before) {
+    if (value !== null) {
+      writeStorageItem(key, value);
+    }
+  }
+  return false;
 }

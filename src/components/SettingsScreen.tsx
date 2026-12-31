@@ -2,6 +2,8 @@
 
 import { useId, type ReactNode } from "react";
 
+import { DataControls } from "@/components/DataControls";
+import { SettingsDone } from "@/components/SettingsDone";
 import { Segment, segmentBarClasses } from "@/components/games/Segment";
 import { ToggleBox } from "@/components/games/ToggleBox";
 import {
@@ -35,6 +37,7 @@ export function SettingsScreen() {
       className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 py-4 outline-none sm:gap-8 sm:px-6 sm:py-12"
     >
       <h1 className={pageTitleClasses}>Settings</h1>
+      <SettingsDone />
 
       <SettingsSection title="Theme" titleId={themeId}>
         <div
@@ -68,6 +71,10 @@ export function SettingsScreen() {
         <p id={soundHintId} className="text-sm text-muted">
           You can still turn it on or off there. Games have no sound.
         </p>
+      </SettingsSection>
+
+      <SettingsSection title="Your data">
+        <DataControls />
       </SettingsSection>
 
       <SettingsSection title="About">

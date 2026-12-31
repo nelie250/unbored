@@ -20,6 +20,7 @@ import {
   type PixelGame,
   type SquareState,
 } from "@/lib/games/pixel-picture";
+import { dailyPuzzleFor } from "@/lib/daily";
 import { isCount, isRecord, isTime, levelsOf } from "@/lib/games/records";
 import {
   EMPTY,
@@ -309,7 +310,11 @@ const FORMATS: {
   };
 } = {
   memory: { save: (state) => state, load: loadMemory },
-  tileSlide: { save: (state) => state, load: loadTileSlide },
+  // The last slide is only there to be animated.
+  tileSlide: {
+    save: (state) => ({ ...state, lastMove: null }),
+    load: loadTileSlide,
+  },
   wordScramble: { save: (state) => state, load: loadWordScramble },
   miniSudoku: { save: (state) => state, load: loadSudoku },
   goodnightWindows: { save: (state) => state, load: loadLights },
@@ -369,4 +374,24 @@ export function withCurrentGame<Key extends GameKey>(
   return day
     ? { ...others, daily: { ...slot, game, dayKey: day.dayKey } }
     : { ...others, [game]: slot };
+}
+
+/** Only the games in progress that can be gone on with, for a backup. */
+export function sanitizeCurrentGames(saved: unknown): Record<string, unknown> {
+  let games: Record<string, unknown> = {};
+  function copy<Key extends GameKey>(game: Key, day: Day) {
+    const current = currentGameIn(saved, game, day);
+    if (current !== null) {
+      games = withCurrentGame(games, game, day, current);
+    }
+  }
+  for (const game of Object.keys(FORMATS) as GameKey[]) {
+    copy(game, null);
+  }
+  const daily = isRecord(saved) ? saved.daily : null;
+  if (isRecord(daily) && typeof daily.dayKey === "string") {
+    const puzzle = dailyPuzzleFor(daily.dayKey);
+    copy(puzzle.game, puzzle);
+  }
+  return games;
 }

@@ -151,6 +151,21 @@ items, and History links to it. All its controls fit a 360x740 screen above the 
   one place outside `storage.ts` that reads `localStorage`.
 - Dark styles go in `@variant night`, never in `prefers-color-scheme` or `dark:`.
 
+### Backups
+
+`src/lib/backup.ts` makes and checks backup files; `readAllData` and
+`replaceAllData` in `storage.ts` read and replace everything at once.
+
+- A new storage key must join `BackupData`, `BACKUP_KEYS` and the test that lists
+  every key.
+- Backups made by any older version must always restore. New sections go in
+  `OPTIONAL` with a default. Raise `BACKUP_VERSION` only when the old format has to
+  be converted, and keep `OLD_BACKUP` in the tests as it is.
+- A damaged file is refused as a whole and nothing changes. Only a game in progress
+  that can no longer be loaded is left out.
+- After replacing or deleting data, load the page afresh (`openSettingsAfresh`),
+  because Next.js keeps pages in memory with the old data.
+
 ## Data model (Phase 1)
 
 ```ts

@@ -196,6 +196,18 @@ export function withLastLevel<Key extends GameKey>(
   return { ...(isRecord(saved) ? saved : {}), [game]: level };
 }
 
+/** The last levels found in storage that still exist. */
+export function sanitizeLastLevels(saved: unknown): Record<string, string> {
+  const levels: Record<string, string> = {};
+  for (const game of Object.keys(GAME_LEVELS) as GameKey[]) {
+    const level = isRecord(saved) ? saved[game] : undefined;
+    if (levelOf(game, level) === level) {
+      levels[game] = levelOf(game, level);
+    }
+  }
+  return levels;
+}
+
 /**
  * Whether a game counts as finished, for history, the streaks and the daily
  * puzzle. Only a round of words can end without that, by skipping most of them.
