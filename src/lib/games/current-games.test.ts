@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { PIXEL_PICTURES } from "@/data/pixel-pictures";
+import { dailyPuzzleFor } from "@/lib/daily";
 import {
   currentGameIn,
+  gamesInProgress,
   withCurrentGame,
   type GameStates,
 } from "@/lib/games/current-games";
@@ -267,5 +269,46 @@ describe("games in progress", () => {
         `case ${index}, ${game}`,
       ).toBeNull();
     }
+  });
+});
+
+describe("gamesInProgress", () => {
+  const today = "2026-12-31";
+  const puzzle = dailyPuzzleFor(today);
+  const lights = {
+    state: PLAY.goodnightWindows("medium"),
+    elapsedMs: 9000,
+    started: true,
+  };
+
+  it("lists today's puzzle first, then the games that have a move", () => {
+    let saved = withCurrentGame({}, "tileSlide", null, {
+      state: PLAY.tileSlide("easy"),
+      elapsedMs: 5000,
+      started: true,
+    });
+    saved = withCurrentGame(saved, "memory", null, {
+      state: PLAY.memory("easy"),
+      elapsedMs: 0,
+      started: false,
+    });
+    saved = withCurrentGame(saved, "goodnightWindows", puzzle, lights);
+
+    expect(gamesInProgress(stored(saved), today)).toEqual([
+      {
+        game: "goodnightWindows",
+        level: "medium",
+        elapsedMs: 9000,
+        daily: true,
+      },
+      { game: "tileSlide", level: "easy", elapsedMs: 5000, daily: false },
+    ]);
+  });
+
+  it("leaves out another day's puzzle and anything unreadable", () => {
+    const saved = withCurrentGame({}, "goodnightWindows", puzzle, lights);
+    expect(gamesInProgress(stored(saved), "2027-01-07")).toEqual([]);
+    expect(gamesInProgress(null, today)).toEqual([]);
+    expect(gamesInProgress({ memory: { state: "?" } }, today)).toEqual([]);
   });
 });

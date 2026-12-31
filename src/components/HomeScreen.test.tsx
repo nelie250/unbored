@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { HomeScreen } from "@/components/HomeScreen";
 import { activities } from "@/data/activities";
-import { SAVED_ACTIVITY_IDS_KEY, writeHistory } from "@/lib/storage";
+import { seededRandom } from "@/lib/games/random";
+import { createTileSlideGame } from "@/lib/games/tile-slide";
+import {
+  SAVED_ACTIVITY_IDS_KEY,
+  writeCurrentGame,
+  writeHistory,
+} from "@/lib/storage";
 import type { Activity } from "@/types/activity";
 import type { HistoryEntry } from "@/types/history";
 
@@ -76,7 +82,7 @@ describe("HomeScreen", () => {
     render(<HomeScreen />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Unbored" }),
+      screen.getByRole("heading", { level: 1, name: "Bored? Draw a card." }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Stop scrolling, start something."),
@@ -100,7 +106,7 @@ describe("HomeScreen", () => {
   it("hides the streak badge when there is no active streak", () => {
     render(<HomeScreen />);
 
-    expect(screen.queryByText(/-day streak/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/in a row/)).not.toBeInTheDocument();
     expect(screen.queryByText(/done today/)).not.toBeInTheDocument();
   });
 
@@ -116,8 +122,39 @@ describe("HomeScreen", () => {
 
     render(<HomeScreen />);
 
-    expect(screen.getByText("3-day streak")).toBeInTheDocument();
+    expect(screen.getByText(/^3\sdays in a row$/)).toBeInTheDocument();
     expect(screen.getByText("2 done today")).toBeInTheDocument();
+  });
+
+  it("shows games in progress and the last saved activity, or no row", () => {
+    const { unmount } = render(<HomeScreen />);
+    expect(
+      screen.queryByRole("region", { name: "Pick up where you left off" }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    const game = createTileSlideGame("easy", seededRandom("home"));
+    writeCurrentGame("tileSlide", null, {
+      state: { ...game, moves: 3 },
+      elapsedMs: 65_000,
+      started: true,
+    });
+    localStorage.setItem(
+      SAVED_ACTIVITY_IDS_KEY,
+      JSON.stringify([activities[1].id, activities[0].id]),
+    );
+    render(<HomeScreen />);
+
+    const row = within(
+      screen.getByRole("region", { name: "Pick up where you left off" }),
+    );
+    const links = row.getAllByRole("link");
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAttribute("href", "/play/tile-slide");
+    expect(links[0]).toHaveTextContent("Tile Slide");
+    expect(links[0]).toHaveTextContent("Easy · 1:05");
+    expect(links[1]).toHaveAttribute("href", "/saved");
+    expect(links[1]).toHaveTextContent(activities[0].title);
   });
 
   it("hides the streak badge after a missed day", () => {
@@ -127,7 +164,7 @@ describe("HomeScreen", () => {
 
     render(<HomeScreen />);
 
-    expect(screen.queryByText(/-day streak/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/in a row/)).not.toBeInTheDocument();
     expect(screen.queryByText(/done today/)).not.toBeInTheDocument();
   });
 
@@ -254,7 +291,7 @@ describe("HomeScreen", () => {
     expect(
       screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
-    expect(screen.getByText("1-day streak")).toBeInTheDocument();
+    expect(screen.getByText(/^1\sday in a row$/)).toBeInTheDocument();
     expect(screen.getByText("1 done today")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),

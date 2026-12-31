@@ -32,7 +32,9 @@ it.each(LAYOUTS)(
       screen.getByRole("heading", { name: "Today's puzzle" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Goodnight Windows")).toBeInTheDocument();
-    expect(screen.getByText("Medium · 31 Dec")).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: "Today's puzzle" });
+    expect(card).toHaveTextContent("Medium");
+    expect(card).toHaveTextContent("31 Dec");
     expect(screen.queryByText(/puzzle streak/)).toBeNull();
     expect(screen.queryByText("Done today")).toBeNull();
     const links = screen.getAllByRole("link");

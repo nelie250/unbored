@@ -21,6 +21,7 @@ import {
   type SquareState,
 } from "@/lib/games/pixel-picture";
 import { dailyPuzzleFor } from "@/lib/daily";
+import { GAMES } from "@/lib/games/catalog";
 import { isCount, isRecord, isTime, levelsOf } from "@/lib/games/records";
 import {
   EMPTY,
@@ -374,6 +375,39 @@ export function withCurrentGame<Key extends GameKey>(
   return day
     ? { ...others, daily: { ...slot, game, dayKey: day.dayKey } }
     : { ...others, [game]: slot };
+}
+
+export interface GameInProgress {
+  game: GameKey;
+  level: GameLevel<GameKey>;
+  elapsedMs: number;
+  /** It is today's puzzle. */
+  daily: boolean;
+}
+
+/** Every game with a move in it: today's puzzle first, then as listed. */
+export function gamesInProgress(
+  saved: unknown,
+  todayKey: string,
+): GameInProgress[] {
+  const puzzle = dailyPuzzleFor(todayKey);
+  const slots: [GameKey, Day][] = [
+    [puzzle.game, puzzle],
+    ...GAMES.map(({ key }): [GameKey, Day] => [key, null]),
+  ];
+  return slots.flatMap(([game, day]) => {
+    const current = currentGameIn(saved, game, day);
+    return current?.started
+      ? [
+          {
+            game,
+            level: stateLevel(current.state),
+            elapsedMs: current.elapsedMs,
+            daily: day !== null,
+          },
+        ]
+      : [];
+  });
 }
 
 /** Only the games in progress that can be gone on with, for a backup. */

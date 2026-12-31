@@ -18,7 +18,7 @@ const DECK: DeckCard[] = [
     category: "relax",
     title: "Take five slow breaths",
     minutes: 5,
-    className: "translate-y-4 -rotate-6",
+    className: "translate-y-3 -rotate-12 pr-8 sm:pr-10",
     fanFrom: "90%",
   },
   {
@@ -32,40 +32,32 @@ const DECK: DeckCard[] = [
     category: "explore",
     title: "Walk down a new street",
     minutes: 30,
-    className: "translate-y-4 rotate-6 pl-4 sm:pl-8",
+    className: "translate-y-3 rotate-11 pl-9 sm:pl-12",
     fanFrom: "-90%",
   },
 ];
 
-/**
- * Decorative deck shown on Home until the first activity is drawn: a pile of
- * cards, or three side by side on a desktop.
- */
+/** Decorative deck shown on Home until the first activity is drawn. */
 export function ActivityDeck() {
   return (
-    <div
-      aria-hidden="true"
-      className="flex justify-center py-6 lg:flex-1 lg:gap-3 lg:py-0 xl:gap-4"
-    >
+    <div aria-hidden="true" className="flex justify-center py-3 sm:py-8">
       {DECK.map((card) => (
         <div
           key={card.category}
           data-tone={card.category}
-          className={`deck-card tone-card -mx-1 flex h-48 w-28 min-w-0 flex-col justify-between rounded-3xl bg-tone p-3 shadow-card transition-transform duration-200 hover:-translate-y-2 motion-reduce:transition-none sm:h-64 sm:w-48 sm:p-6 ${card.className} lg:mx-0 lg:h-auto lg:min-h-40 lg:w-auto lg:flex-1 lg:translate-y-0 lg:rotate-0 lg:justify-start lg:gap-1 lg:p-4 lg:shadow-none`}
+          className={`deck-card tone-card -mx-3.5 flex h-44 w-28 min-w-0 flex-col justify-between rounded-[20px] border-[2.5px] border-outline bg-tone p-3 shadow-card transition-transform duration-200 hover:-translate-y-2 motion-reduce:transition-none sm:h-60 sm:w-36 ${card.className}`}
           style={{ "--fan-from": card.fanFrom } as CSSProperties}
         >
-          <span className="text-sm font-medium text-muted">
+          <span className="font-mono text-xs leading-4 font-bold text-muted uppercase">
             {CATEGORY_LABELS[card.category]}
-            <span className="hidden whitespace-nowrap lg:inline">
-              {" "}
-              · {card.minutes} min
-            </span>
+            <br />
+            {card.minutes} min
           </span>
           <CategoryArt
             category={card.category}
-            className="h-11 w-11 sm:h-18 sm:w-18 lg:order-last lg:mt-auto lg:h-12 lg:w-12 lg:self-end"
+            className="h-11 w-11 sm:h-14 sm:w-14"
           />
-          <span className="text-base leading-snug font-bold text-ink sm:text-xl sm:leading-tight lg:text-base">
+          <span className="font-display text-sm leading-4 font-extrabold tracking-tight text-ink sm:text-lg sm:leading-5">
             {card.title}
           </span>
         </div>

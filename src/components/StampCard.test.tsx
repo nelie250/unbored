@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { WeekPanel } from "@/components/WeekPanel";
+import { StampCard } from "@/components/StampCard";
 import { writeHistory } from "@/lib/storage";
 
 beforeEach(() => {
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("says in words which of the last 7 days have something finished", () => {
+it("says in words what each day of the week has", () => {
   writeHistory(
     [30, 31, 31].map((day, index) => ({
       id: `${index}`,
@@ -24,20 +24,20 @@ it("says in words which of the last 7 days have something finished", () => {
       finishedEarly: false,
     })),
   );
-  render(<WeekPanel />);
+  render(<StampCard />);
 
   const days = screen.getAllByRole("listitem");
   expect(days).toHaveLength(7);
-  expect(days[0]).toHaveTextContent("Friday: nothing yet");
-  expect(days[5]).toHaveTextContent("Wednesday: done");
-  expect(days[6]).toHaveTextContent("Today: done");
-  expect(
-    screen.getByText(/^2\sdays in a row · 2\sdone today$/),
-  ).toBeInTheDocument();
+  expect(days[0]).toHaveTextContent("Monday: nothing");
+  expect(days[2]).toHaveTextContent("Wednesday: done");
+  expect(days[3]).toHaveTextContent("Today: done");
+  expect(days[4]).toHaveTextContent("Friday: still to come");
+  expect(screen.getByText(/^2\sdays in a row$/)).toBeInTheDocument();
+  expect(screen.getByText("2 done today")).toBeInTheDocument();
 });
 
 it("says how to begin when there is no streak", () => {
-  render(<WeekPanel />);
+  render(<StampCard />);
   expect(
     screen.getByText("Finish something to start a streak."),
   ).toBeInTheDocument();

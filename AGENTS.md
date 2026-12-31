@@ -140,10 +140,10 @@ Do not add any other dependency without asking the developer first.
       large pill. The classes in `src/components/ui.ts` do this.
     - Body text is 16-17px. Page titles are smaller than on phones (`text-3xl`).
     - Parts of a page are plain panels (`panelClasses`), with coloured cards in them.
-    - Home is a dashboard: a panel with the actions and three example cards, today's
-      puzzle and `WeekPanel` beside it, and `QuickGames` below. An activity takes the
-      place of the examples, and the buttons above it never move. The h1 stays
-      "Unbored", for screen readers only.
+    - Home, from the top: the heading and `BoredomMeter`; the forest panel with
+      `Surprise me`, the links and the deck, beside the ticket and `StampCard` (under it
+      below `xl`); `PickUp`; `GameShelf`. An activity takes the place of the deck, and
+      the buttons never move.
     - Play has a wide daily card with the streak and today's time, then the games in
       3 columns, coloured only behind their drawing.
     - Pick has a panel on the right with the answers, `Pick for me` and the activity
@@ -156,7 +156,8 @@ Do not add any other dependency without asking the developer first.
     edge of at least 3:1: a 2px `border-ink` on Pick's answers, or the button's
     own solid fill where that is dark enough (Save).
   - Faces come from `MoodFace` and are always decorative: one per mood on Pick,
-    and the "o" of the Home title, which is bored until an activity is shown.
+    and the one on Home's `BoredomMeter`, which is bored until an activity is shown.
+    The meter is a joke and says so: never let it claim to measure anything.
   - Animate only transform and opacity, pause when the tab is hidden, and turn
     motion off under `prefers-reduced-motion: reduce`.
   - Keep text at WCAG AA (4.5:1 normal, 3:1 large text) in both themes and on
@@ -181,6 +182,12 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
   (`font-mono`, bold) for clocks and short uppercase labels.
 - Small tilts are fine on cards, tiles and one word of a heading, never on running text
   or form inputs.
+- Headings: `text-title` and `text-section`, with `-lg` sizes from `lg` up. One part of a
+  page title may be a `Highlight`.
+- The ticket (`DailyFeature` on Home) has a dashed line with a punched hole at each end.
+  `StampCard` is this week from Monday to Sunday (`src/lib/week.ts`); days to come are dashed.
+- `PickUp` shows games with a move in them (`gamesInProgress`) and the activity saved
+  last, at most 3. Without any it is not there, and neither is Continue in the sidebar.
 - Buttons and cards lift 2px on hover and cover their shadow when pressed.
 
 ## Settings

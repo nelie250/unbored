@@ -449,10 +449,7 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
       .getByText("Goodnight Windows · Hard · on par"),
   ).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
-  // Beside the buttons, or in "This week" on a desktop.
-  await expect(
-    page.getByText(/^1-day streak$|^1\sday in a row/).filter({ visible: true }),
-  ).toHaveCount(1);
+  await expect(page.getByText(/^1\sday in a row$/)).toBeVisible();
 });
 
 test("Pixel Picture: solve a fixed puzzle with the keyboard", async ({
@@ -1034,7 +1031,8 @@ test("Home and Play show today's puzzle on the same card", async ({ page }) => {
     await page.goto(path);
     const card = page.getByRole("region", { name: "Today's puzzle" });
     await expect(card.getByText("Goodnight Windows"), path).toBeVisible();
-    await expect(card.getByText("Medium · 31 Dec"), path).toBeVisible();
+    await expect(card, path).toContainText("Medium");
+    await expect(card, path).toContainText("31 Dec");
     await expect(card.locator("svg").first(), path).toBeVisible();
     await expect(card.getByRole("link"), path).toHaveText(
       "Play today's puzzle",

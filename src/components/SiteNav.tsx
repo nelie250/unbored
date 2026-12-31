@@ -10,9 +10,13 @@ import {
   GearIcon,
   GamepadIcon,
   HomeIcon,
+  PlayIcon,
   SlidersIcon,
   SparklesIcon,
 } from "@/components/Icons";
+import { useGamesInProgress } from "@/hooks/useGamesInProgress";
+import { useSavedActivities } from "@/hooks/useSavedActivities";
+import { CONTINUE_HREF } from "@/lib/links";
 
 /**
  * `short` is what the bottom bar shows; it must be part of the label. `tone` is
@@ -85,6 +89,10 @@ const tileClasses =
  */
 export function SiteNav() {
   const pathname = usePathname();
+  // What the row on Home is about, so without it there is nothing to go to.
+  const games = useGamesInProgress();
+  const { savedIds } = useSavedActivities();
+  const hasUnfinished = games.length > 0 || savedIds.length > 0;
   const onSettings = isCurrentPath(pathname, "/settings");
 
   return (
@@ -117,6 +125,18 @@ export function SiteNav() {
                   <p className="hidden px-1.5 pt-5 pb-1 font-mono text-xs font-bold tracking-widest text-label uppercase lg:block">
                     My stuff
                   </p>
+                ) : null}
+                {href === FIRST_OWN_PAGE && hasUnfinished ? (
+                  // A row on Home, so it is never the current page.
+                  <Link
+                    href={CONTINUE_HREF}
+                    className={`${linkClasses} hidden! lg:flex! ${otherRowClasses}`}
+                  >
+                    <span data-tone="learn" className={tileClasses}>
+                      <PlayIcon className="h-5 w-5" />
+                    </span>
+                    Continue
+                  </Link>
                 ) : null}
                 <Link
                   href={href}

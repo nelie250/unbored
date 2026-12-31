@@ -25,6 +25,12 @@ export const splitContainerClasses = `${containerClasses} lg:grid lg:grid-cols-[
 export const panelClasses =
   "rounded-3xl border-[2.5px] border-outline bg-surface shadow-card";
 
+export const sectionTitleClasses =
+  "text-section font-extrabold tracking-tight text-ink lg:text-section-lg";
+
+export const textLinkClasses =
+  "inline-flex min-h-11 items-center rounded-lg px-2 text-base font-semibold text-accent-ink underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none";
+
 export const pageTitleClasses =
   "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-3xl";
 
@@ -38,12 +44,19 @@ const buttonClasses =
 const buttonSizeClasses =
   "min-h-12 px-6 font-semibold lg:min-h-11 lg:px-5 lg:py-2 lg:leading-5";
 
+/** "Surprise me": a big round button that is pushed down into its shadow. */
+export const roundActionClasses =
+  "flex h-40 w-40 shrink-0 sm:h-49 sm:w-49 items-center justify-center rounded-full border-[3px] border-outline bg-action p-6 text-center font-display text-2xl leading-7 sm:text-3xl sm:leading-8 font-extrabold tracking-tight text-on-action shadow-press transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-1.5 active:shadow-pressed focus-visible:ring-3 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0";
+
 /** From `lg` up only this one is large; the others are 44px high. */
 export const primaryActionClasses = `${buttonClasses} min-h-16 border-outline bg-action px-8 font-bold text-on-action lg:min-h-14`;
 
 export const solidButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-outline bg-primary text-on-accent`;
 
 export const secondaryButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-edge bg-chip text-ink`;
+
+/** On the forest panel, with a colour of its own: `bg-art-paper` or a tone. */
+export const paleButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-outline text-tone-ink`;
 
 export const dangerButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-edge bg-chip text-danger`;
 

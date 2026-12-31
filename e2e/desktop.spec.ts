@@ -57,47 +57,52 @@ for (const viewport of SIZES) {
     }
   });
 
-  test(`Home is a dashboard at ${name}`, async ({ page }) => {
+  test(`Home has its parts in place at ${name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const main = page.getByRole("main");
     const surprise = page.getByRole("button", { name: "Surprise me" });
     const pick = await boxOf(main.getByRole("link", { name: "Help me pick" }));
-    const unwind = await boxOf(page.getByRole("link", { name: "Unwind" }));
     const daily = await boxOf(
       page.getByRole("region", { name: "Today's puzzle" }),
     );
-    const week = await boxOf(page.getByRole("region", { name: "This week" }));
-    const games = page.getByRole("region", { name: "Quick games" });
-    const gamesBox = await boxOf(games);
+    const streak = await boxOf(
+      page.getByRole("region", { name: "Streak card" }),
+    );
+    const shelf = page.getByRole("region", { name: "The game shelf" });
     const suggested = page.getByRole("region", { name: "Suggested activity" });
     const deck = await boxOf(suggested);
+    const button = await boxOf(surprise);
 
-    await expect(
-      page.getByRole("heading", { name: "What do you feel like doing?" }),
-    ).toBeVisible();
-    expect(pick.top).toBe(unwind.top);
-    expect(pick.bottom - pick.top).toBe(44);
-    expect(daily.left).toBeGreaterThan(deck.right);
-    expect(week.left).toBe(daily.left);
-    expect(week.top).toBeGreaterThan(daily.bottom);
-    expect(gamesBox.top).toBeGreaterThan(Math.max(deck.bottom, week.bottom));
+    // A round button beside the cards.
+    expect(button.right - button.left).toBeCloseTo(196, 0);
+    expect(button.bottom - button.top).toBeCloseTo(196, 0);
+    expect(button.right).toBeLessThan(deck.left);
+    expect(pick.bottom - pick.top).toBeCloseTo(44, 0);
 
-    // All six games are in one row.
-    const tiles = await Promise.all(
-      (await games.getByRole("listitem").all()).map(boxOf),
-    );
-    expect(tiles).toHaveLength(6);
-    expect(new Set(tiles.map((tile) => tile.top)).size).toBe(1);
-    if (viewport.height >= 900) {
-      expect(gamesBox.bottom).toBeLessThan(viewport.height);
+    if (viewport.width >= 1280) {
+      expect(daily.left).toBeGreaterThan(deck.right);
+      expect(streak.left).toBe(daily.left);
+      expect(streak.top).toBeGreaterThan(daily.bottom);
+    } else {
+      expect(daily.top).toBeGreaterThan(deck.bottom);
+      expect(streak.top).toBe(daily.top);
     }
 
-    // An activity takes the place of the examples, and nothing above it moves.
-    const before = await boxOf(surprise);
+    // The six boxes stand on one shelf.
+    const boxes = await Promise.all(
+      (await shelf.getByRole("listitem").all()).map(boxOf),
+    );
+    expect(boxes).toHaveLength(6);
+    expect(boxes[0].top).toBeGreaterThan(Math.max(deck.bottom, streak.bottom));
+    for (const box of boxes) {
+      expect(box.bottom).toBeCloseTo(boxes[0].bottom, 0);
+    }
+
+    // An activity takes the place of the deck, and the buttons do not move.
     await surprise.click();
     await expect(suggested.getByRole("heading", { level: 2 })).toBeVisible();
-    expect(await boxOf(surprise)).toEqual(before);
+    expect(await boxOf(surprise)).toEqual(button);
     const card = await boxOf(suggested);
     expect([card.left, card.top, card.right]).toEqual([
       deck.left,
@@ -178,6 +183,31 @@ test("a page opened from further down starts at the top, beside the sidebar", as
     expect(main.top).toBe(0);
     expect(main.left).toBeGreaterThanOrEqual((await boxOf(header)).right);
   }
+});
+
+test("Continue goes to what is not finished, from any page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/play/tile-slide");
+  const link = page.getByRole("banner").getByRole("link", { name: "Continue" });
+  await expect(page.getByRole("button", { name: /can move$/ })).not.toHaveCount(
+    0,
+  );
+  await expect(link).toHaveCount(0);
+  await page
+    .getByRole("button", { name: /can move$/ })
+    .first()
+    .click();
+  await page.getByRole("banner").getByRole("link", { name: "History" }).click();
+  await link.click();
+  const row = page.getByRole("region", { name: "Pick up where you left off" });
+  await expect(row).toBeInViewport({ ratio: 1 });
+  await row.getByRole("link", { name: /Tile Slide/ }).click();
+  await expect(page).toHaveURL("/play/tile-slide");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Tile Slide",
+  );
 });
 
 for (const viewport of [

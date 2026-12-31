@@ -5,24 +5,24 @@ import { useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { ActivityDeck } from "@/components/ActivityDeck";
-import { MoodFace } from "@/components/MoodFace";
-import { WeekPanel } from "@/components/WeekPanel";
+import { BoredomMeter } from "@/components/BoredomMeter";
+import { Highlight } from "@/components/Highlight";
+import { PickUp } from "@/components/PickUp";
+import { StampCard } from "@/components/StampCard";
 import { DailyFeature } from "@/components/daily/DailyFeature";
-import { QuickGames } from "@/components/games/QuickGames";
+import { GameShelf } from "@/components/games/GameShelf";
 import {
   containerClasses,
   mainProps,
-  primaryActionClasses,
-  secondaryButtonClasses,
+  paleButtonClasses,
+  roundActionClasses,
 } from "@/components/ui";
 import { useActivityPicker } from "@/hooks/useActivityPicker";
-import { useHistory } from "@/hooks/useHistory";
 import { useToday } from "@/hooks/useToday";
 import { formatLongDay } from "@/lib/calendar";
 
 export function HomeScreen() {
   const { result, pick } = useActivityPicker();
-  const { streak } = useHistory();
   const today = useToday();
   // "Surprise me" stays on the page and keeps focus; the card's buttons do not.
   const [fromCard, setFromCard] = useState(false);
@@ -40,120 +40,87 @@ export function HomeScreen() {
   return (
     <main
       {...mainProps}
-      // From `lg` up: what to do on the left, the puzzle and the week beside it.
-      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:content-start lg:gap-5 lg:py-8 xl:grid-cols-[minmax(0,1fr)_21rem]`}
+      className={`${containerClasses} gap-6 lg:gap-8 lg:py-8`}
     >
-      <header>
-        <h1 className="text-6xl font-extrabold tracking-tighter text-ink sm:text-8xl lg:sr-only">
-          <span className="sr-only">Unbored</span>
-          {/* The "o" is bored until there is something to do. */}
-          <span aria-hidden="true" className="inline-flex items-baseline">
-            Unb
-            <MoodFace
-              key={result ? "happy" : "bored"}
-              face={result ? "happy" : "bored"}
-              className="face-pop mx-[0.03em] h-[0.6em] w-[0.6em] translate-y-[0.05em]"
-            />
-            red
-          </span>
-        </h1>
-        <div className="hidden lg:block">
+      <div className="flex items-end justify-between gap-8">
+        <header className="flex flex-col gap-2">
           {/* Its line is there before the device has told us its date. */}
-          <p className="min-h-6 text-base text-muted">
+          <p className="min-h-5 font-mono text-sm font-bold tracking-wider text-muted uppercase">
             {today === null ? null : formatLongDay(today)}
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-ink">
-            What do you feel like doing?
-          </h2>
+          <h1 className="text-title font-extrabold tracking-tight text-ink lg:text-title-lg">
+            Bored? <Highlight>Draw a card.</Highlight>
+          </h1>
+        </header>
+        <div className="hidden w-72 shrink-0 lg:block">
+          <BoredomMeter bored={result === null} />
         </div>
-      </header>
+      </div>
 
-      <div className="-mt-4 flex flex-col gap-8 lg:row-start-2 lg:mt-0 lg:gap-6 lg:rounded-3xl lg:border lg:border-line lg:bg-surface lg:p-5 xl:p-8">
-        <div className="flex flex-col gap-6">
-          <div className="lg:flex lg:flex-col lg:gap-2">
-            <p className="text-xl text-muted sm:text-2xl lg:font-bold lg:tracking-tight lg:text-ink">
-              Stop scrolling, start something.
-            </p>
-            <p className="hidden text-base text-muted lg:block">
-              Surprise me gives you one thing to do right now.
-            </p>
-          </div>
-
-          {/* On a desktop this is in "This week". */}
-          {streak.current > 0 ? (
-            <div className="flex flex-wrap items-center gap-3 text-base lg:hidden">
-              <span className="inline-flex items-center gap-2 font-semibold text-streak-ink">
-                <span className="whitespace-nowrap">
-                  {streak.current}-day streak
-                </span>
-              </span>
-              <span className="text-muted">{streak.doneToday} done today</span>
-            </div>
-          ) : null}
-
-          <div className="flex flex-col gap-4 sm:flex-row lg:flex-wrap lg:items-center lg:gap-2 xl:gap-3">
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start">
+        <div className="flex flex-col gap-6 rounded-[28px] border-[2.5px] border-outline bg-forest p-5 shadow-lift forest sm:gap-8 sm:p-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:items-start">
+          <div className="flex flex-col items-center gap-4 sm:gap-6 md:items-start">
             <button
               type="button"
               onClick={handleSurprise}
-              className={`${primaryActionClasses} w-full sm:w-auto lg:px-5! xl:px-8!`}
+              className={roundActionClasses}
             >
               Surprise me
             </button>
-            <Link
-              href="/pick"
-              className={`${secondaryButtonClasses} min-h-16 w-full sm:w-auto lg:px-4! xl:px-5!`}
-            >
-              Help me pick
-            </Link>
-            <Link
-              href="/unwind"
-              className={`${secondaryButtonClasses} min-h-16 w-full sm:w-auto lg:px-4! xl:px-5!`}
-            >
-              Unwind
-            </Link>
+            <p className="pt-2 text-center text-lg leading-6 font-medium text-ink md:text-left">
+              Stop scrolling, start something.
+            </p>
+            <div className="flex w-full flex-wrap justify-center gap-3 md:flex-col md:items-start">
+              <Link
+                href="/pick"
+                className={`${paleButtonClasses} bg-art-paper max-sm:px-5`}
+              >
+                Help me pick
+              </Link>
+              <Link
+                href="/unwind"
+                data-tone="relax"
+                className={`${paleButtonClasses} bg-tone max-sm:px-5`}
+              >
+                Unwind
+              </Link>
+            </div>
           </div>
+
+          <section
+            aria-label="Suggested activity"
+            aria-live="polite"
+            className="flex min-w-0 flex-col gap-4"
+          >
+            {result ? (
+              <ActivityCard
+                key={result.activity.id}
+                activity={result.activity}
+                onAnother={handleAnother}
+                focusOnMount={fromCard}
+              />
+            ) : (
+              <>
+                <ActivityDeck />
+                <p className="text-center text-base leading-relaxed text-muted">
+                  Press Surprise me to get an activity.
+                </p>
+              </>
+            )}
+          </section>
         </div>
 
-        <section
-          aria-label="Suggested activity"
-          aria-live="polite"
-          className="flex flex-col gap-4 lg:flex-1"
-        >
-          {result ? (
-            <ActivityCard
-              key={result.activity.id}
-              activity={result.activity}
-              onAnother={handleAnother}
-              focusOnMount={fromCard}
-            />
-          ) : (
-            <>
-              <ActivityDeck />
-              <p className="text-center text-base leading-relaxed text-muted lg:hidden">
-                Press Surprise me to get an activity.
-              </p>
-            </>
-          )}
-        </section>
-      </div>
-
-      {/* At the top on the right, but reached after "Surprise me". */}
-      <Link
-        href="/pick"
-        className={`${secondaryButtonClasses} hidden! lg:col-start-2 lg:row-start-1 lg:inline-flex! lg:self-end lg:justify-self-end`}
-      >
-        Answer a few questions
-      </Link>
-
-      <div className="flex flex-col lg:col-start-2 lg:row-start-2 lg:gap-5">
-        <DailyFeature layout="home" />
-        <div className="hidden lg:block">
-          <WeekPanel />
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-1">
+          <DailyFeature layout="home" />
+          <StampCard />
         </div>
       </div>
 
-      <div className="hidden lg:col-span-2 lg:block">
-        <QuickGames />
+      <PickUp />
+
+      {/* Phones have Play in the tab bar. */}
+      <div className="hidden sm:block">
+        <GameShelf />
       </div>
     </main>
   );

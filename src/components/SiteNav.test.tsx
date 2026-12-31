@@ -3,6 +3,7 @@ import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SiteNav } from "@/components/SiteNav";
+import { SAVED_ACTIVITY_IDS_KEY } from "@/lib/storage";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 
@@ -38,6 +39,7 @@ const NAV_LINKS = [
 
 beforeEach(() => {
   nav.pathname = "/";
+  localStorage.clear();
 });
 
 describe("SiteNav", () => {
@@ -99,5 +101,19 @@ describe("SiteNav", () => {
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("links to what is not finished only when there is something", () => {
+    const { unmount } = render(<SiteNav />);
+    expect(
+      screen.queryByRole("link", { name: "Continue" }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    localStorage.setItem(SAVED_ACTIVITY_IDS_KEY, '["learn-a-folk-dance"]');
+    render(<SiteNav />);
+    const link = screen.getByRole("link", { name: "Continue" });
+    expect(link).toHaveAttribute("href", "/#continue");
+    expect(link).not.toHaveAttribute("aria-current");
   });
 });

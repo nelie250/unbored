@@ -3,7 +3,9 @@ import { sanitizeDailyRecords } from "@/lib/daily";
 import {
   currentGameIn,
   withCurrentGame,
+  gamesInProgress,
   type CurrentGame,
+  type GameInProgress,
 } from "@/lib/games/current-games";
 import {
   lastLevelIn,
@@ -218,6 +220,16 @@ export function readCurrentGame<Key extends GameKey>(
   daily: DailyPuzzle | null,
 ): CurrentGame<Key> | null {
   return currentGameIn(readStoredJson<unknown>(CURRENT_GAMES_KEY), game, daily);
+}
+
+/** What is kept of games in progress, only to see whether it has changed. */
+export function readCurrentGamesText(): string | null {
+  return readStorageItem(CURRENT_GAMES_KEY);
+}
+
+/** Every game that can be gone on with on this day. */
+export function readGamesInProgress(todayKey: string): GameInProgress[] {
+  return gamesInProgress(readStoredJson<unknown>(CURRENT_GAMES_KEY), todayKey);
 }
 
 /** Keeps a game in progress, or forgets it with null. False when that fails. */

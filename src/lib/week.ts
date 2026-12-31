@@ -3,6 +3,7 @@ import {
   dayNumberFromIso,
   dayNumberFromKey,
   weekdayName,
+  weekdayOf,
 } from "@/lib/calendar";
 import type { HistoryEntry } from "@/types/history";
 
@@ -13,27 +14,29 @@ export interface WeekDay {
   name: string;
   /** Something was finished on this day. */
   done: boolean;
-  isToday: boolean;
+  when: "past" | "today" | "future";
 }
 
-const DAYS = [6, 5, 4, 3, 2, 1, 0] as const;
+/** Days since Monday, counted from it. */
+const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
-/** The last 7 days with today at the end, by the user's own calendar. */
-export function lastSevenDays(
+/** This week from Monday to Sunday, by the user's own calendar. */
+export function weekOf(
   entries: readonly Pick<HistoryEntry, "completedAt">[],
   todayKey: string,
 ): WeekDay[] {
   const today = dayNumberFromKey(todayKey) ?? 0;
+  const monday = today - ((weekdayOf(today) + 6) % 7);
   const doneDays = new Set(
     entries.map((entry) => dayNumberFromIso(entry.completedAt)),
   );
-  return DAYS.map((daysAgo) => {
-    const day = today - daysAgo;
+  return WEEK.map((sinceMonday) => {
+    const day = monday + sinceMonday;
     return {
       dayKey: dayKeyFromNumber(day),
       name: weekdayName(day),
       done: doneDays.has(day),
-      isToday: daysAgo === 0,
+      when: day === today ? "today" : day < today ? "past" : "future",
     };
   });
 }

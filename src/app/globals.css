@@ -35,6 +35,17 @@
   --color-label: var(--label);
   --color-sand: var(--sand);
   --color-shelf: var(--shelf);
+  --color-stamp: var(--stamp);
+
+  /* Sizes of headings: on phones, and from `lg` up. */
+  --text-title: 2.5rem;
+  --text-title--line-height: 1.05;
+  --text-title-lg: 4rem;
+  --text-title-lg--line-height: 1;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.2;
+  --text-section-lg: 1.6875rem;
+  --text-section-lg--line-height: 1.2;
   --color-chip: var(--chip);
   --color-primary: var(--primary);
   --color-action: var(--action);
@@ -55,6 +66,9 @@
 
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
+  /* The round button, up and pressed. */
+  --shadow-press: 0 10px 0 var(--outline);
+  --shadow-pressed: 0 4px 0 var(--outline);
   --shadow-hard-sm: 3px 3px 0 var(--outline);
 }
 
@@ -79,6 +93,7 @@
   --label: #4a5650;
   --sand: #efe3cf;
   --shelf: #8a5a3b;
+  --stamp: #ffb4a2;
 
   --primary: #1f5f4a;
   --on-accent: #ffffff;
@@ -303,10 +318,12 @@ body {
   isolation: isolate;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 
 body::before {
