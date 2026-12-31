@@ -100,6 +100,33 @@ export function removeStorageItem(key: string): boolean {
   }
 }
 
+/** What every key of the app starts with, whatever its version. */
+const APP_PREFIX = "unbored:";
+
+/**
+ * Deletes everything Unbored keeps on this device, or returns false. As after
+ * `replaceAllData`, open the page afresh.
+ */
+export function deleteAllData(): boolean {
+  try {
+    const storage = getStorage();
+    if (storage === null) {
+      return false;
+    }
+    const keys = Array.from({ length: storage.length }, (_, index) =>
+      storage.key(index),
+    );
+    for (const key of keys) {
+      if (key?.startsWith(APP_PREFIX)) {
+        storage.removeItem(key);
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Reads and parses a JSON value, or null if missing, invalid or unavailable. */
 export function readStoredJson<T>(key: string): T | null {
   const raw = readStorageItem(key);

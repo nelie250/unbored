@@ -63,6 +63,7 @@ const VIEWS: readonly View[] = [
   ["/history", /^Clear history/],
   ["/unwind"],
   ["/settings"],
+  ["/settings", /^Delete all my Unbored data/],
 ];
 
 /** Gives every run the same day, saved data and random picks. */

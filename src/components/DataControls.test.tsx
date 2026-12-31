@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SettingsScreen } from "@/components/SettingsScreen";
@@ -81,6 +87,50 @@ describe("DataControls", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     }
     expect(readSavedActivityIds()).toEqual(["word-scramble"]);
+    expect(openSettingsAfresh).not.toHaveBeenCalled();
+  });
+
+  it("deletes everything only after a yes, and offers a backup first", () => {
+    writeSavedActivityIds(["word-scramble"]);
+    localStorage.setItem("unbored:v0:old", "1");
+    localStorage.setItem("other-app", "stays");
+    render(<SettingsScreen />);
+    const opener = button("Delete all my Unbored data");
+
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = screen.getByRole("dialog", {
+      name: "Delete all your data?",
+    });
+    expect(dialog).toHaveAccessibleDescription(/Download a backup first/);
+    expect(button("Keep my data")).toHaveFocus();
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Download a backup" }),
+    );
+    expect(downloadTextFile).toHaveBeenCalledOnce();
+    expect(within(dialog).getByText(/^Your backup is/)).toBeInTheDocument();
+    fireEvent.click(button("Keep my data"));
+    expect(opener).toHaveFocus();
+    expect(readSavedActivityIds()).toEqual(["word-scramble"]);
+
+    fireEvent.click(opener);
+    fireEvent.click(button("Delete everything"));
+    expect({ ...localStorage }).toEqual({ "other-app": "stays" });
+    expect(openSettingsAfresh).toHaveBeenCalledWith("deleted");
+  });
+
+  it("says so when the data cannot be deleted", () => {
+    writeSavedActivityIds(["word-scramble"]);
+    render(<SettingsScreen />);
+    const removing = vi
+      .spyOn(Storage.prototype, "removeItem")
+      .mockImplementation(() => {
+        throw new DOMException("no", "SecurityError");
+      });
+    fireEvent.click(button("Delete all my Unbored data"));
+    fireEvent.click(button("Delete everything"));
+    removing.mockRestore();
+    expect(screen.getByText(/could not be deleted/)).toBeInTheDocument();
     expect(openSettingsAfresh).not.toHaveBeenCalled();
   });
 });

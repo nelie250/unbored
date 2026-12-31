@@ -163,6 +163,8 @@ items, and History links to it. All its controls fit a 360x740 screen above the 
   be converted, and keep `OLD_BACKUP` in the tests as it is.
 - A damaged file is refused as a whole and nothing changes. Only a game in progress
   that can no longer be loaded is left out.
+- `deleteAllData` removes every key that starts with `unbored:`, so a new key needs
+  nothing there.
 - After replacing or deleting data, load the page afresh (`openSettingsAfresh`),
   because Next.js keeps pages in memory with the old data.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import {
   dangerSolidButtonClasses,
@@ -13,6 +13,8 @@ export interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
+  /** Something else to do first, between the text and the buttons. */
+  children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel = "Cancel",
+  children,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -109,6 +112,7 @@ export function ConfirmDialog({
         <p id={descriptionId} className="text-base leading-relaxed text-muted">
           {description}
         </p>
+        {children}
         <div className="flex flex-wrap justify-end gap-4 pt-4">
           <button
             ref={cancelRef}

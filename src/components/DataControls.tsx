@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { secondaryButtonClasses } from "@/components/ui";
-import { useBackup } from "@/hooks/useBackup";
+import { dangerButtonClasses, secondaryButtonClasses } from "@/components/ui";
+import { useBackup, type BackupMessage } from "@/hooks/useBackup";
 import { describeRestore } from "@/lib/backup";
 
 /** Two buttons side by side on phones. */
@@ -12,9 +12,12 @@ const buttonClasses = `${secondaryButtonClasses} max-sm:px-2 max-sm:text-sm max-
 
 /** Everything on the settings page about the data on this device. */
 export function DataControls() {
-  const { message, chosen, download, choose, restore, setChosen } = useBackup();
+  const { message, chosen, download, choose, restore, setChosen, deleteAll } =
+    useBackup();
+  const [isDeleting, setIsDeleting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const cancel = useCallback(() => setChosen(null), [setChosen]);
+  const keepAll = useCallback(() => setIsDeleting(false), []);
 
   return (
     <>
@@ -46,13 +49,14 @@ export function DataControls() {
           }
         }}
       />
-      {/* Always there, so that screen readers announce what comes into it. */}
-      <p
-        aria-live="polite"
-        className={`text-sm font-medium wrap-anywhere empty:-mt-2 sm:empty:-mt-3 ${message?.isError ? "text-danger" : "text-ink"}`}
+      <button
+        type="button"
+        onClick={() => setIsDeleting(true)}
+        className={`${dangerButtonClasses} max-sm:text-sm sm:w-fit`}
       >
-        {message?.text}
-      </p>
+        Delete all my Unbored data
+      </button>
+      {isDeleting ? null : <Message message={message} />}
       <ConfirmDialog
         open={chosen !== null}
         title="Restore this backup?"
@@ -62,6 +66,39 @@ export function DataControls() {
         onConfirm={restore}
         onCancel={cancel}
       />
+      <ConfirmDialog
+        open={isDeleting}
+        title="Delete all your data?"
+        description="Your history, streaks, saved activities, best results, games in progress and settings will be gone from this device for good. Download a backup first if you may want them back."
+        confirmLabel="Delete everything"
+        cancelLabel="Keep my data"
+        onConfirm={() => {
+          setIsDeleting(false);
+          deleteAll();
+        }}
+        onCancel={keepAll}
+      >
+        <button
+          type="button"
+          onClick={download}
+          className={`${secondaryButtonClasses} w-fit`}
+        >
+          Download a backup
+        </button>
+        <Message message={message?.isError ? null : message} />
+      </ConfirmDialog>
     </>
+  );
+}
+
+/** Always there, so that screen readers announce what comes into it. */
+function Message({ message }: { message: BackupMessage | null }) {
+  return (
+    <p
+      aria-live="polite"
+      className={`text-sm font-medium wrap-anywhere empty:-mt-2 sm:empty:-mt-3 ${message?.isError ? "text-danger" : "text-ink"}`}
+    >
+      {message?.text}
+    </p>
   );
 }

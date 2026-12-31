@@ -11,14 +11,14 @@ import {
   type Backup,
 } from "@/lib/backup";
 import { downloadTextFile, openSettingsAfresh } from "@/lib/page";
-import { readAllData, replaceAllData } from "@/lib/storage";
+import { deleteAllData, readAllData, replaceAllData } from "@/lib/storage";
 
 export interface BackupMessage {
   text: string;
   isError: boolean;
 }
 
-/** Downloads a backup, and restores one after a question. */
+/** Downloads a backup, restores one, and deletes everything. */
 export function useBackup() {
   const [message, setMessage] = useState<BackupMessage | null>(null);
   /** A backup that was checked and waits for an answer. */
@@ -64,5 +64,24 @@ export function useBackup() {
     }
   }
 
-  return { message, chosen, download, choose, restore, setChosen };
+  function deleteAll() {
+    if (deleteAllData()) {
+      openSettingsAfresh("deleted");
+    } else {
+      setMessage({
+        text: "Your data could not be deleted from this device.",
+        isError: true,
+      });
+    }
+  }
+
+  return {
+    message,
+    chosen,
+    download,
+    choose,
+    restore,
+    setChosen,
+    deleteAll,
+  };
 }

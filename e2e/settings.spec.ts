@@ -135,3 +135,37 @@ test("a backup brings everything back on another device", async ({
   await expect(other.getByRole("button", { name: /, hint$/ })).toBeVisible();
   await other.context().close();
 });
+
+test("everything can be deleted, with the keyboard alone", async ({ page }) => {
+  // This game stays in memory, and must not save itself again.
+  await page.goto("/play/goodnight-windows");
+  await page.getByRole("button", { name: /^Row 1, column 1,/ }).click();
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Dark" }).click();
+  await page.goto("/play/goodnight-windows");
+  await page.getByRole("button", { name: /^Row 2, column 2,/ }).click();
+  await page.getByRole("link", { name: "History" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
+  const keys = () => page.evaluate(() => Object.keys({ ...localStorage }));
+  expect((await keys()).length).toBeGreaterThan(1);
+
+  const opener = page.getByRole("button", {
+    name: "Delete all my Unbored data",
+  });
+  await opener.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Keep my data" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  expect((await keys()).length).toBeGreaterThan(1);
+
+  await opener.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByText(/data is deleted from this device/),
+  ).toBeFocused();
+  expect(await keys()).toEqual([]);
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+});
