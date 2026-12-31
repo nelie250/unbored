@@ -1,4 +1,8 @@
-import { dayNumberFromIso, localDayNumber } from "@/lib/calendar";
+import {
+  dayNumberFromIso,
+  dayNumberFromKey,
+  localDayNumber,
+} from "@/lib/calendar";
 import { together } from "@/lib/text";
 import type { HistoryEntry } from "@/types/history";
 
@@ -27,12 +31,26 @@ export function calculateStreak(
   entries: readonly Pick<HistoryEntry, "completedAt">[],
   today: Date = new Date(),
 ): StreakSummary {
+  return streakFromDays(completedDays(entries), localDayNumber(today));
+}
+
+/** The same for a day key such as "2026-12-31". */
+export function calculateStreakOn(
+  entries: readonly Pick<HistoryEntry, "completedAt">[],
+  todayKey: string,
+): StreakSummary {
   return streakFromDays(
-    entries
-      .map((entry) => dayNumberFromIso(entry.completedAt))
-      .filter((day) => day !== null),
-    localDayNumber(today),
+    completedDays(entries),
+    dayNumberFromKey(todayKey) ?? 0,
   );
+}
+
+function completedDays(
+  entries: readonly Pick<HistoryEntry, "completedAt">[],
+): number[] {
+  return entries
+    .map((entry) => dayNumberFromIso(entry.completedAt))
+    .filter((day) => day !== null);
 }
 
 /** The same for day numbers, one for each completion, in any order. */
