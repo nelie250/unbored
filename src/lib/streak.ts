@@ -1,4 +1,5 @@
 import { dayNumberFromIso, localDayNumber } from "@/lib/calendar";
+import { together } from "@/lib/text";
 import type { HistoryEntry } from "@/types/history";
 
 export interface StreakSummary {
@@ -83,5 +84,5 @@ export function formatStreakMessage(days: number): string {
   if (days === 1) {
     return "Nice! Your streak has started.";
   }
-  return `Nice! That's ${days} days in a row.`;
+  return `Nice! That's ${together(days, "days")} in a row.`;
 }

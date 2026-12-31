@@ -5,7 +5,7 @@ export const activities: Activity[] = [
     id: "sketch-object-closest",
     title: "Sketch the object closest to you",
     description:
-      "Grab a pen and some paper and draw whatever is nearest. It does not need to look good, just look closely.",
+      "Grab a pen and some paper and draw whatever is nearest. It does not need to look good.",
     category: "create",
     moods: ["bored", "tired", "motivated"],
     minutes: 15,
@@ -18,7 +18,7 @@ export const activities: Activity[] = [
       "Look at the object for a full minute before you start.",
       "Draw its outline, then add shadows and small details.",
     ],
-    tip: "Try not to rub anything out. Wobbly lines have character.",
+    tip: "Try not to rub anything out.",
   },
   {
     id: "write-six-word-story",
@@ -61,7 +61,7 @@ export const activities: Activity[] = [
     id: "make-magazine-collage",
     title: "Make a collage from old magazines",
     description:
-      "Cut out pictures and words that catch your eye and glue them onto a page. There is no wrong answer.",
+      "Cut out pictures and words that catch your eye and glue them onto a page.",
     category: "create",
     moods: ["bored", "adventurous"],
     minutes: 30,
@@ -94,7 +94,7 @@ export const activities: Activity[] = [
       "Choose one you would not normally put in a sandwich.",
       "Build it, taste it and give it a name.",
     ],
-    tip: "Something crunchy is often the missing piece.",
+    tip: "Add something crunchy.",
   },
   {
     id: "learn-five-words-new-language",
@@ -138,7 +138,7 @@ export const activities: Activity[] = [
     id: "try-a-brain-teaser",
     title: "Try a brain teaser",
     description:
-      "Solve a riddle or puzzle you have never seen before. Take your time and enjoy the aha moment.",
+      "Solve a riddle or puzzle you have never seen before. Take your time.",
     category: "learn",
     moods: ["bored", "motivated"],
     minutes: 15,
@@ -156,7 +156,7 @@ export const activities: Activity[] = [
     id: "read-about-a-new-topic",
     title: "Read about a topic you know nothing about",
     description:
-      "Spend half an hour reading an article or book chapter on something completely new to you. Follow whatever sparks your interest.",
+      "Spend half an hour reading an article or book chapter on something completely new to you.",
     category: "learn",
     moods: ["motivated", "bored"],
     minutes: 30,
@@ -195,8 +195,7 @@ export const activities: Activity[] = [
   {
     id: "take-a-brisk-walk-around-the-block",
     title: "Take a brisk walk around the block",
-    description:
-      "Step outside for a quick walk and some fresh air. Notice the sounds and sights around you.",
+    description: "Step outside for a quick walk and some fresh air.",
     category: "move",
     moods: ["tired", "bored", "motivated"],
     minutes: 15,
@@ -215,7 +214,7 @@ export const activities: Activity[] = [
     id: "five-minute-dance-break",
     title: "Take a five-minute dance break",
     description:
-      "Put on a song you love and dance like nobody is watching. Let yourself be a little silly.",
+      "Put on a song you love and dance. One or two songs are enough.",
     category: "move",
     moods: ["bored", "motivated"],
     minutes: 5,
@@ -252,7 +251,7 @@ export const activities: Activity[] = [
     id: "text-someone-you-miss",
     title: "Text someone you miss",
     description:
-      "Send a warm message to a friend or relative you have not spoken to in a while. A simple hello can make their day.",
+      "Send a warm message to a friend or relative you have not spoken to in a while.",
     category: "connect",
     moods: ["lonely", "bored", "tired"],
     minutes: 5,
@@ -271,7 +270,7 @@ export const activities: Activity[] = [
     id: "call-a-family-member",
     title: "Call a family member",
     description:
-      "Ring someone in your family just to chat. Ask how their week has been and really listen.",
+      "Ring someone in your family just to chat. Ask how their week has been.",
     category: "connect",
     moods: ["lonely", "tired"],
     minutes: 15,
@@ -403,7 +402,7 @@ export const activities: Activity[] = [
     id: "visit-a-park-or-library",
     title: "Visit a park or library",
     description:
-      "Spend an hour at a nearby park or library and see what you find. Stay curious and enjoy being around other people.",
+      "Spend an hour at a nearby park or library and see what you find.",
     category: "explore",
     moods: ["adventurous", "lonely", "tired"],
     minutes: 60,
@@ -498,7 +497,7 @@ export const activities: Activity[] = [
     id: "offer-a-neighbour-a-hand",
     title: "Offer a neighbour a hand",
     description:
-      "Ask a neighbour if they need help with anything small, like carrying shopping or putting out bins. Keep it simple and kind.",
+      "Ask a neighbour if they need help with anything small, like carrying shopping or putting out bins.",
     category: "help",
     moods: ["lonely", "motivated"],
     minutes: 30,
@@ -535,7 +534,7 @@ export const activities: Activity[] = [
     id: "set-aside-items-to-donate",
     title: "Set aside a few things to donate",
     description:
-      "Pick out a few items you no longer need and put them in a bag to donate. Someone else will put them to good use.",
+      "Pick out a few items you no longer need and put them in a bag to donate.",
     category: "help",
     moods: ["motivated", "bored"],
     minutes: 30,
@@ -555,7 +554,7 @@ export const activities: Activity[] = [
     id: "pick-up-litter-on-a-walk",
     title: "Pick up litter on a short walk",
     description:
-      "Take a bag on a short walk and pick up any litter you see along the way. Leave your street a little nicer than you found it.",
+      "Take a bag on a short walk and pick up any litter you see along the way.",
     category: "help",
     moods: ["motivated", "adventurous"],
     minutes: 15,
@@ -592,8 +591,7 @@ export const activities: Activity[] = [
   {
     id: "draw-breakfast-with-other-hand",
     title: "Draw your breakfast with your other hand",
-    description:
-      "Swap hands and draw the last thing you ate for breakfast. The wobbles are the best part.",
+    description: "Swap hands and draw the last thing you ate for breakfast.",
     category: "create",
     moods: ["bored", "tired"],
     minutes: 5,
@@ -630,7 +628,7 @@ export const activities: Activity[] = [
     id: "design-a-flag-for-your-home",
     title: "Design a flag for your home",
     description:
-      "Every home deserves a flag of its own. Choose colours and symbols that say something about the people who live there.",
+      "Choose colours and symbols that say something about the people who live there.",
     category: "create",
     moods: ["bored", "motivated"],
     minutes: 15,
@@ -649,7 +647,7 @@ export const activities: Activity[] = [
     id: "four-panel-comic-of-your-morning",
     title: "Turn your morning into a four-panel comic",
     description:
-      "Even a slow morning has a plot. Stick figures are very welcome.",
+      "Draw one thing that happened in each panel. Stick figures are fine.",
     category: "create",
     moods: ["bored", "motivated"],
     minutes: 30,
@@ -763,7 +761,7 @@ export const activities: Activity[] = [
     id: "short-film-on-your-phone",
     title: "Make a one-minute film on your phone",
     description:
-      "Tell a small story in five or six shots. It can star a friend, a pet or a lonely teaspoon.",
+      "Tell a small story in five or six shots. It can star a friend, a pet or a teaspoon.",
     category: "create",
     moods: ["adventurous", "motivated"],
     minutes: 120,
@@ -802,8 +800,7 @@ export const activities: Activity[] = [
   {
     id: "teach-a-younger-you",
     title: "Write down three things you'd teach a younger you",
-    description:
-      "You have learned more than you think. Put three pieces of it into words.",
+    description: "Think of what you know now that would have helped you then.",
     category: "learn",
     moods: ["tired", "motivated"],
     minutes: 5,
@@ -859,7 +856,7 @@ export const activities: Activity[] = [
     id: "learn-a-short-poem-by-heart",
     title: "Learn a short poem by heart",
     description:
-      "Choose something of eight lines or fewer that you enjoy. Soon you can carry it around with you.",
+      "Choose something of eight lines or fewer that you enjoy. Say it out loud until you know it.",
     category: "learn",
     moods: ["motivated", "tired"],
     minutes: 15,
@@ -935,7 +932,7 @@ export const activities: Activity[] = [
     id: "map-your-area-from-memory",
     title: "Draw a map of your area from memory",
     description:
-      "Sketch the streets, shops and landmarks you know, then check a real map. The gaps are the interesting part.",
+      "Sketch the streets, shops and landmarks you know, then check a real map. See what you missed.",
     category: "learn",
     moods: ["adventurous", "bored"],
     minutes: 30,
@@ -987,7 +984,7 @@ export const activities: Activity[] = [
       "Work on one small piece until it improves.",
       "Write down where to pick it up next time.",
     ],
-    tip: "Expect to be rusty. That is part of the fun.",
+    tip: "Expect to be rusty.",
   },
   {
     id: "family-tree-from-memory",
@@ -1012,7 +1009,7 @@ export const activities: Activity[] = [
     id: "documentary-and-three-questions",
     title: "Watch a documentary and write three questions",
     description:
-      "Choose a subject you would normally scroll past. Let your curiosity do the rest.",
+      "Choose a subject you would normally scroll past. Write down what you still want to know.",
     category: "learn",
     moods: ["bored", "tired"],
     minutes: 120,
@@ -1030,8 +1027,7 @@ export const activities: Activity[] = [
   {
     id: "learn-basic-chess-and-play",
     title: "Learn how chess pieces move and play a game",
-    description:
-      "Start with the basics and play a friendly first game. Mistakes are how everyone begins.",
+    description: "Start with the basics and play a friendly first game.",
     category: "learn",
     moods: ["motivated", "bored"],
     minutes: 120,
@@ -1070,8 +1066,7 @@ export const activities: Activity[] = [
   {
     id: "walk-like-five-animals",
     title: "Cross the room like five different animals",
-    description:
-      "Be a crab, a bear, a penguin and two more of your choice. Dignity is optional.",
+    description: "Be a crab, a bear, a penguin and two more of your choice.",
     category: "move",
     moods: ["bored", "adventurous"],
     minutes: 5,
@@ -1089,8 +1084,7 @@ export const activities: Activity[] = [
   {
     id: "march-through-one-song",
     title: "March on the spot for one whole song",
-    description:
-      "Pick something with a strong beat and lift those knees. It is over before you know it.",
+    description: "Pick something with a strong beat and lift those knees.",
     category: "move",
     moods: ["motivated", "bored"],
     minutes: 5,
@@ -1108,8 +1102,7 @@ export const activities: Activity[] = [
   {
     id: "one-minute-dance-routine",
     title: "Make up a one-minute dance routine",
-    description:
-      "String together four moves and repeat them until they stick. Name your signature move.",
+    description: "String together four moves and repeat them until they stick.",
     category: "move",
     moods: ["bored", "motivated"],
     minutes: 15,
@@ -1166,8 +1159,7 @@ export const activities: Activity[] = [
   {
     id: "slow-walk-without-your-phone",
     title: "Take a slow walk with your phone in your pocket",
-    description:
-      "There is no pace to keep and nowhere to get to. Just wander close to home and look around.",
+    description: "Walk slowly, stay close to home and look around.",
     category: "move",
     moods: ["tired"],
     minutes: 15,
@@ -1207,7 +1199,7 @@ export const activities: Activity[] = [
     id: "no-equipment-workout",
     title: "Do a short workout with no equipment",
     description:
-      "Find a beginner video and join in from your living room. Go at your pace and finish feeling proud.",
+      "Find a beginner video and join in from your living room. Go at your own pace.",
     category: "move",
     moods: ["motivated"],
     minutes: 30,
@@ -1268,8 +1260,7 @@ export const activities: Activity[] = [
   {
     id: "swim-at-a-local-pool",
     title: "Go for a swim at a local pool",
-    description:
-      "Swim a few easy lengths or just float about in the shallow end. Both count.",
+    description: "Swim a few easy lengths or float about in the shallow end.",
     category: "move",
     moods: ["adventurous", "motivated", "tired"],
     minutes: 60,
@@ -1361,8 +1352,7 @@ export const activities: Activity[] = [
   {
     id: "tell-someone-what-you-admire",
     title: "Tell someone one thing you admire about them",
-    description:
-      "Be specific about what they do and why you notice it. Kind thoughts are better shared.",
+    description: "Be specific about what they do and why you notice it.",
     category: "connect",
     moods: ["lonely", "motivated"],
     minutes: 5,
@@ -1417,8 +1407,7 @@ export const activities: Activity[] = [
   {
     id: "say-hello-in-an-online-group",
     title: "Say hello in an online group you belong to",
-    description:
-      "Reading along is nice, but joining in feels better. A short, friendly comment is a good start.",
+    description: "Write a short, friendly comment.",
     category: "connect",
     moods: ["lonely"],
     minutes: 15,
@@ -1437,8 +1426,7 @@ export const activities: Activity[] = [
   {
     id: "set-up-a-weekly-call",
     title: "Set up a weekly call with someone you like",
-    description:
-      "Having a chat to look forward to can brighten the whole week. Keep it short and easy to stick to.",
+    description: "Pick a day and a time. Keep it short and easy to stick to.",
     category: "connect",
     moods: ["lonely", "motivated"],
     minutes: 15,
@@ -1473,8 +1461,7 @@ export const activities: Activity[] = [
   {
     id: "ask-a-relative-about-childhood",
     title: "Ask an older relative about their childhood",
-    description:
-      "Find out what they played, ate and got in trouble for. Everyday details make the best stories.",
+    description: "Find out what they played, ate and got in trouble for.",
     category: "connect",
     moods: ["lonely", "motivated"],
     minutes: 30,
@@ -1493,8 +1480,7 @@ export const activities: Activity[] = [
   {
     id: "post-a-handwritten-letter",
     title: "Post a handwritten letter to a friend",
-    description:
-      "A real letter is a lovely surprise. Tell them something you would not put in a text.",
+    description: "Tell them something you would not put in a text.",
     category: "connect",
     moods: ["lonely", "tired"],
     minutes: 30,
@@ -1513,7 +1499,7 @@ export const activities: Activity[] = [
     id: "start-a-two-person-film-club",
     title: "Start a two-person book or film club",
     description:
-      "Invite one friend, choose one title and set a date to talk about it. Small clubs are the easiest to keep going.",
+      "Invite one friend, choose one title and set a date to talk about it.",
     category: "connect",
     moods: ["lonely", "bored", "motivated"],
     minutes: 30,
@@ -1531,7 +1517,7 @@ export const activities: Activity[] = [
     id: "watch-together-from-afar",
     title: "Watch the same episode with a friend from afar",
     description:
-      "Press play at the same moment and message each other as you go. Your commentary may beat the show.",
+      "Press play at the same moment and message each other as you go.",
     category: "connect",
     moods: ["lonely", "tired", "bored"],
     minutes: 60,
@@ -1588,8 +1574,7 @@ export const activities: Activity[] = [
   {
     id: "join-a-free-class-or-meetup",
     title: "Join a free class or meetup in a public place",
-    description:
-      "Try a library session, a community class or a walking group. Everyone there was new once.",
+    description: "Try a library session, a community class or a walking group.",
     category: "connect",
     moods: ["lonely", "adventurous", "motivated"],
     minutes: 60,
@@ -1647,8 +1632,7 @@ export const activities: Activity[] = [
   {
     id: "five-shades-of-one-colour",
     title: "Find five shades of one colour around you",
-    description:
-      "Choose a colour and look for it everywhere. Ordinary rooms are full of surprises.",
+    description: "Choose a colour and look for it everywhere.",
     category: "explore",
     moods: ["bored", "tired"],
     minutes: 5,
@@ -1740,8 +1724,7 @@ export const activities: Activity[] = [
   {
     id: "coin-toss-walk",
     title: "Let a coin choose your walk",
-    description:
-      "At each corner, toss a coin and go where it sends you. Even streets you know can surprise you.",
+    description: "At each corner, toss a coin and go where it sends you.",
     category: "explore",
     moods: ["adventurous", "bored"],
     minutes: 30,
@@ -1780,8 +1763,7 @@ export const activities: Activity[] = [
   {
     id: "visit-the-place-you-always-pass",
     title: "Go into a public place you always walk past",
-    description:
-      "Perhaps it is a small museum, a garden or a bookshop. Today is the day you go in.",
+    description: "Perhaps it is a small museum, a garden or a bookshop.",
     category: "explore",
     moods: ["adventurous", "bored"],
     minutes: 60,
@@ -1837,7 +1819,7 @@ export const activities: Activity[] = [
     id: "tourist-in-your-own-town",
     title: "Be a tourist in your own town",
     description:
-      "Look up what visitors come to see and go and see it. Take photos like it is your only day there.",
+      "Look up what visitors come to see and go and see it. Take a few photos.",
     category: "explore",
     moods: ["adventurous", "bored"],
     minutes: 120,
@@ -1857,7 +1839,7 @@ export const activities: Activity[] = [
     id: "day-trip-to-the-next-town",
     title: "Take a bus or train to a nearby town",
     description:
-      "Choose somewhere close that you hardly know. Wander the main street and see how it feels.",
+      "Choose somewhere close that you hardly know. Walk along the main street and look around.",
     category: "explore",
     moods: ["adventurous", "motivated"],
     minutes: 120,
@@ -1876,8 +1858,7 @@ export const activities: Activity[] = [
   {
     id: "listen-for-five-sounds",
     title: "Close your eyes and count five sounds",
-    description:
-      "Sit still and notice what you can hear, near and far. There is nothing else to do.",
+    description: "Sit still and notice what you can hear, near and far.",
     category: "relax",
     moods: ["tired"],
     minutes: 5,
@@ -1895,7 +1876,7 @@ export const activities: Activity[] = [
     id: "warm-water-for-your-hands",
     title: "Rest your hands in warm water",
     description:
-      "Fill a bowl with comfortably warm water and let your hands soak. It is a small, quiet treat.",
+      "Fill a bowl with comfortably warm water and let your hands soak.",
     category: "relax",
     moods: ["tired"],
     minutes: 5,
@@ -1912,8 +1893,7 @@ export const activities: Activity[] = [
   {
     id: "three-good-things-today",
     title: "Write down three good things from today",
-    description:
-      "They can be as small as a good cup of tea. Notice how it feels to look back at them.",
+    description: "They can be as small as a good cup of tea.",
     category: "relax",
     moods: ["tired", "motivated"],
     minutes: 5,
@@ -1949,8 +1929,7 @@ export const activities: Activity[] = [
   {
     id: "doodle-slow-patterns",
     title: "Fill a page with slow doodles",
-    description:
-      "Draw loops, waves and dots without a plan. Let the pen wander while your mind rests.",
+    description: "Draw loops, waves and dots without a plan.",
     category: "relax",
     moods: ["tired", "bored"],
     minutes: 15,
@@ -1968,7 +1947,7 @@ export const activities: Activity[] = [
     id: "sit-in-a-quiet-spot-outside",
     title: "Sit in a quiet spot outside",
     description:
-      "Find a bench, a step or a patch of grass and stay there for a while. Let the world move around you.",
+      "Find a bench, a step or a patch of grass and stay there for a while.",
     category: "relax",
     moods: ["tired"],
     minutes: 15,
@@ -1986,8 +1965,7 @@ export const activities: Activity[] = [
   {
     id: "reread-a-favourite-book",
     title: "Reread the best part of a favourite book",
-    description:
-      "Go straight to the chapter you love most. It is like visiting an old friend.",
+    description: "Go straight to the chapter you love most.",
     category: "relax",
     moods: ["tired", "bored"],
     minutes: 30,
@@ -2044,7 +2022,7 @@ export const activities: Activity[] = [
     id: "screen-free-hour",
     title: "Give yourself one hour without screens",
     description:
-      "Put every screen out of sight and see what you feel like doing. Resting counts.",
+      "Put every screen out of sight and see what you feel like doing.",
     category: "relax",
     moods: ["tired", "motivated"],
     minutes: 60,
@@ -2062,8 +2040,7 @@ export const activities: Activity[] = [
   {
     id: "slow-jigsaw-puzzle",
     title: "Do a jigsaw puzzle at your own pace",
-    description:
-      "There is no need to finish it today. Enjoy the small click of each piece.",
+    description: "There is no need to finish it today.",
     category: "relax",
     moods: ["tired", "bored"],
     minutes: 60,
@@ -2081,8 +2058,7 @@ export const activities: Activity[] = [
   {
     id: "rewatch-a-comfort-film",
     title: "Rewatch a film you love under a blanket",
-    description:
-      "You already know it ends well, so you can fully relax. Quoting along is encouraged.",
+    description: "Pick one you know well, so there is nothing to follow.",
     category: "relax",
     moods: ["tired", "bored"],
     minutes: 120,
@@ -2155,7 +2131,7 @@ export const activities: Activity[] = [
     id: "make-someone-a-snack",
     title: "Make a snack for someone you live with",
     description:
-      "Put a little plate together and bring it over without being asked. Presentation is half the fun.",
+      "Put a little plate together and bring it over without being asked.",
     category: "help",
     moods: ["bored", "motivated"],
     minutes: 15,
@@ -2212,8 +2188,7 @@ export const activities: Activity[] = [
   {
     id: "help-a-friend-with-a-put-off-task",
     title: "Help a friend with a job they keep putting off",
-    description:
-      "Dull jobs are easier with company. Bring music, good humour and an hour of your time.",
+    description: "Bring music, good humour and an hour of your time.",
     category: "help",
     moods: ["motivated", "bored"],
     minutes: 60,
@@ -2271,7 +2246,7 @@ export const activities: Activity[] = [
     id: "organise-a-swap",
     title: "Set up a swap with friends",
     description:
-      "Books, clothes or plants you no longer want could be just right for someone else. Take turns choosing.",
+      "Books, clothes or plants you no longer want could suit someone else. Take turns choosing.",
     category: "help",
     moods: ["motivated", "adventurous"],
     minutes: 120,
@@ -2369,8 +2344,7 @@ export const activities: Activity[] = [
   {
     id: "shadow-box-to-three-songs",
     title: "Shadow-box to three loud songs",
-    description:
-      "Punch the air, bob about and keep your feet light. Your only opponent is the playlist.",
+    description: "Punch the air, bob about and keep your feet light.",
     category: "move",
     moods: ["motivated", "bored"],
     minutes: 15,
@@ -2450,7 +2424,7 @@ export const activities: Activity[] = [
     id: "dance-party-with-a-friend",
     title: "Throw a tiny dance party with a friend",
     description:
-      "Invite someone over or start a video call, then take turns choosing the songs. Two people is a party.",
+      "Invite someone over or start a video call, then take turns choosing the songs. Two people are enough.",
     category: "connect",
     moods: ["lonely", "bored", "adventurous"],
     minutes: 30,
@@ -2489,8 +2463,7 @@ export const activities: Activity[] = [
   {
     id: "play-goodnight-windows",
     title: "Play a quick round of Goodnight Windows",
-    description:
-      "Everyone is going to bed, but the lights are still on. Switch off every window, one gentle press at a time.",
+    description: "The lights are still on. Switch off every window.",
     category: "relax",
     moods: ["bored", "tired"],
     minutes: 5,
@@ -2509,7 +2482,7 @@ export const activities: Activity[] = [
     id: "play-memory-match",
     title: "Find every pair in Memory Match",
     description:
-      "Turn over two cards at a time and remember where the pictures are. A small, quiet game for a short break.",
+      "Turn over two cards at a time and remember where the pictures are.",
     category: "relax",
     moods: ["bored", "tired"],
     minutes: 5,
@@ -2518,7 +2491,7 @@ export const activities: Activity[] = [
     place: "anywhere",
     energy: "low",
     steps: [
-      "Open the game and choose a size.",
+      "Open the game and pick a level.",
       "Turn over two cards and look at them closely.",
       "Match them all, then try again in fewer moves.",
     ],
@@ -2528,7 +2501,7 @@ export const activities: Activity[] = [
     id: "play-word-scramble",
     title: "Unscramble ten mixed-up words",
     description:
-      "The letters are all there, just in the wrong order. Skip any word that will not come to you.",
+      "The letters are in the wrong order. Skip any word that will not come to you.",
     category: "learn",
     moods: ["bored", "motivated"],
     minutes: 5,
@@ -2565,8 +2538,7 @@ export const activities: Activity[] = [
   {
     id: "play-mini-sudoku",
     title: "Solve a mini sudoku",
-    description:
-      "A sudoku small enough for a coffee break. Every row, column and box needs each number once.",
+    description: "Every row, column and box needs each number once.",
     category: "learn",
     moods: ["bored", "motivated", "tired"],
     minutes: 15,
@@ -2595,10 +2567,50 @@ export const activities: Activity[] = [
     energy: "low",
     steps: [
       "Ask someone nearby to join you.",
-      "Open the game and choose the Hard size.",
+      "Open the game and choose Hard.",
       "Take turns, and go again when you find a pair.",
       "Count your pairs at the end.",
     ],
     play: "memory-match",
+  },
+  {
+    id: "play-pixel-picture",
+    title: "Uncover a hidden pixel picture",
+    description:
+      "Number clues tell you which squares to fill. Work them out one line at a time and a small picture appears.",
+    category: "relax",
+    moods: ["bored", "tired", "motivated"],
+    minutes: 5,
+    social: "alone",
+    budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Open the game and pick a level.",
+      "Start with the rows and columns that have the largest numbers.",
+      "Mark the squares you know are empty.",
+      "Fill the rest until the picture appears.",
+    ],
+    play: "pixel-picture",
+  },
+  {
+    id: "guess-the-pixel-picture",
+    title: "Race to name a pixel picture with someone",
+    description:
+      "Solve one puzzle together on one screen. Whoever names the picture before it is finished wins the round.",
+    category: "connect",
+    moods: ["bored", "lonely"],
+    minutes: 15,
+    social: "with-people",
+    budget: "free",
+    place: "anywhere",
+    energy: "low",
+    steps: [
+      "Ask someone nearby to join you.",
+      "Open the game and choose Medium.",
+      "Take turns to work out one row or column.",
+      "Call out your guess as soon as you have one.",
+    ],
+    play: "pixel-picture",
   },
 ];

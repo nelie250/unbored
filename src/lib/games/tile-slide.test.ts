@@ -31,7 +31,7 @@ function seeded(seed: number): () => number {
 }
 
 function gameWith(tiles: readonly number[]): TileSlideGame {
-  return { size: "easy", tiles, moves: 0, lastMove: null };
+  return { size: "easy", start: tiles, tiles, moves: 0, lastMove: null };
 }
 
 const CENTRE = [1, 2, 3, 4, 0, 5, 7, 8, 6];

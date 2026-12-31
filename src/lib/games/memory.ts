@@ -70,6 +70,16 @@ export function createMemoryGame(
   };
 }
 
+/** The same deck from the start. */
+export function restartMemory(game: MemoryGame): MemoryGame {
+  return {
+    ...game,
+    cards: game.cards.map(({ face }) => ({ face, matched: false })),
+    open: [],
+    moves: 0,
+  };
+}
+
 /** True while two cards that do not match are face up. */
 export function hasMismatch(game: MemoryGame): boolean {
   return game.open.length === 2;

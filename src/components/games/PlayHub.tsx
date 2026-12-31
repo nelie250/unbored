@@ -1,81 +1,258 @@
-import Link from "next/link";
+"use client";
 
-import { CategoryArt } from "@/components/CategoryArt";
-import { ClockIcon } from "@/components/Icons";
-import { DailyCard } from "@/components/daily/DailyCard";
+import Link from "next/link";
+import { useRef, useState } from "react";
+
+import { ChoiceChip } from "@/components/ChoiceChip";
+import { Highlight } from "@/components/Highlight";
+import { HeartIcon } from "@/components/Icons";
+import { DailyFeature } from "@/components/daily/DailyFeature";
+import { GamePreview } from "@/components/games/GamePreview";
 import {
-  containerClasses,
-  mainProps,
   pageTitleClasses,
-  solidButtonClasses,
+  mainProps,
+  panelClasses,
+  wideContainerClasses,
 } from "@/components/ui";
-import { GAMES, formatDifficulty, gameHref } from "@/lib/games/catalog";
+import { useFavouriteGames } from "@/hooks/useFavouriteGames";
+import { useToday } from "@/hooks/useToday";
+import { dailyPuzzleFor } from "@/lib/daily";
+import {
+  GAMES,
+  formatDifficulty,
+  formatMinutes,
+  gameHref,
+  type GameInfo,
+} from "@/lib/games/catalog";
+import {
+  GAME_FILTERS,
+  filterGames,
+  type GameFilter,
+} from "@/lib/games/filters";
+import { together } from "@/lib/text";
+
+/** From `sm` up the boxes do not stand quite straight. */
+const TILTS = ["sm:-rotate-1", "", "sm:rotate-1", "sm:rotate-1", "", ""];
+
+const heartId = (game: GameInfo) => `favourite-${game.id}`;
 
 export function PlayHub() {
+  const [filter, setFilter] = useState<GameFilter>("all");
+  const filtersRef = useRef<HTMLFieldSetElement>(null);
+  const { favouriteIds, toggleFavourite } = useFavouriteGames();
+  const shown = filterGames(GAMES, filter, favouriteIds);
+  // Null until the device has told us its date.
+  const today = useToday();
+  const todaysGame = today === null ? null : dailyPuzzleFor(today).game;
+
+  function toggle(game: GameInfo) {
+    if (filter === "favourites") {
+      // Its box goes away, so the focus moves to the next one or the filters.
+      const index = shown.indexOf(game);
+      const near = shown[index + 1] ?? shown[index - 1];
+      const target = near
+        ? document.getElementById(heartId(near))
+        : filtersRef.current?.querySelector<HTMLElement>("input:checked");
+      target?.focus();
+    }
+    toggleFavourite(game.id);
+  }
+
   return (
-    <main {...mainProps} className={`${containerClasses} gap-8`}>
-      <header className="flex flex-col gap-4">
-        <h1 className={pageTitleClasses}>Play</h1>
-        <p className="text-base leading-relaxed text-muted">
-          Small games for a short break. No ads, no scores to chase but your
-          own.
+    <main {...mainProps} className={wideContainerClasses}>
+      <header className="flex flex-col gap-1 sm:gap-3">
+        <p className="font-mono text-xs font-bold tracking-wider text-muted uppercase sm:hidden">
+          The arcade · No ads
+        </p>
+        <h1
+          className={`${pageTitleClasses} max-sm:text-3xl tall:text-[2.125rem]`}
+        >
+          Pick a game, <Highlight tone="relax">any game.</Highlight>
+        </h1>
+        {/* On a phone the games need the room. */}
+        <p className="hidden text-base text-muted sm:block">
+          Small games for a short break.
         </p>
       </header>
 
-      <DailyCard />
-
-      <ul role="list" className="flex flex-col gap-4">
-        {GAMES.map((game) => (
-          <li
-            key={game.id}
-            data-tone={game.tone}
-            className={
-              game.playable
-                ? "tone-card flex flex-col gap-4 rounded-3xl bg-tone p-6 shadow-card"
-                : "flex flex-col gap-4 rounded-3xl border border-line bg-chip p-6"
-            }
+      {/* No empty places: today's puzzle takes a whole row, and the 6 games
+          fill the rows below it in 2 and in 3 columns. */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+        <DailyFeature layout="hub" />
+        {/* On touch phones the chips are one row to swipe, so that the games
+            keep their room. The space around them is for the check, the shadow
+            and the focus ring, which the row would cut off. */}
+        <fieldset ref={filtersRef} className="col-span-full min-w-0 sm:pt-1">
+          <legend className="sr-only">Show</legend>
+          <div className="flex flex-wrap gap-x-2 gap-y-2.5 swipe:-mx-4 swipe:-my-2.5 swipe:[scrollbar-width:none] swipe:flex-nowrap swipe:overflow-x-auto swipe:px-4 swipe:py-2.5">
+            {GAME_FILTERS.map(({ id, label }) => (
+              <ChoiceChip
+                key={id}
+                name="game-filter"
+                value={id}
+                label={label}
+                checked={id === filter}
+                onSelect={() => setFilter(id)}
+              />
+            ))}
+          </div>
+        </fieldset>
+        <p role="status" className="sr-only">
+          {shown.length === 0
+            ? "No games"
+            : together(shown.length, shown.length === 1 ? "game" : "games")}
+        </p>
+        {shown.length === 0 ? (
+          <p
+            className={`${panelClasses} col-span-full p-5 text-base leading-relaxed text-muted sm:p-6`}
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col gap-2">
-                <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  {game.name}
-                </h2>
-                <p className="text-base leading-relaxed text-muted">
-                  {game.description}
-                </p>
-              </div>
-              {game.playable ? (
-                <CategoryArt
-                  category={game.tone}
-                  className="h-14 w-14 shrink-0"
-                />
-              ) : null}
-            </div>
-            <div className="flex min-h-12 flex-wrap items-center justify-between gap-4">
-              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                <span className="inline-flex items-center gap-2">
-                  <ClockIcon className="h-4 w-4" />
-                  {game.time}
-                </span>
-                <span>{formatDifficulty(game.difficulty)}</span>
-              </p>
-              {game.playable ? (
-                <Link
-                  href={gameHref(game)}
-                  aria-label={`Play ${game.name}`}
-                  className={solidButtonClasses}
-                >
-                  Play
-                </Link>
-              ) : (
-                <span className="text-base font-semibold text-ink">
-                  Coming soon
-                </span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+            No favourites yet. Press the heart on a game to add it.
+          </p>
+        ) : null}
+        <ul role="list" className="contents">
+          {shown.map((game, index) => (
+            <li key={game.id} className="max-lg:last:odd:col-span-2">
+              <GameBox
+                game={game}
+                isToday={game.key === todaysGame}
+                isFavourite={favouriteIds.includes(game.id)}
+                onToggleFavourite={() => toggle(game)}
+                tilt={TILTS[index % TILTS.length]}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
+  );
+}
+
+interface GameBoxProps {
+  game: GameInfo;
+  isToday: boolean;
+  isFavourite: boolean;
+  onToggleFavourite: () => void;
+  tilt: string;
+}
+
+/** A game as a box with its picture on top. */
+function GameBox({
+  game,
+  isToday,
+  isFavourite,
+  onToggleFavourite,
+  tilt,
+}: GameBoxProps) {
+  if (!game.playable) {
+    return (
+      <div className="flex h-full items-center gap-3 rounded-[20px] border-[2.5px] border-outline bg-chip p-3">
+        <GameText game={game} />
+        <span className="text-sm font-semibold text-ink">Coming soon</span>
+      </div>
+    );
+  }
+  return (
+    <div className={`group relative h-full ${tilt}`}>
+      <div className="flex h-full flex-col overflow-hidden rounded-[20px] border-[2.5px] border-outline bg-surface shadow-card transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:translate-y-0">
+        <div
+          data-tone={game.tone}
+          className="tone-card flex h-12 shrink-0 items-center justify-center border-b-[2.5px] border-outline bg-tone sm:h-22 lg:h-35 tall:h-16"
+        >
+          <GamePreview
+            game={game.key}
+            className="h-11 w-11 sm:h-18 sm:w-18 lg:h-28 lg:w-28 tall:h-14 tall:w-14"
+          />
+        </div>
+        <GameText game={game} />
+      </div>
+      <p
+        id={`badge-${game.id}`}
+        className="absolute top-1.5 left-2 flex gap-1.5 sm:top-3 sm:right-3 sm:left-auto"
+      >
+        {game.isNew ? (
+          <Badge className="border-tone-ink bg-tone-ink text-art-paper">
+            New
+          </Badge>
+        ) : null}
+        {isToday ? (
+          <Badge tone="move" className="border-tone-ink bg-tone text-tone-ink">
+            Today
+          </Badge>
+        ) : null}
+      </p>
+      {/* Covers the box, so all of it can be pressed, while the link's name
+          stays short. */}
+      <Link
+        href={gameHref(game)}
+        aria-label={`Play ${game.name}`}
+        aria-describedby={`badge-${game.id} about-${game.id}`}
+        className="absolute inset-0 rounded-[20px] focus-visible:ring-3 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+      />
+      {/* After the link, so that it is on top of it. */}
+      <button
+        type="button"
+        id={heartId(game)}
+        aria-label={`Favourite ${game.name}`}
+        aria-pressed={isFavourite}
+        title="Favourite"
+        onClick={onToggleFavourite}
+        className="absolute top-0.5 right-0.5 flex h-11 w-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none max-sm:focus-visible:ring-tone-ink max-sm:focus-visible:ring-offset-2 max-sm:focus-visible:ring-offset-art-paper sm:top-24 sm:right-2.5 lg:top-38"
+      >
+        <span
+          className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${isFavourite ? "border-outline bg-primary text-on-accent" : "border-edge bg-surface text-ink"}`}
+        >
+          <HeartIcon
+            strokeWidth={2.2}
+            fill={isFavourite ? "currentColor" : "none"}
+            className="h-4.5 w-4.5"
+          />
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function Badge({
+  tone,
+  className,
+  children,
+}: {
+  tone?: GameInfo["tone"];
+  className: string;
+  children: string;
+}) {
+  return (
+    <span
+      data-tone={tone}
+      className={`rounded-md border-2 px-1 font-mono text-badge font-bold tracking-wider uppercase sm:px-1.5 ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function GameText({ game }: { game: GameInfo }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-1.5 sm:gap-1.5 sm:p-4 lg:p-5 tall:py-2.5">
+      <h2 className="text-sm leading-5 font-extrabold tracking-tight text-ink sm:pr-10 sm:text-section sm:leading-6">
+        {game.name}
+      </h2>
+      <div id={`about-${game.id}`} className="flex flex-col gap-0.5 sm:gap-1.5">
+        <p className="hidden text-base text-muted sm:block">
+          {game.description}
+        </p>
+        <p className="flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase">
+          <span className="whitespace-nowrap">
+            {formatMinutes(game.minutes)}
+          </span>
+          <span aria-hidden="true" className="max-sm:hidden">
+            ·
+          </span>
+          <span className="max-sm:hidden">
+            {formatDifficulty(game.difficulty)}
+          </span>
+        </p>
+      </div>
+    </div>
   );
 }

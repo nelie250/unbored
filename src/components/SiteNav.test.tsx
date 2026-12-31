@@ -3,6 +3,7 @@ import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SiteNav } from "@/components/SiteNav";
+import { SAVED_ACTIVITY_IDS_KEY } from "@/lib/storage";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 
@@ -33,19 +34,21 @@ const NAV_LINKS = [
   { label: "Play", href: "/play" },
   { label: "Saved", href: "/saved" },
   { label: "History", href: "/history" },
+  { label: "Settings", href: "/settings" },
 ] as const;
 
 beforeEach(() => {
   nav.pathname = "/";
+  localStorage.clear();
 });
 
 describe("SiteNav", () => {
-  it("renders the five main links in a labelled navigation landmark", () => {
+  it("renders the main links and Settings in a labelled navigation landmark", () => {
     render(<SiteNav />);
 
     const navigation = screen.getByRole("navigation", { name: "Main" });
     expect(navigation).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(5);
+    expect(screen.getAllByRole("link")).toHaveLength(6);
 
     for (const item of NAV_LINKS) {
       expect(screen.getByRole("link", { name: item.label })).toHaveAttribute(
@@ -62,6 +65,7 @@ describe("SiteNav", () => {
     ["/play/memory-match", "Play"],
     ["/saved", "Saved"],
     ["/history", "History"],
+    ["/settings", "Settings"],
   ])("marks %s as the current page", (pathname, currentLabel) => {
     nav.pathname = pathname;
     render(<SiteNav />);
@@ -97,5 +101,19 @@ describe("SiteNav", () => {
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
       "aria-current",
     );
+  });
+
+  it("links to what is not finished only when there is something", () => {
+    const { unmount } = render(<SiteNav />);
+    expect(
+      screen.queryByRole("link", { name: "Continue" }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    localStorage.setItem(SAVED_ACTIVITY_IDS_KEY, '["learn-a-folk-dance"]');
+    render(<SiteNav />);
+    const link = screen.getByRole("link", { name: "Continue" });
+    expect(link).toHaveAttribute("href", "/#continue");
+    expect(link).not.toHaveAttribute("aria-current");
   });
 });

@@ -1,7 +1,17 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 
 import { CheckIcon, SparklesIcon } from "@/components/Icons";
 import { MemoryFace, memoryFaceTone } from "@/components/games/MemoryFace";
+import {
+  pieceFocusClasses,
+  pieceRadiusClasses,
+} from "@/components/games/pieces";
 import { nextGridIndex } from "@/lib/games/grid";
 import { MEMORY_LAYOUTS, cardLabel, type MemoryGame } from "@/lib/games/memory";
 
@@ -40,12 +50,11 @@ export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
     <div
       role="grid"
       aria-label="Memory cards"
-      className={`flex w-full flex-col gap-1.5 sm:gap-3 ${
-        columns > 4 ? "" : "max-w-md"
-      }`}
+      style={{ "--board-ratio": columns / rows } as CSSProperties}
+      className="game-board flex flex-col gap-2 sm:gap-3"
     >
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} role="row" className="flex gap-1.5 sm:gap-3">
+        <div key={row} role="row" className="flex gap-2 sm:gap-3">
           {Array.from({ length: columns }, (_, column) => {
             const index = row * columns + column;
             const card = game.cards[index];
@@ -63,19 +72,19 @@ export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
                   onClick={() => onFlip(index)}
                   onFocus={() => setActiveIndex(index)}
                   onKeyDown={(event) => handleKeyDown(event, index)}
-                  className="memory-card block aspect-square w-full cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none aria-disabled:cursor-default sm:rounded-2xl"
+                  className={`memory-card block aspect-square w-full cursor-pointer shadow-hard-sm aria-disabled:cursor-default ${pieceRadiusClasses} ${pieceFocusClasses}`}
                 >
                   <span
                     aria-hidden="true"
                     data-face-up={faceUp}
                     className="memory-card__inner rounded-[inherit]"
                   >
-                    <span className="memory-card__side bg-primary text-on-accent">
+                    <span className="memory-card__side border-2 border-outline bg-primary text-on-accent">
                       <SparklesIcon className="h-1/3 w-1/3" />
                     </span>
                     <span
                       data-tone={memoryFaceTone(card.face)}
-                      className="memory-card__side memory-card__side--face border border-line bg-tone"
+                      className="memory-card__side memory-card__side--face border-2 border-outline bg-tone"
                     >
                       <MemoryFace face={card.face} />
                       {card.matched ? (

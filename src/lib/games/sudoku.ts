@@ -25,10 +25,11 @@ export interface SudokuLevelInfo {
 }
 
 export const SUDOKU_LEVEL_INFO: Record<SudokuLevel, SudokuLevelInfo> = {
+  // The ids are older than the labels. Saved results use them, so they stay.
   "4-easy": { label: "4 by 4 Easy", layout: FOUR, givens: 8 },
-  "4-harder": { label: "4 by 4 Harder", layout: FOUR, givens: 5 },
+  "4-harder": { label: "4 by 4 Hard", layout: FOUR, givens: 5 },
   "6-easy": { label: "6 by 6 Easy", layout: SIX, givens: 20 },
-  "6-harder": { label: "6 by 6 Harder", layout: SIX, givens: 12 },
+  "6-harder": { label: "6 by 6 Hard", layout: SIX, givens: 12 },
 };
 
 /** Cells in reading order. */
@@ -198,6 +199,11 @@ export function createSudokuGame(
   const solution = generateSolution(layout, random);
   const start = removeNumbers(solution, layout, givens, random);
   return { level, start, solution, cells: start, hinted: [] };
+}
+
+/** The same puzzle from the start. */
+export function restartSudoku(game: SudokuGame): SudokuGame {
+  return { ...game, cells: game.start, hinted: [] };
 }
 
 export function isFull(game: SudokuGame): boolean {

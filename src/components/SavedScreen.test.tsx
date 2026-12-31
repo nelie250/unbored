@@ -31,7 +31,7 @@ vi.mock("next/link", () => ({
 
 const [first, second, third] = activities;
 const EMPTY_TEXT =
-  "Nothing saved yet. Tap Save on any suggestion to keep it here.";
+  "Nothing saved yet. Press Save on an activity to keep it here.";
 
 beforeEach(() => {
   localStorage.clear();

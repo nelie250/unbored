@@ -1,23 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard, CATEGORY_LABELS } from "@/components/ActivityCard";
-import {
-  ArrowLeftIcon,
-  BookmarkIcon,
-  ClockIcon,
-  SparklesIcon,
-} from "@/components/Icons";
+import { EmptyState } from "@/components/EmptyState";
+import { Highlight } from "@/components/Highlight";
+import { ArrowLeftIcon } from "@/components/Icons";
 import {
   containerClasses,
   focusTargetClasses,
   mainProps,
   pageTitleClasses,
-  primaryActionClasses,
+  panelClasses,
   secondaryButtonClasses,
   solidButtonClasses,
+  splitContainerClasses,
 } from "@/components/ui";
 import { activities } from "@/data/activities";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
@@ -69,23 +66,31 @@ export function SavedScreen() {
     return activity ? [activity] : [];
   });
 
+  const isEmpty = activeActivity === null && savedActivities.length === 0;
+
   return (
-    <main {...mainProps} className={`${containerClasses} gap-8`}>
-      <header className="flex flex-col gap-4">
+    <main
+      {...mainProps}
+      className={`${isEmpty ? splitContainerClasses : containerClasses} gap-8`}
+    >
+      <header className="flex flex-col gap-4 lg:gap-2">
         <h1
           ref={pageTitleRef}
           tabIndex={-1}
           className={`${pageTitleClasses} ${focusTargetClasses}`}
         >
-          Saved
+          <Highlight tone="connect">Saved</Highlight>
         </h1>
         <p className="text-base leading-relaxed text-muted">
-          Activities you kept for later, newest first.
+          Activities you kept for later.
         </p>
       </header>
 
       {activeActivity ? (
-        <section aria-label="Activity" className="flex flex-col gap-4">
+        <section
+          aria-label="Activity"
+          className="flex flex-col gap-4 lg:max-w-2xl"
+        >
           <ActivityCard
             key={activeActivity.id}
             activity={activeActivity}
@@ -94,63 +99,53 @@ export function SavedScreen() {
           />
           <button
             type="button"
+            aria-label="Back to saved"
             onClick={() => setActiveActivity(null)}
             className={`${secondaryButtonClasses} w-fit`}
           >
             <ArrowLeftIcon className="h-4 w-4" />
-            Back to saved
+            Saved
           </button>
         </section>
-      ) : savedActivities.length === 0 ? (
-        <div className="flex flex-col items-start gap-4">
-          <BookmarkIcon className="h-6 w-6 text-primary" />
-          <p className="text-base leading-relaxed text-muted">
-            Nothing saved yet. Tap Save on any suggestion to keep it here.
-          </p>
-          <Link href="/" className={primaryActionClasses}>
-            <SparklesIcon className="h-4 w-4" />
-            Surprise me
-          </Link>
-        </div>
+      ) : isEmpty ? (
+        <EmptyState message="Nothing saved yet. Press Save on an activity to keep it here." />
       ) : (
-        <ul className="flex flex-col divide-y divide-line">
+        <ul className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-6">
           {savedActivities.map((activity) => {
             const titleId = rowTitleId(activity.id);
             return (
-              <li key={activity.id} className="py-8 first:pt-0">
+              <li key={activity.id}>
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-4"
+                  className={`${panelClasses} flex h-full flex-col gap-3 p-5`}
                 >
-                  <div className="flex flex-wrap items-center gap-4 text-sm">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs font-bold uppercase">
                     <span
                       data-tone={activity.category}
-                      className="rounded-full bg-tone px-3 py-1 font-semibold text-tone-ink"
+                      className="rounded-full border-2 border-outline bg-tone px-3 py-1 text-tone-ink"
                     >
                       {CATEGORY_LABELS[activity.category]}
                     </span>
                     <span className="inline-flex items-center gap-2 text-muted">
-                      <ClockIcon className="h-4 w-4" />
-                      {activity.minutes} min
+                      {activity.minutes}&nbsp;min
                     </span>
                   </div>
                   <h2
                     id={titleId}
                     tabIndex={-1}
-                    className={`text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
+                    className={`text-section font-extrabold tracking-tight text-ink ${focusTargetClasses}`}
                   >
                     {activity.title}
                   </h2>
                   <p className="text-base leading-relaxed text-muted">
                     {activity.description}
                   </p>
-                  <div className="flex flex-wrap gap-4 pt-2">
+                  <div className="mt-auto flex flex-wrap gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() => setActiveActivity(activity)}
                       className={solidButtonClasses}
                     >
-                      <SparklesIcon className="h-4 w-4" />
                       Do it now
                     </button>
                     <button

@@ -86,7 +86,7 @@ export function MoodFace({ face, className = "" }: MoodFaceProps) {
   const tone = TONES[face];
   let fill = "fill-tone";
   if (tone === undefined) {
-    fill = face === "any" ? "fill-surface" : "fill-action";
+    fill = face === "any" ? "fill-art-paper" : "fill-action";
   }
   return (
     <svg

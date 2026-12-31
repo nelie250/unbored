@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 import type { DailyPuzzle } from "@/types/daily";
 
 export interface DailySession extends DailyPuzzle {
-  /** Keeps this day's puzzle on the page, even past midnight. */
+  /** Called on a move; keeps this day's puzzle on the page past midnight. */
   onStart: () => void;
   /** Goes to the new day's puzzle. Only set once there is one. */
   onNewDay?: () => void;

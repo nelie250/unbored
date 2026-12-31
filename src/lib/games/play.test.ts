@@ -6,15 +6,15 @@ import { GAME_LEVELS, type GameKey, type GamePlay } from "@/types/games";
 
 const PLAYS: [string, GamePlay][] = [
   [
-    "Memory Match · Easy · 8 moves",
+    "Memory Match · Easy · 8\u00a0moves",
     { game: "memory", level: "easy", result: { moves: 8, timeMs: 1000 } },
   ],
   [
-    "Tile Slide · Normal · 1 move",
+    "Tile Slide · Medium · 1\u00a0move",
     { game: "tileSlide", level: "normal", result: { moves: 1, timeMs: 1000 } },
   ],
   [
-    "Word Scramble · Medium · 0 of 10 words",
+    "Word Scramble · Medium · 0\u00a0of\u00a010\u00a0words",
     {
       game: "wordScramble",
       level: "medium",
@@ -22,7 +22,7 @@ const PLAYS: [string, GamePlay][] = [
     },
   ],
   [
-    "Mini Sudoku · 6 by 6 Harder · 2 hints",
+    "Mini Sudoku · 6 by 6 Hard · 2\u00a0hints",
     {
       game: "miniSudoku",
       level: "6-harder",
@@ -30,7 +30,7 @@ const PLAYS: [string, GamePlay][] = [
     },
   ],
   [
-    "Goodnight Windows · Hard · 2 over par",
+    "Goodnight Windows · Hard · 2\u00a0over\u00a0par",
     {
       game: "goodnightWindows",
       level: "hard",
@@ -38,11 +38,19 @@ const PLAYS: [string, GamePlay][] = [
     },
   ],
   [
-    "Goodnight Windows · Easy · on par, 1 hint",
+    "Goodnight Windows · Easy · on\u00a0par, 1\u00a0hint",
     {
       game: "goodnightWindows",
       level: "easy",
       result: { moves: 4, par: 4, hints: 1, timeMs: 1000 },
+    },
+  ],
+  [
+    "Pixel Picture · Medium · no\u00a0hints",
+    {
+      game: "pixelPicture",
+      level: "medium",
+      result: { hints: 0, timeMs: 1000 },
     },
   ],
 ];

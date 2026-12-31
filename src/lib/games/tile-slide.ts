@@ -17,11 +17,14 @@ export interface TileSlideLayout {
 
 export const TILE_SLIDE_LAYOUTS: Record<TileSlideSize, TileSlideLayout> = {
   easy: { label: "Easy", columns: 3, mixMoves: 80 },
-  normal: { label: "Normal", columns: 4, mixMoves: 240 },
+  // The id is older than the label. Saved results use it, so it stays.
+  normal: { label: "Medium", columns: 4, mixMoves: 240 },
 };
 
 export interface TileSlideGame {
   size: TileSlideSize;
+  /** The board as it was dealt. */
+  start: readonly number[];
   /** Tile numbers in reading order, with `SPACE` for the gap. */
   tiles: readonly number[];
   moves: number;
@@ -147,12 +150,13 @@ export function createTileSlideGame(
   random: RandomSource,
 ): TileSlideGame {
   const { columns, mixMoves } = TILE_SLIDE_LAYOUTS[size];
-  return {
-    size,
-    tiles: mixTiles(columns, mixMoves, random),
-    moves: 0,
-    lastMove: null,
-  };
+  const start = mixTiles(columns, mixMoves, random);
+  return { size, start, tiles: start, moves: 0, lastMove: null };
+}
+
+/** The same board from the start. */
+export function restartTileSlide(game: TileSlideGame): TileSlideGame {
+  return { ...game, tiles: game.start, moves: 0, lastMove: null };
 }
 
 /** Slides a tile and counts the move. A solved or blocked board stays as is. */

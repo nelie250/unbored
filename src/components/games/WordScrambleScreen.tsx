@@ -3,16 +3,16 @@
 import { useEffect, useEffectEvent, useId, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
-import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
-import { WordScrambleBoard } from "@/components/games/WordScrambleBoard";
 import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-  solidButtonClasses,
-} from "@/components/ui";
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
+import { GameStats } from "@/components/games/GameStats";
+import { LevelControl } from "@/components/games/LevelControl";
+import { WordScrambleBoard } from "@/components/games/WordScrambleBoard";
+import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   HINTS_PER_WORD,
@@ -21,6 +21,7 @@ import {
   answerText,
   checkAnswer,
   createWordScrambleGame,
+  restartWordScramble,
   placeLetter,
   revealLetter,
   shuffleAgain,
@@ -30,7 +31,8 @@ import {
   typeLetter,
   type WordScrambleGame,
 } from "@/lib/games/word-scramble";
-import { WORD_LEVELS, type WordLevel } from "@/types/games";
+import { together } from "@/lib/text";
+import type { WordLevel } from "@/types/games";
 
 interface Feedback {
   text: string;
@@ -43,9 +45,11 @@ interface Feedback {
 const NO_FEEDBACK: Feedback = { text: "", id: 0, untilEdit: false };
 
 export function WordScrambleScreen() {
-  // Dealt after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<WordScrambleGame | null>(null);
   const [round, setRound] = useState(0);
+  const [focusBoard, setFocusBoard] = useState(false);
   const [feedback, setFeedback] = useState(NO_FEEDBACK);
   const [wrongCount, setWrongCount] = useState(0);
   const session = useGameSession("wordScramble");
@@ -55,24 +59,42 @@ export function WordScrambleScreen() {
     setFeedback(({ id }) => ({ text, id: id + 1, untilEdit }));
   }
 
-  function deal(level: WordLevel) {
-    session.reset();
-    session.startClock();
-    setGame(createWordScrambleGame(level, session.random));
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
+  function begin(next: WordScrambleGame, moveFocus: boolean) {
+    setGame(next);
     setRound((current) => current + 1);
+    setFocusBoard(moveFocus);
     setFeedback(NO_FEEDBACK);
     setWrongCount(0);
   }
 
-  function changeLevel() {
+  /** Another puzzle. */
+  function deal(level: WordLevel, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
     session.reset();
-    setGame(null);
-    setFeedback(NO_FEEDBACK);
+    begin(createWordScrambleGame(level, session.random), moveFocus);
   }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      const next = restartWordScramble(game);
+      session.reset(next);
+      begin(next, false);
+    }
+  }
+
+  useFirstGame(
+    "wordScramble",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   /** Shows an answer that changed. */
   function edit(next: WordScrambleGame) {
     if (next !== game) {
+      session.move(next);
       setGame(next);
       if (feedback.untilEdit) {
         setFeedback(NO_FEEDBACK);
@@ -82,9 +104,10 @@ export function WordScrambleScreen() {
 
   /** Shows the next word, or ends the round. */
   function moveOn(next: WordScrambleGame, text: string) {
+    session.move(next);
     setGame(next);
     setWrongCount(0);
-    say(next.done ? `${text} That was the last word.` : text);
+    say(next.done ? `${text} Round over.` : text);
     if (next.done) {
       session.complete(next.level, (timeMs) => ({
         solved: next.solved,
@@ -98,23 +121,23 @@ export function WordScrambleScreen() {
     if (game === null || game.done) {
       return;
     }
-    const { game: next, outcome } = checkAnswer(game, session.random);
+    const { game: next, outcome } = checkAnswer(game);
     if (outcome === "solved") {
       moveOn(next, `Correct! The word was “${answerText(game.puzzle)}”.`);
     } else if (outcome === "wrong") {
       setWrongCount((count) => count + 1);
       say("Not quite. Try another order.", true);
     } else {
-      say(`Use all ${game.puzzle.word.length} letters first.`, true);
+      say(
+        `Use all ${together(game.puzzle.word.length, "letters")} first.`,
+        true,
+      );
     }
   }
 
   function skip() {
     if (game !== null && !game.done) {
-      moveOn(
-        skipWord(game, session.random),
-        `Skipped. The word was “${game.puzzle.word}”.`,
-      );
+      moveOn(skipWord(game), `Skipped. The word was “${game.puzzle.word}”.`);
     }
   }
 
@@ -132,6 +155,7 @@ export function WordScrambleScreen() {
       );
       return;
     }
+    session.move(next);
     setGame(next);
     const letter = answerText(next.puzzle).slice(-1).toUpperCase();
     say(`Letter ${next.puzzle.placed.length} is ${letter}.`, true);
@@ -141,9 +165,9 @@ export function WordScrambleScreen() {
     if (game === null || game.done) {
       return;
     }
-    // Not from the session, so that a daily puzzle's next words come out in the
-    // same order for everyone, however often they shuffle.
+    // Not from the session: this is not part of the puzzle itself.
     const next = shuffleAgain(game, Math.random);
+    session.move(next);
     setGame(next);
     say(
       next === game ? "Not enough letters left to shuffle." : "Shuffled.",
@@ -159,7 +183,9 @@ export function WordScrambleScreen() {
       event.isComposing ||
       event.ctrlKey ||
       event.metaKey ||
-      event.altKey
+      event.altKey ||
+      // The question about a new game is in front of the letters.
+      (event.target instanceof Element && event.target.closest("[role=dialog]"))
     ) {
       return;
     }
@@ -188,64 +214,53 @@ export function WordScrambleScreen() {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const changeLevelButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeLevel}
-      className={secondaryButtonClasses}
-    >
-      Change level
-    </button>
-  );
-
   const help = (
-    <div
-      id={helpId}
-      className="flex flex-col gap-2 text-base leading-relaxed text-muted"
-    >
+    <>
       <p>
         Tap the letters in order to build the word. Tap a placed letter to take
-        it back.
+        it back. A round is {WORDS_PER_ROUND} words, with {HINTS_PER_WORD} hints
+        for each one.
       </p>
       <p>
         With a keyboard, type the word, press Backspace to take back the last
         letter and Enter to check.
       </p>
-    </div>
+    </>
   );
 
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Word Scramble" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {game && !game.done
+    <GameLayout
+      title="Word Scramble"
+      status={
+        game && !game.done
           ? `${game.puzzle.placed.length} of ${game.puzzle.word.length} letters`
-          : ""}
-      </p>
-
+          : ""
+      }
+      stats={
+        session.finish ? null : (
+          <GameStats
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.level, false)}
+            elapsedMs={session.elapsedMs}
+            counts={[
+              { label: "Solved", value: game?.solved ?? 0 },
+              { label: "Hints", value: game?.hints ?? 0 },
+            ]}
+          />
+        )
+      }
+      levels={
+        <LevelControl
+          game="wordScramble"
+          current={game?.level}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
+    >
       {game === null ? (
-        <LevelPicker
-          heading="Choose a level"
-          options={WORD_LEVELS.map((level) => {
-            const { label, minLetters, maxLetters } = WORD_LEVEL_INFO[level];
-            return {
-              id: level,
-              label,
-              detail:
-                minLetters === maxLetters
-                  ? `${minLetters} letters`
-                  : `${minLetters}-${maxLetters} letters`,
-              best: session.bests[level],
-            };
-          })}
-          onChoose={deal}
-          focusOnMount={round > 0}
-        >
-          <p className="text-base leading-relaxed text-muted">
-            A round is {WORDS_PER_ROUND} words. You get {HINTS_PER_WORD} hints
-            for each one, and the clock starts with the first.
-          </p>
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
@@ -253,68 +268,66 @@ export function WordScrambleScreen() {
           isNewBest={session.finish.isNewBest}
           level={WORD_LEVEL_INFO[game.level].label}
           tone="learn"
-          onPlayAgain={() => deal(game.level)}
-          extraActions={changeLevelButton}
+          onPlayAgain={() => deal(game.level, true)}
         />
       ) : (
-        <>
-          <GameStats
-            onRestart={() => deal(game.level)}
-            elapsedMs={session.elapsedMs}
-            counts={[
-              { label: "Solved", value: game.solved },
-              { label: "Hints", value: game.hints },
-            ]}
-          />
-          <WordScrambleBoard
-            key={round}
-            game={game}
-            onPlace={(id) => edit(placeLetter(game, id))}
-            onTakeBack={(id) => edit(takeBackLetter(game, id))}
-            wrongCount={wrongCount}
-            describedBy={helpId}
-          />
-          <div
-            aria-live="polite"
-            className="min-h-7 text-lg font-semibold text-ink"
-          >
-            <p key={feedback.id}>{feedback.text}</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={check}
-              className={solidButtonClasses}
-            >
-              Check
-            </button>
-            <button
-              type="button"
-              onClick={reveal}
-              aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
-              className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
-            >
-              Reveal next letter ({game.puzzle.hintsLeft} left)
-            </button>
-            <button
-              type="button"
-              onClick={reshuffle}
-              className={secondaryButtonClasses}
-            >
-              Shuffle again
-            </button>
-            <button
-              type="button"
-              onClick={skip}
-              className={secondaryButtonClasses}
-            >
-              Skip
-            </button>
-          </div>
-          {help}
-          <div>{changeLevelButton}</div>
-        </>
+        <GameTable
+          board={
+            <WordScrambleBoard
+              key={round}
+              game={game}
+              onPlace={(id) => edit(placeLetter(game, id))}
+              onTakeBack={(id) => edit(takeBackLetter(game, id))}
+              wrongCount={wrongCount}
+              message={<p key={feedback.id}>{feedback.text}</p>}
+              describedBy={helpId}
+              focusOnMount={focusBoard}
+            />
+          }
+          controls={
+            <div className="flex flex-wrap gap-3 sm:justify-center">
+              <button
+                type="button"
+                onClick={check}
+                className={solidButtonClasses}
+              >
+                Check
+              </button>
+              <button
+                type="button"
+                onClick={reveal}
+                aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
+                className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted max-sm:bg-surface`}
+              >
+                <span>
+                  Reveal next letter{" "}
+                  <span className="whitespace-nowrap">
+                    ({game.puzzle.hintsLeft} left)
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={reshuffle}
+                className={`${secondaryButtonClasses} max-sm:bg-surface`}
+              >
+                Shuffle again
+              </button>
+              <button
+                type="button"
+                onClick={skip}
+                className={`${secondaryButtonClasses} max-sm:bg-surface`}
+              >
+                Skip
+              </button>
+            </div>
+          }
+          help={help}
+          helpId={helpId}
+          level={WORD_LEVEL_INFO[game.level].label}
+          best={session.bests[game.level]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

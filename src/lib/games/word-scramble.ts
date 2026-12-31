@@ -31,6 +31,8 @@ export interface WordScrambleGame {
   level: WordLevel;
   /** The words of this round. */
   words: readonly string[];
+  /** How each word's letters are mixed up at first. */
+  orders: readonly (readonly number[])[];
   /** Which word is being played, from 0. */
   index: number;
   puzzle: WordPuzzle;
@@ -44,13 +46,17 @@ function lettersKey(word: string): string {
   return [...word].sort().join("");
 }
 
+/** Every listed word by its letters. Sorting them all for each word is slow. */
+const WORDS_BY_LETTERS = new Map<string, string[]>();
+for (const word of WORD_LEVELS.flatMap((level) => WORDS[level])) {
+  const key = lettersKey(word);
+  WORDS_BY_LETTERS.set(key, [...(WORDS_BY_LETTERS.get(key) ?? []), word]);
+}
+
 /** The word, then every other listed word made from exactly its letters. */
 export function acceptedWords(word: string): string[] {
-  const key = lettersKey(word);
-  const others = WORD_LEVELS.flatMap((level) => WORDS[level]).filter(
-    (other) => other !== word && lettersKey(other) === key,
-  );
-  return [word, ...others];
+  const sameLetters = WORDS_BY_LETTERS.get(lettersKey(word)) ?? [];
+  return [word, ...sameLetters.filter((other) => other !== word)];
 }
 
 function spell(word: string, ids: readonly number[]): string {
@@ -129,15 +135,47 @@ export function createWordScrambleGame(
   random: RandomSource,
 ): WordScrambleGame {
   const words = pickWords(WORDS[level], WORDS_PER_ROUND, random);
+  return startRound(
+    level,
+    words,
+    // All at once, so that a round can start again with the same letters.
+    words.map((word) => createPuzzle(word, random).order),
+  );
+}
+
+function startRound(
+  level: WordLevel,
+  words: WordScrambleGame["words"],
+  orders: WordScrambleGame["orders"],
+): WordScrambleGame {
   return {
     level,
     words,
+    orders,
     index: 0,
-    puzzle: createPuzzle(words[0], random),
+    puzzle: puzzleAt({ words, orders }, 0),
     solved: 0,
     hints: 0,
     done: false,
   };
+}
+
+/** One word of a round, as it is at first. */
+function puzzleAt(
+  { words, orders }: Pick<WordScrambleGame, "words" | "orders">,
+  index: number,
+): WordPuzzle {
+  return {
+    word: words[index],
+    order: orders[index],
+    placed: [],
+    hintsLeft: HINTS_PER_WORD,
+  };
+}
+
+/** The same words from the start. */
+export function restartWordScramble(game: WordScrambleGame): WordScrambleGame {
+  return startRound(game.level, game.words, game.orders);
 }
 
 function withPlaced(
@@ -190,23 +228,20 @@ export function takeBackLast(game: WordScrambleGame): WordScrambleGame {
 }
 
 /** Goes to the next word, or ends the round after the last one. */
-function advance(
-  game: WordScrambleGame,
-  random: RandomSource,
-): WordScrambleGame {
+function advance(game: WordScrambleGame): WordScrambleGame {
   const index = game.index + 1;
   return index < game.words.length
-    ? { ...game, index, puzzle: createPuzzle(game.words[index], random) }
+    ? { ...game, index, puzzle: puzzleAt(game, index) }
     : { ...game, done: true };
 }
 
 export type CheckOutcome = "solved" | "wrong" | "incomplete";
 
 /** Checks the answer. A right one counts and moves on to the next word. */
-export function checkAnswer(
-  game: WordScrambleGame,
-  random: RandomSource,
-): { game: WordScrambleGame; outcome: CheckOutcome } {
+export function checkAnswer(game: WordScrambleGame): {
+  game: WordScrambleGame;
+  outcome: CheckOutcome;
+} {
   const { word, placed } = game.puzzle;
   if (game.done || placed.length < word.length) {
     return { game, outcome: "incomplete" };
@@ -215,17 +250,14 @@ export function checkAnswer(
     return { game, outcome: "wrong" };
   }
   return {
-    game: advance({ ...game, solved: game.solved + 1 }, random),
+    game: advance({ ...game, solved: game.solved + 1 }),
     outcome: "solved",
   };
 }
 
 /** Gives up on this word; it does not count as solved. */
-export function skipWord(
-  game: WordScrambleGame,
-  random: RandomSource,
-): WordScrambleGame {
-  return game.done ? game : advance(game, random);
+export function skipWord(game: WordScrambleGame): WordScrambleGame {
+  return game.done ? game : advance(game);
 }
 
 function sharedStart(a: string, b: string): number {

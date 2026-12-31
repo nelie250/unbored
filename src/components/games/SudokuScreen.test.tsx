@@ -25,7 +25,7 @@ function press(key: string) {
 
 function deal() {
   render(<SudokuScreen />);
-  fireEvent.click(button(/^4 by 4 Easy/));
+  cell(open[0]).focus();
 }
 
 function wait(ms: number) {
@@ -47,16 +47,20 @@ afterEach(() => {
 
 describe("SudokuScreen", () => {
   it.each([
-    [/^4 by 4 Harder/, 4],
+    [/^4 by 4 Hard/, 4],
     [/^6 by 6 Easy/, 6],
-  ])("shows a grid for %s and focuses an empty cell", (level, size) => {
+  ])("shows a grid for %s with an empty cell selected", (level, size) => {
     render(<SudokuScreen />);
     fireEvent.click(button(level));
     const grid = within(screen.getByRole("grid"));
     expect(grid.getAllByRole("row")).toHaveLength(size);
     expect(grid.getAllByRole("gridcell")).toHaveLength(size * size);
-    expect(document.activeElement).toHaveAccessibleName(/, empty$/);
-    expect(grid.getAllByRole("gridcell", { selected: true })).toHaveLength(1);
+    expect(document.body).toHaveFocus();
+    const [chosen, ...others] = grid.getAllByRole("gridcell", {
+      selected: true,
+    });
+    expect(others).toEqual([]);
+    expect(chosen.firstElementChild).toHaveAccessibleName(/, empty$/);
     expect(
       within(screen.getByRole("group", { name: "Numbers" })).getAllByRole(
         "button",
@@ -159,8 +163,11 @@ describe("SudokuScreen", () => {
       '{"memory":{"easy":{"moves":9,"timeMs":1000}}}',
     );
     deal();
-    wait(61_000);
+    // Looking is free: the clock starts with the first number.
+    wait(30_000);
+    expect(screen.getByText("0:00")).toBeInTheDocument();
     fireEvent.click(button("Hint"));
+    wait(61_000);
     expect(
       screen.getByText(
         `Hint: ${place(open[0]).toLowerCase()} is ${solution[open[0]]}.`,
@@ -175,7 +182,7 @@ describe("SudokuScreen", () => {
     expect(solved).toHaveAttribute("aria-live", "polite");
     wait(800);
     expect(
-      screen.getByRole("heading", { name: "Nice! 1:01 with 1 hint" }),
+      screen.getByRole("heading", { name: "Nice! 1:01 with 1\u00a0hint" }),
     ).toHaveFocus();
     expect(readGameRecords()).toEqual({
       memory: { easy: { moves: 9, timeMs: 1000 } },
@@ -183,15 +190,14 @@ describe("SudokuScreen", () => {
       wordScramble: {},
       miniSudoku: { "4-easy": { hints: 1, timeMs: 61_000 } },
       goodnightWindows: {},
+      pixelPicture: {},
     });
 
     fireEvent.click(button("Play again"));
     expect(cell(open[0])).toHaveFocus();
-    fireEvent.click(button("Change size"));
-    expect(
-      screen.getByRole("heading", { name: "Choose a size" }),
-    ).toHaveFocus();
-    expect(button(/^4 by 4 Easy/)).toHaveTextContent("Best: 1:01 with 1 hint");
+    expect(screen.getByText(/^Best on 4 by 4 Easy:/)).toHaveTextContent(
+      "Best on 4 by 4 Easy: 1:01 with 1 hint",
+    );
   });
 
   it("restarts without taking focus from the button", () => {
@@ -203,6 +209,8 @@ describe("SudokuScreen", () => {
   });
 
   it("renders on the server without a grid", () => {
-    expect(renderToString(<SudokuScreen />)).toContain("Choose a size");
+    const html = renderToString(<SudokuScreen />);
+    expect(html).toContain("Mini Sudoku");
+    expect(html).not.toContain('role="grid"');
   });
 });

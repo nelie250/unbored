@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { SoundIcon, SoundOffIcon } from "@/components/Icons";
 import { mainProps, secondaryButtonClasses } from "@/components/ui";
 import { useCalmSound } from "@/hooks/useCalmSound";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useSettings } from "@/hooks/useSettings";
 import {
   IDLE_MS,
   POINT_LIFE_MS,
@@ -47,7 +49,8 @@ function byStroke(points: readonly LightPoint[]): LightPoint[] {
 export function UnwindScreen() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const { isOn, toggle, chime } = useCalmSound();
+  const { settings } = useSettings();
+  const { isOn, toggle, chime } = useCalmSound(settings.unwindSound);
   const [phase, setPhase] = useState<"in" | "out">(
     breathAt(POINT_LIFE_MS).phase,
   );
@@ -203,19 +206,19 @@ export function UnwindScreen() {
   return (
     <main
       {...mainProps}
-      className="unwind-scene relative flex h-[calc(100svh-var(--tab-bar))] min-h-120 shrink-0 touch-none scroll-mt-20 flex-col items-center justify-between overflow-hidden bg-canvas px-4 py-6 text-ink outline-none select-none sm:h-[calc(100svh-65px)]"
+      className="unwind-scene relative flex h-[calc(100svh-var(--tab-bar))] min-h-100 shrink-0 touch-none scroll-mt-20 flex-col items-center justify-between overflow-hidden bg-canvas px-4 py-6 text-ink outline-none select-none sm:-mb-(--tab-bar) sm:h-[calc(100svh-65px)] lg:h-svh"
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="absolute inset-0 h-full w-full"
       />
-      <header className="unwind-title pointer-events-none relative rounded-3xl px-5 py-2 text-center">
+      <header className="pointer-events-none relative rounded-[20px] border-[2.5px] border-edge bg-surface px-5 py-2 text-center">
         <h1 className="text-2xl font-extrabold tracking-tight">Unwind</h1>
         <p className="mt-1 text-base text-muted">
           {reducedMotion
-            ? "Rest your eyes here for a moment."
-            : "Move your mouse or finger to paint with light."}
+            ? "Rest your eyes for a moment."
+            : "Move your mouse or finger to draw."}
         </p>
       </header>
 
@@ -235,9 +238,15 @@ export function UnwindScreen() {
         type="button"
         onClick={toggle}
         onPointerDown={(event) => event.stopPropagation()}
-        className={`${secondaryButtonClasses} relative`}
+        aria-label={isOn ? "Turn sound off" : "Turn sound on"}
+        title={isOn ? "Turn sound off" : "Turn sound on"}
+        className={`${secondaryButtonClasses} relative min-h-12! min-w-12 rounded-full! px-0!`}
       >
-        {isOn ? "Turn sound off" : "Turn sound on"}
+        {isOn ? (
+          <SoundIcon className="h-6 w-6" />
+        ) : (
+          <SoundOffIcon className="h-6 w-6" />
+        )}
       </button>
     </main>
   );

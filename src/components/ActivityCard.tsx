@@ -10,12 +10,7 @@ import {
 } from "@/components/ActivitySteps";
 import { CategoryArt } from "@/components/CategoryArt";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
-import {
-  BookmarkIcon,
-  CheckIcon,
-  ClockIcon,
-  SparklesIcon,
-} from "@/components/Icons";
+import { CheckIcon } from "@/components/Icons";
 import {
   cardClasses,
   focusTargetClasses,
@@ -66,6 +61,8 @@ export interface ActivityCardProps {
   focusOnMount?: boolean;
   /** Extra buttons shown next to the suggested-state actions. */
   extraActions?: ReactNode;
+  /** For a narrow column on a desktop; other screens are not affected. */
+  compact?: boolean;
 }
 
 /**
@@ -80,6 +77,7 @@ export function ActivityCard({
   onAnother,
   focusOnMount = false,
   extraActions,
+  compact = false,
 }: ActivityCardProps) {
   const [status, dispatch] = useReducer(cardStatusReducer, "suggested");
   const [announcement, setAnnouncement] = useState("");
@@ -260,32 +258,25 @@ export function ActivityCard({
     <article
       data-status={status}
       data-tone={activity.category}
-      className={cardClasses}
+      className={`${cardClasses} ${compact ? "lg:gap-3! lg:p-5!" : ""} ${compact && status === "suggested" ? "lg:-rotate-1" : ""}`}
     >
       {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
       <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-primary"
-            />
+        <div className="flex flex-wrap items-center gap-x-4 font-mono text-sm font-bold uppercase">
+          <span className="text-accent-ink">
             {CATEGORY_LABELS[activity.category]}
           </span>
-          <span className="inline-flex items-center gap-2 text-muted">
-            <ClockIcon className="h-4 w-4" />
-            {activity.minutes} min
-          </span>
+          <span className="text-muted">{activity.minutes}&nbsp;min</span>
         </div>
         <CategoryArt
           category={activity.category}
-          className="h-14 w-14 shrink-0 sm:h-18 sm:w-18"
+          className={`h-14 w-14 shrink-0 sm:h-18 sm:w-18 ${compact ? "lg:h-10 lg:w-10" : "lg:h-14 lg:w-14"}`}
         />
       </div>
       <h2
         ref={titleRef}
         tabIndex={-1}
-        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
+        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl lg:text-2xl ${focusTargetClasses}`}
       >
         {activity.title}
       </h2>
@@ -300,7 +291,9 @@ export function ActivityCard({
         <li className={chipClasses}>{PLACE_LABELS[activity.place]}</li>
         <li className={chipClasses}>{ENERGY_LABELS[activity.energy]}</li>
       </ul>
-      {status === "suggested" ? <StepsPreview steps={activity.steps} /> : null}
+      {status === "suggested" ? (
+        <StepsPreview steps={activity.steps} compact={compact} />
+      ) : null}
       {status === "suggested" && earlyTip ? (
         <ActivityTip tip={earlyTip} />
       ) : null}
@@ -315,14 +308,15 @@ export function ActivityCard({
       </p>
 
       {status === "suggested" ? (
-        <div className="flex flex-wrap items-center gap-4 pt-2">
+        <div
+          className={`flex flex-wrap items-center gap-4 pt-2 lg:gap-2 ${compact ? "lg:pt-0" : ""}`}
+        >
           {activity.play ? (
             // A game keeps its own time and records itself when it is finished.
             <Link
               href={gameHref({ id: activity.play })}
               className={solidButtonClasses}
             >
-              <SparklesIcon className="h-4 w-4" />
               Play now
             </Link>
           ) : (
@@ -332,7 +326,6 @@ export function ActivityCard({
               onClick={handleAccept}
               className={solidButtonClasses}
             >
-              <SparklesIcon className="h-4 w-4" />
               Let&apos;s do it
             </button>
           )}
@@ -347,13 +340,10 @@ export function ActivityCard({
             type="button"
             aria-pressed={saved}
             onClick={() => toggleSaved(activity.id)}
-            className={saved ? solidButtonClasses : secondaryButtonClasses}
+            // Wide enough for the check, so nothing moves.
+            className={`${saved ? solidButtonClasses : secondaryButtonClasses} min-w-28`}
           >
-            {saved ? (
-              <CheckIcon data-check className="h-4 w-4" />
-            ) : (
-              <BookmarkIcon className="h-4 w-4" />
-            )}
+            {saved ? <CheckIcon data-check className="h-4 w-4" /> : null}
             Save
           </button>
           {extraActions}
@@ -453,7 +443,7 @@ export function ActivityCard({
                 onClick={handleAddFiveMinutes}
                 className={secondaryButtonClasses}
               >
-                Add 5 minutes
+                <span className="whitespace-nowrap">Add 5 minutes</span>
               </button>
             ) : null}
             <button

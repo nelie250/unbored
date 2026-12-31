@@ -1,20 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  CURRENT_GAMES_KEY,
   GAMES_KEY,
   HISTORY_KEY,
   SAVED_ACTIVITY_IDS_KEY,
+  readCurrentGame,
   readGameRecords,
   readHistory,
   readSavedActivityIds,
   readStorageItem,
   readStoredJson,
+  writeCurrentGame,
   writeGameRecords,
   writeHistory,
   writeSavedActivityIds,
   writeStorageItem,
   writeStoredJson,
+  GAME_LEVELS_KEY,
+  readLastLevel,
+  writeLastLevel,
+  PIXEL_PICTURES_KEY,
+  readSeenPictures,
+  writeSeenPictures,
 } from "@/lib/storage";
+import { createMemoryGame } from "@/lib/games/memory";
 import type { HistoryEntry } from "@/types/history";
 
 beforeEach(() => {
@@ -286,6 +296,7 @@ describe("game records storage", () => {
     wordScramble: { hard: { solved: 7, hints: 3, timeMs: 240_000 } },
     miniSudoku: { "6-harder": { hints: 0, timeMs: 400_000 } },
     goodnightWindows: { easy: { moves: 9, par: 7, hints: 1, timeMs: 80_000 } },
+    pixelPicture: { hard: { hints: 2, timeMs: 95_000 } },
   };
 
   it("uses a versioned key and round-trips", () => {
@@ -296,6 +307,7 @@ describe("game records storage", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(writeGameRecords(records)).toBe(true);
     expect(readGameRecords()).toEqual(records);
@@ -316,6 +328,7 @@ describe("game records storage", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
   });
 
@@ -332,7 +345,92 @@ describe("game records storage", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(writeGameRecords(records)).toBe(false);
+  });
+});
+
+describe("seen pictures storage", () => {
+  it("round-trips, and reads anything else as none", () => {
+    localStorage.clear();
+    expect(readSeenPictures()).toEqual([]);
+    expect(writeSeenPictures(["heart", "key"])).toBe(true);
+    expect(readSeenPictures()).toEqual(["heart", "key"]);
+    localStorage.setItem(PIXEL_PICTURES_KEY, '{"heart":1}');
+    expect(readSeenPictures()).toEqual([]);
+  });
+});
+
+describe("last level storage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("starts at the easiest level, and remembers each game's own", () => {
+    expect(readLastLevel("miniSudoku")).toBe("4-easy");
+    writeLastLevel("miniSudoku", "6-harder");
+    writeLastLevel("tileSlide", "normal");
+    expect(readLastLevel("miniSudoku")).toBe("6-harder");
+    expect(readLastLevel("tileSlide")).toBe("normal");
+    expect(readLastLevel("memory")).toBe("easy");
+  });
+
+  it.each(["oops", "[]", "null", '{"memory":"normal"}', '{"memory":3}'])(
+    "falls back to the easiest level for %s",
+    (saved) => {
+      localStorage.setItem(GAME_LEVELS_KEY, saved);
+      expect(readLastLevel("memory")).toBe("easy");
+      writeLastLevel("memory", "hard");
+      expect(readLastLevel("memory")).toBe("hard");
+    },
+  );
+});
+
+describe("games in progress storage", () => {
+  const current = {
+    state: createMemoryGame("easy", () => 0.4),
+    elapsedMs: 1200,
+    started: true,
+  };
+
+  it("uses a versioned localStorage key and round-trips a game", () => {
+    expect(CURRENT_GAMES_KEY).toBe("unbored:v1:current-games");
+    expect(readCurrentGame("memory", null)).toBeNull();
+    expect(writeCurrentGame("memory", null, current)).toBe(true);
+    expect(readCurrentGame("memory", null)).toEqual(current);
+    writeCurrentGame("memory", null, null);
+    expect(readCurrentGame("memory", null)).toBeNull();
+  });
+
+  it("ignores corrupt data, and can write over it", () => {
+    for (const raw of ["{", "null", "[]", '"x"', '{"memory":3}']) {
+      localStorage.setItem(CURRENT_GAMES_KEY, raw);
+      expect(readCurrentGame("memory", null)).toBeNull();
+      writeCurrentGame("memory", null, current);
+      expect(readCurrentGame("memory", null)).toEqual(current);
+    }
+  });
+});
+
+describe("results saved before the levels were renamed", () => {
+  it("keep their ids, so best results and last levels still load", () => {
+    localStorage.setItem(
+      GAMES_KEY,
+      '{"tileSlide":{"normal":{"moves":90,"timeMs":5000}},"miniSudoku":{"4-harder":{"hints":0,"timeMs":6000},"6-harder":{"hints":1,"timeMs":7000}}}',
+    );
+    localStorage.setItem(
+      GAME_LEVELS_KEY,
+      '{"tileSlide":"normal","miniSudoku":"6-harder"}',
+    );
+    expect(readGameRecords()).toMatchObject({
+      tileSlide: { normal: { moves: 90, timeMs: 5000 } },
+      miniSudoku: {
+        "4-harder": { hints: 0, timeMs: 6000 },
+        "6-harder": { hints: 1, timeMs: 7000 },
+      },
+    });
+    expect(readLastLevel("tileSlide")).toBe("normal");
+    expect(readLastLevel("miniSudoku")).toBe("6-harder");
   });
 });

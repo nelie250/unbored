@@ -45,14 +45,13 @@ afterEach(() => {
 });
 
 describe("AmbientBackground", () => {
-  it("renders a decorative, non-interactive aurora with blobs and grain", () => {
+  it("is decorative and cannot be pressed: plain paper with grain", () => {
     render(<AmbientBackground />);
 
     const layer = document.querySelector(".aurora");
     expect(layer).not.toBeNull();
     expect(layer).toHaveAttribute("aria-hidden", "true");
     expect(layer).toHaveClass("pointer-events-none");
-    expect(document.querySelectorAll(".aurora-blob")).toHaveLength(2);
     expect(document.querySelector(".aurora-grain")).not.toBeNull();
   });
 

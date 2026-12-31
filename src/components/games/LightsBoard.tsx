@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
+import { pieceClasses, trayClasses } from "@/components/games/pieces";
 import { nextGridIndex } from "@/lib/games/grid";
 import {
   LIGHTS_LAYOUTS,
@@ -76,21 +77,25 @@ export function LightsBoard({
   }
 
   return (
-    <div className="w-full max-w-sm touch-manipulation">
+    <div className="game-board touch-manipulation [--board-extra:6.5rem]">
       <svg
         viewBox="0 0 100 12"
         preserveAspectRatio="none"
         aria-hidden="true"
         focusable="false"
-        className="block h-10 w-full fill-primary"
+        className="block h-10 w-full overflow-visible fill-primary stroke-outline stroke-[2.5px]"
       >
-        <path d="M0 12 12 0H88L100 12z" />
+        <path
+          d="M0 12 12 0H88L100 12z"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
       <div
         role="grid"
         aria-label={`Windows, ${columns} by ${columns}`}
         aria-describedby={describedBy}
-        className="mx-2 flex flex-col gap-2 rounded-b-3xl border border-line bg-chip p-3 sm:gap-3 sm:p-4"
+        className={`mx-2 flex flex-col gap-2 rounded-b-3xl sm:gap-3 ${trayClasses}`}
       >
         {lines.map((row) => (
           <div key={row} role="row" className="flex gap-2 sm:gap-3">
@@ -111,15 +116,10 @@ export function LightsBoard({
                     onClick={() => onPress(index)}
                     onFocus={() => setActiveIndex(index)}
                     onKeyDown={(event) => handleKeyDown(event, index)}
-                    className={`relative flex aspect-square w-full cursor-pointer scroll-mt-20 items-center justify-center rounded-xl border border-muted focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none ${
+                    className={`relative aspect-square w-full cursor-pointer scroll-mt-20 border-2 border-edge ${pieceClasses} ${
                       on ? "bg-tone text-tone-ink" : "bg-canvas text-muted"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      data-on={on}
-                      className="window-glow rounded-[inherit]"
-                    />
                     <WindowPicture on={on} />
                     {game.hinted === index ? (
                       <span

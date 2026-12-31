@@ -1,5 +1,6 @@
 import { formatClock } from "@/lib/games/stopwatch";
 import { MIN_SOLVED_WORDS, WORDS_PER_ROUND } from "@/lib/games/word-scramble";
+import { together } from "@/lib/text";
 import {
   GAME_LEVELS,
   type GameKey,
@@ -20,19 +21,24 @@ export const EMPTY_GAME_RECORDS: GameRecords = {
   wordScramble: {},
   miniSudoku: {},
   goodnightWindows: {},
+  pixelPicture: {},
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isCount(value: unknown, min: number, max = Infinity): value is number {
+export function isCount(
+  value: unknown,
+  min: number,
+  max = Infinity,
+): value is number {
   return (
     Number.isInteger(value) && Number(value) >= min && Number(value) <= max
   );
 }
 
-function isTime(value: unknown): value is number {
+export function isTime(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
@@ -115,6 +121,11 @@ export function sanitizeGameRecords(value: unknown): GameRecords {
       GAME_LEVELS.goodnightWindows,
       sanitizePar,
     ),
+    pixelPicture: sanitizeLevels(
+      saved.pixelPicture,
+      GAME_LEVELS.pixelPicture,
+      sanitizePuzzle,
+    ),
   };
 }
 
@@ -129,6 +140,7 @@ function sanitizeResult(
     case "wordScramble":
       return sanitizeWords(value, 0);
     case "miniSudoku":
+    case "pixelPicture":
       return sanitizePuzzle(value);
     case "goodnightWindows":
       return sanitizePar(value);
@@ -149,6 +161,51 @@ export function sanitizeGamePlay(value: unknown): GamePlay | null {
   const level = levels.find((item) => item === value.level);
   const result = sanitizeResult(game, value.result);
   return level && result ? { game, level, result } : null;
+}
+
+/** The levels of one game, easiest first. */
+export function levelsOf<Key extends GameKey>(
+  game: Key,
+): readonly GameLevel<Key>[] {
+  return GAME_LEVELS[game];
+}
+
+/** This level if the game has it, or else its easiest. */
+export function levelOf<Key extends GameKey>(
+  game: Key,
+  value: unknown,
+): GameLevel<Key> {
+  const levels = levelsOf(game);
+  return levels.find((level) => level === value) ?? levels[0];
+}
+
+/** The level played last, from anything found in storage. */
+export function lastLevelIn<Key extends GameKey>(
+  saved: unknown,
+  game: Key,
+): GameLevel<Key> {
+  return levelOf(game, isRecord(saved) ? saved[game] : undefined);
+}
+
+/** Everything found in storage, with this game's last level replaced. */
+export function withLastLevel<Key extends GameKey>(
+  saved: unknown,
+  game: Key,
+  level: GameLevel<Key>,
+): Record<string, unknown> {
+  return { ...(isRecord(saved) ? saved : {}), [game]: level };
+}
+
+/** The last levels found in storage that still exist. */
+export function sanitizeLastLevels(saved: unknown): Record<string, string> {
+  const levels: Record<string, string> = {};
+  for (const game of Object.keys(GAME_LEVELS) as GameKey[]) {
+    const level = isRecord(saved) ? saved[game] : undefined;
+    if (levelOf(game, level) === level) {
+      levels[game] = levelOf(game, level);
+    }
+  }
+  return levels;
 }
 
 /**
@@ -211,12 +268,17 @@ export function withResult<Key extends GameKey>(
 
 export function formatHints(hints: number): string {
   return hints === 0
-    ? "no hints"
-    : `${hints} ${hints === 1 ? "hint" : "hints"}`;
+    ? together("no", "hints")
+    : together(hints, hints === 1 ? "hint" : "hints");
 }
 
 export function formatMoves(moves: number): string {
-  return `${moves} ${moves === 1 ? "move" : "moves"}`;
+  return together(moves, moves === 1 ? "move" : "moves");
+}
+
+/** "8 of 10 words" */
+export function formatWords(solved: number): string {
+  return together(solved, "of", WORDS_PER_ROUND, "words");
 }
 
 /** "Solved in 9 moves, par 7" */
@@ -224,7 +286,7 @@ export function formatPar({
   moves,
   par,
 }: Pick<ParResult, "moves" | "par">): string {
-  return `Solved in ${formatMoves(moves)}, par ${par}`;
+  return `Solved in ${formatMoves(moves)}, ${together("par", par)}`;
 }
 
 /** "3:05 with no hints" */
@@ -239,12 +301,12 @@ export function formatTimeAndHints({ hints, timeMs }: PuzzleResult): string {
 export function formatResult(result: GameResult): string {
   const time = formatClock(result.timeMs);
   if ("solved" in result) {
-    return `${result.solved} of ${WORDS_PER_ROUND} words in ${time}, ${formatHints(result.hints)}`;
+    return `${formatWords(result.solved)} in ${time}, ${formatHints(result.hints)}`;
   }
   if (!("moves" in result)) {
     return formatTimeAndHints(result);
   }
   return "par" in result
-    ? `${formatMoves(result.moves)}, par ${result.par}, in ${formatTimeAndHints(result)}`
+    ? `${formatMoves(result.moves)}, ${together("par", result.par)}, in ${formatTimeAndHints(result)}`
     : `${formatMoves(result.moves)} in ${time}`;
 }

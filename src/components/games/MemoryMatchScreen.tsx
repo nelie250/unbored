@@ -3,33 +3,35 @@
 import { useEffect, useState } from "react";
 
 import { GameFinish } from "@/components/games/GameFinish";
-import { GameHeader } from "@/components/games/GameHeader";
-import { GameStats } from "@/components/games/GameStats";
-import { LevelPicker } from "@/components/games/LevelPicker";
-import { MemoryBoard } from "@/components/games/MemoryBoard";
 import {
-  gameContainerClasses,
-  mainProps,
-  secondaryButtonClasses,
-} from "@/components/ui";
+  BoardPlaceholder,
+  GameLayout,
+  GameTable,
+} from "@/components/games/GameLayout";
+import { GameStats } from "@/components/games/GameStats";
+import { LevelControl } from "@/components/games/LevelControl";
+import { MemoryBoard } from "@/components/games/MemoryBoard";
+import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
 import {
   MEMORY_LAYOUTS,
   closeMismatch,
   createMemoryGame,
+  restartMemory,
   describeFlip,
   flipCard,
   hasMismatch,
   isWon,
   type MemoryGame,
 } from "@/lib/games/memory";
-import { MEMORY_SIZES, type MemorySize } from "@/types/games";
+import type { MemorySize } from "@/types/games";
 
 /** Long enough to remember two cards that did not match. */
 const MISMATCH_MS = 1200;
 
 export function MemoryMatchScreen() {
-  // Dealt after a press, never while rendering, so server and client agree.
+  // Made once the page is ready, never while rendering, so that the server and
+  // the browser agree.
   const [game, setGame] = useState<MemoryGame | null>(null);
   const [round, setRound] = useState(0);
   const [focusBoard, setFocusBoard] = useState(false);
@@ -47,19 +49,36 @@ export function MemoryMatchScreen() {
     return () => window.clearTimeout(timer);
   }, [game]);
 
-  function deal(size: MemorySize, moveFocus: boolean) {
-    session.reset();
-    setGame(createMemoryGame(size, session.random));
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
+  function begin(next: MemoryGame, moveFocus: boolean) {
+    setGame(next);
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
-    setAnnouncement("New cards dealt.");
+    setAnnouncement(next.moves === 0 ? "New cards dealt." : "");
   }
 
-  function changeSize() {
+  /** Another puzzle. */
+  function deal(size: MemorySize, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
     session.reset();
-    setGame(null);
-    setAnnouncement("");
+    begin(createMemoryGame(size, session.random), moveFocus);
   }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      const next = restartMemory(game);
+      session.reset(next);
+      begin(next, false);
+    }
+  }
+
+  useFirstGame(
+    "memory",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   function handleFlip(index: number) {
     if (game === null) {
@@ -69,7 +88,7 @@ export function MemoryMatchScreen() {
     if (next === game) {
       return;
     }
-    session.startClock();
+    session.move(next);
     setGame(next);
     setAnnouncement(describeFlip(next, index));
     if (isWon(next)) {
@@ -77,42 +96,32 @@ export function MemoryMatchScreen() {
     }
   }
 
-  const changeSizeButton = session.fixedLevel ? null : (
-    <button
-      type="button"
-      onClick={changeSize}
-      className={secondaryButtonClasses}
-    >
-      Change size
-    </button>
-  );
-
   return (
-    <main {...mainProps} className={gameContainerClasses}>
-      <GameHeader title="Memory Match" />
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-
+    <GameLayout
+      title="Memory Match"
+      status={announcement}
+      stats={
+        session.finish ? null : (
+          <GameStats
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.size, false)}
+            elapsedMs={session.elapsedMs}
+            counts={[{ label: "Moves", value: game?.moves ?? 0 }]}
+          />
+        )
+      }
+      levels={
+        <LevelControl
+          game="memory"
+          current={game?.size}
+          inProgress={session.inProgress}
+          onChoose={(level) => deal(level, false)}
+        />
+      }
+    >
       {game === null ? (
-        <LevelPicker
-          options={MEMORY_SIZES.map((size) => {
-            const { label, columns, rows } = MEMORY_LAYOUTS[size];
-            return {
-              id: size,
-              label,
-              detail: `${columns * rows} cards`,
-              best: session.bests[size],
-            };
-          })}
-          onChoose={(size) => deal(size, true)}
-          focusOnMount={round > 0}
-        >
-          <p className="text-base leading-relaxed text-muted">
-            Turn over two cards at a time and find every pair. The clock starts
-            with your first card.
-          </p>
-        </LevelPicker>
+        <BoardPlaceholder />
       ) : session.finish ? (
         <GameFinish
           result={session.finish.result}
@@ -121,24 +130,33 @@ export function MemoryMatchScreen() {
           level={MEMORY_LAYOUTS[game.size].label}
           tone="relax"
           onPlayAgain={() => deal(game.size, true)}
-          extraActions={changeSizeButton}
         />
       ) : (
-        <>
-          <GameStats
-            onRestart={() => deal(game.size, false)}
-            elapsedMs={session.elapsedMs}
-            counts={[{ label: "Moves", value: game.moves }]}
-          />
-          <MemoryBoard
-            key={round}
-            game={game}
-            onFlip={handleFlip}
-            focusOnMount={focusBoard}
-          />
-          <div>{changeSizeButton}</div>
-        </>
+        <GameTable
+          board={
+            <MemoryBoard
+              key={round}
+              game={game}
+              onFlip={handleFlip}
+              focusOnMount={focusBoard}
+            />
+          }
+          help={
+            <>
+              <p>
+                Turn over two cards at a time and find every pair. The clock
+                starts with your first card.
+              </p>
+              <p>
+                With a keyboard, move with the arrow keys and press Space or
+                Enter.
+              </p>
+            </>
+          }
+          level={MEMORY_LAYOUTS[game.size].label}
+          best={session.bests[game.size]}
+        />
       )}
-    </main>
+    </GameLayout>
   );
 }

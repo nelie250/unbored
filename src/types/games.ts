@@ -1,4 +1,4 @@
-export const GAME_DIFFICULTIES = ["Easy", "Normal", "Medium", "Hard"] as const;
+export const GAME_DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 
 export type GameDifficulty = (typeof GAME_DIFFICULTIES)[number];
 
@@ -27,6 +27,20 @@ export const LIGHTS_SIZES = ["easy", "medium", "hard"] as const;
 
 export type LightsSize = (typeof LIGHTS_SIZES)[number];
 
+export const PIXEL_LEVELS = ["easy", "medium", "hard"] as const;
+
+export type PixelLevel = (typeof PIXEL_LEVELS)[number];
+
+/** One hidden picture of Pixel Picture. */
+export interface PixelPicture {
+  /** Kebab-case and unique; kept in storage once the picture has been seen. */
+  id: string;
+  /** Shown when the picture is finished. */
+  title: string;
+  /** From top to bottom; "#" is a filled square and "." an empty one. */
+  rows: readonly string[];
+}
+
 /** Every game that keeps best results, with its levels. */
 export const GAME_LEVELS = {
   memory: MEMORY_SIZES,
@@ -34,6 +48,7 @@ export const GAME_LEVELS = {
   wordScramble: WORD_LEVELS,
   miniSudoku: SUDOKU_LEVELS,
   goodnightWindows: LIGHTS_SIZES,
+  pixelPicture: PIXEL_LEVELS,
 } as const;
 
 export type GameKey = keyof typeof GAME_LEVELS;
@@ -45,6 +60,7 @@ export const GAME_IDS = [
   "tile-slide",
   "mini-sudoku",
   "goodnight-windows",
+  "pixel-picture",
 ] as const;
 
 export type GameId = (typeof GAME_IDS)[number];
@@ -67,7 +83,7 @@ export interface WordsResult {
 
 /** How a puzzle that is either solved or not went. */
 export interface PuzzleResult {
-  /** Cells filled in by a hint. */
+  /** Cells or squares filled in by a hint. */
   hints: number;
   timeMs: number;
 }
@@ -88,6 +104,7 @@ export interface GameResults {
   wordScramble: WordsResult;
   miniSudoku: PuzzleResult;
   goodnightWindows: ParResult;
+  pixelPicture: PuzzleResult;
 }
 
 /** How a finished game went. */

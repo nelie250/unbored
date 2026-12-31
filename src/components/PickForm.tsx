@@ -1,10 +1,17 @@
 "use client";
 
-import { useState, type FormEvent, type RefObject } from "react";
+import {
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
-import { CheckIcon, SparklesIcon } from "@/components/Icons";
+import { ChoiceChip } from "@/components/ChoiceChip";
 import { MoodFace, type Face } from "@/components/MoodFace";
 import { primaryActionClasses } from "@/components/ui";
+import { filtersToQueryString } from "@/lib/pickParams";
 import type { PickerFilters } from "@/lib/picker";
 import {
   BUDGETS,
@@ -75,22 +82,25 @@ interface QuestionProps<T extends string | number> {
   /** The chosen value; undefined means "Any". */
   value: T | undefined;
   onSelect: (value: T | undefined) => void;
-  /** Grid columns for the bar, including the "Any" option. */
-  columnsClass: string;
+  /** Its place in the list, from 1. */
+  number: number;
   /** Panel colour, borrowed from the activity categories. */
   tone: Category;
   /** Shows a face for "Any" too, when the other options have one. */
   anyFace?: Face;
 }
 
-/** One question as a coloured panel of radio options, starting with "Any". */
+/**
+ * One question as a panel of radio chips, starting with "Any": a coloured panel
+ * on phones, a plain one on a desktop.
+ */
 function Question<T extends string | number>({
   name,
   legend,
   options,
   value,
   onSelect,
-  columnsClass,
+  number,
   tone,
   anyFace,
 }: QuestionProps<T>) {
@@ -102,58 +112,92 @@ function Question<T extends string | number>({
   return (
     <fieldset
       data-tone={tone}
-      className="tone-card min-w-0 rounded-3xl bg-tone p-4"
+      className="tone-card tone-below-lg min-w-0 rounded-[20px] border-[2.5px] border-outline bg-tone px-3 pt-1.5 pb-1.5 shadow-card max-sm:shadow-hard-sm sm:p-4 sm:max-lg:px-3 lg:bg-surface lg:p-5 tall:pt-2.5 tall:pb-3"
     >
       {/* Floating keeps the legend inside the panel instead of on its edge. */}
-      <legend className="float-left mb-3 w-full px-1 text-base font-bold text-ink">
+      <legend className="float-left mb-1 flex w-full items-center gap-1.5 font-display text-base leading-6 font-extrabold tracking-tight text-ink sm:mb-3 sm:gap-2.5 sm:text-xl">
+        <span
+          aria-hidden="true"
+          className="shrink-0 sm:flex sm:h-8 sm:w-8 sm:items-center sm:justify-center sm:rounded-[10px] sm:border-2 sm:border-outline sm:bg-art-paper sm:font-mono sm:text-base sm:tracking-normal sm:text-tone-ink lg:bg-tone"
+        >
+          {number}
+          <span className="sm:hidden">.</span>
+        </span>
         {legend}
       </legend>
-      <div
-        className={`clear-both grid rounded-3xl bg-chip p-1 ${columnsClass}`}
-      >
-        {choices.map((choice) => {
-          // Styled with :checked, so a tap shows even before the page's
-          // JavaScript is ready. A real answer is solid and "Any" is white;
-          // both also get a dark border and a check, so that the choice never
-          // depends on the fill alone.
-          // The focus ring is light outside and dark inside, because it has to
-          // show on both, and inset, because the options touch each other.
-          const checkedClasses =
-            choice.value === undefined
-              ? "peer-checked:bg-surface peer-checked:text-ink"
-              : "peer-checked:bg-primary peer-checked:text-on-accent";
-          return (
-            <label key={choice.label} className="group block cursor-pointer">
-              <input
-                type="radio"
-                name={name}
-                value={choice.value ?? "any"}
-                checked={choice.value === value}
-                onChange={() => onSelect(choice.value)}
-                className="peer sr-only"
+      <div className="clear-both grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-x-2 sm:gap-y-2.5">
+        {choices.map((choice) => (
+          <ChoiceChip
+            key={choice.label}
+            name={name}
+            value={choice.value ?? "any"}
+            label={choice.label}
+            phone={anyFace ? "tile" : "pill"}
+            checked={choice.value === value}
+            onSelect={() => onSelect(choice.value)}
+            // On phones, keeps the focused answer above the sticky button.
+            inputClassName="max-sm:scroll-mb-44"
+          >
+            {choice.face ? (
+              <MoodFace
+                face={choice.face}
+                className={`h-10 w-10 rounded-full max-sm:ring-2 max-sm:ring-tone-ink sm:-ml-1 sm:h-7 sm:w-7 ${choice.value === undefined ? "ring-2 ring-tone-ink" : ""}`}
               />
-              <span
-                className={`relative flex min-h-11 w-full flex-col items-center justify-center gap-1 border-2 border-transparent px-0.5 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none max-[22rem]:tracking-tighter ${checkedClasses} ${choice.face ? "rounded-2xl py-1.5" : "rounded-full"}`}
-              >
-                {choice.face ? (
-                  <MoodFace
-                    face={choice.face}
-                    className="h-10 w-10 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6 group-has-checked:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
-                  />
-                ) : null}
-                {choice.label}
-                {/* On the corner, clear of the words, so nothing moves. */}
-                <CheckIcon
-                  data-check
-                  strokeWidth={4}
-                  className="absolute -top-2 -right-1.5 hidden h-5 w-5 rounded-full border-2 border-ink bg-surface p-0.5 text-ink group-has-checked:block"
-                />
-              </span>
-            </label>
-          );
-        })}
+            ) : null}
+          </ChoiceChip>
+        ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Each question in a word, with its answer if there is one. */
+function answerRows({ mood, time, social, budget }: PickerFilters) {
+  return [
+    ["Feeling", mood && MOOD_LABELS[mood]],
+    ["Time", time && `${time} min`],
+    ["People", social && social !== "either" && SOCIAL_LABELS[social]],
+    ["Budget", budget && BUDGET_LABELS[budget]],
+  ] as const;
+}
+
+/**
+ * "Any · 15 min · Any · Free", beside the button on phones. It always has room
+ * for two lines, so that the bar never grows over the last question.
+ */
+function OrderLine({ answers }: { answers: PickerFilters }) {
+  return (
+    <div className="flex min-h-12 min-w-0 flex-1 flex-col justify-center font-mono text-xs leading-4 font-bold text-muted uppercase sm:hidden">
+      <p className="text-ink">Your order</p>
+      <p className="flex flex-wrap gap-x-1">
+        {answerRows(answers).map(([question, answer], index) => (
+          <span key={question} className="whitespace-nowrap">
+            {answer || "Any"}
+            {index < 3 ? " ·" : null}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/** "Feeling: Any" and so on, on the receipt beside the questions on a desktop. */
+function AnswerSummary({ answers }: { answers: PickerFilters }) {
+  return (
+    <div className="hidden font-mono text-sm font-bold uppercase lg:block">
+      <p className="pb-1 tracking-widest text-ink">Your answers</p>
+      <dl>
+        {answerRows(answers).map(([question, answer]) => (
+          <div
+            key={question}
+            className="flex justify-between gap-4 border-t-2 border-dashed border-line py-1 last:border-b-2"
+          >
+            <dt className="text-muted">{question}</dt>
+            <dd className="text-ink">{answer || "Any"}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -162,10 +206,30 @@ export interface PickFormProps {
   initialFilters: PickerFilters;
   onSubmit: (filters: PickerFilters) => void;
   formRef?: RefObject<HTMLFormElement | null>;
+  /** The suggested activity, under the button. */
+  children: ReactNode;
 }
 
-export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
+/**
+ * The questions, then the button and what it finds. From `lg` up those two are
+ * beside the questions, with the button on a receipt that lists the answers.
+ */
+export function PickForm({
+  initialFilters,
+  onSubmit,
+  formRef,
+  children,
+}: PickFormProps) {
+  const formId = useId();
   const [answers, setAnswers] = useState<PickerFilters>(initialFilters);
+
+  // A new address, such as with the back button, brings its own answers.
+  const urlKey = filtersToQueryString(initialFilters);
+  const [shownKey, setShownKey] = useState(urlKey);
+  if (urlKey !== shownKey) {
+    setShownKey(urlKey);
+    setAnswers(initialFilters);
+  }
 
   function selectAnswer<T extends keyof PickerFilters>(
     name: T,
@@ -180,60 +244,79 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
   }
 
   return (
-    <form
-      ref={formRef}
-      action="/pick"
-      method="get"
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-3"
-    >
-      <Question
-        name="mood"
-        tone="create"
-        anyFace="any"
-        legend="How are you feeling?"
-        options={MOOD_OPTIONS}
-        value={answers.mood}
-        onSelect={(value) => selectAnswer("mood", value)}
-        columnsClass="grid-cols-3 sm:grid-cols-6"
-      />
-      <Question
-        name="time"
-        tone="learn"
-        legend="How much time do you have?"
-        options={TIME_OPTIONS}
-        value={answers.time}
-        onSelect={(value) => selectAnswer("time", value)}
-        columnsClass="grid-cols-3 sm:grid-cols-6"
-      />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Question
-          name="social"
-          tone="move"
-          legend="Alone or with people?"
-          options={SOCIAL_OPTIONS}
-          value={answers.social === "either" ? undefined : answers.social}
-          onSelect={(value) => selectAnswer("social", value)}
-          columnsClass="grid-cols-3"
-        />
-        <Question
-          name="budget"
-          tone="relax"
-          legend="What is your budget?"
-          options={BUDGET_OPTIONS}
-          value={answers.budget}
-          onSelect={(value) => selectAnswer("budget", value)}
-          columnsClass="grid-cols-3"
-        />
-      </div>
-
-      <button
-        type="submit"
-        className={`${primaryActionClasses} sticky bottom-[calc(var(--tab-bar)+0.5rem)] z-20 w-full sm:static`}
+    <>
+      <form
+        id={formId}
+        ref={formRef}
+        action="/pick"
+        method="get"
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-2 sm:gap-4 tall:gap-3"
       >
-        <SparklesIcon className="h-4 w-4" />
-        Pick for me
-      </button>
-    </form>
+        <Question
+          name="mood"
+          number={1}
+          tone="create"
+          anyFace="any"
+          legend="How are you feeling?"
+          options={MOOD_OPTIONS}
+          value={answers.mood}
+          onSelect={(value) => selectAnswer("mood", value)}
+        />
+        <Question
+          name="time"
+          number={2}
+          tone="learn"
+          legend="How much time do you have?"
+          options={TIME_OPTIONS}
+          value={answers.time}
+          onSelect={(value) => selectAnswer("time", value)}
+        />
+        <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 tall:gap-3">
+          <Question
+            name="social"
+            number={3}
+            tone="move"
+            legend="Alone or with people?"
+            options={SOCIAL_OPTIONS}
+            value={answers.social === "either" ? undefined : answers.social}
+            onSelect={(value) => selectAnswer("social", value)}
+          />
+          <Question
+            name="budget"
+            number={4}
+            tone="relax"
+            legend="What is your budget?"
+            options={BUDGET_OPTIONS}
+            value={answers.budget}
+            onSelect={(value) => selectAnswer("budget", value)}
+          />
+        </div>
+      </form>
+
+      <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-5">
+        <div className="contents lg:flex lg:rotate-1 lg:flex-col lg:gap-3 lg:rounded-lg lg:border-[2.5px] lg:border-outline lg:bg-surface lg:p-4 lg:shadow-lift">
+          <AnswerSummary answers={answers} />
+          {/* On phones the questions scroll away under this strip, which has
+              the order on it as well. */}
+          <div
+            data-strip
+            className="sticky bottom-[calc(var(--tab-bar)-1px)] z-20 -mx-4 bg-canvas px-4 pt-1 pb-2.5 sm:static sm:mx-0 sm:-mt-3 sm:bg-transparent sm:p-0 lg:mt-0"
+          >
+            <div className="flex items-center gap-3 rounded-2xl border-[2.5px] border-outline bg-surface py-1 pr-2 pl-3 shadow-card sm:contents">
+              <OrderLine answers={answers} />
+              <button
+                type="submit"
+                form={formId}
+                className={`${primaryActionClasses} max-sm:min-h-11 max-sm:shrink-0 max-sm:rounded-full max-sm:px-4 max-sm:whitespace-nowrap sm:w-full`}
+              >
+                Pick for me
+              </button>
+            </div>
+          </div>
+        </div>
+        {children}
+      </div>
+    </>
   );
 }

@@ -1,14 +1,10 @@
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { together } from "@/lib/text";
+import type { ReactNode } from "react";
 
-import { MoodFace } from "@/components/MoodFace";
 import { DailyResult } from "@/components/daily/DailyResult";
-import {
-  cardClasses,
-  focusTargetClasses,
-  secondaryButtonClasses,
-  solidButtonClasses,
-} from "@/components/ui";
+import { FinishCard } from "@/components/games/FinishCard";
+import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatResult, isFinished } from "@/lib/games/records";
 import { MIN_SOLVED_WORDS } from "@/lib/games/word-scramble";
@@ -21,6 +17,8 @@ interface GameFinishProps {
   headline?: string;
   /** A line under the headline, for what it leaves out. */
   details?: string;
+  /** What the game was hiding. */
+  picture?: ReactNode;
   /** Left out when nothing has been good enough to keep yet. */
   best: GameResult | undefined;
   isNewBest: boolean;
@@ -28,8 +26,6 @@ interface GameFinishProps {
   level: string;
   tone: Category;
   onPlayAgain: () => void;
-  /** Extra buttons, such as changing the size. */
-  extraActions?: ReactNode;
 }
 
 /**
@@ -54,57 +50,53 @@ function RoundFinish({
   result,
   headline = formatResult(result),
   details,
+  picture,
   best,
   isNewBest,
   level,
   tone,
   onPlayAgain,
-  extraActions,
 }: GameFinishProps) {
   const finished = isFinished(result);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
 
   return (
-    <section
-      aria-label={finished ? "Game finished" : "Round over"}
-      data-tone={tone}
-      className={cardClasses}
+    <FinishCard
+      label={finished ? "Game finished" : "Round over"}
+      tone={tone}
+      heading={
+        <>
+          {finished ? "Nice!" : "Round over:"} {headline}
+        </>
+      }
+      focusOnMount
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={onPlayAgain}
+            className={solidButtonClasses}
+          >
+            Play again
+          </button>
+          <Link href="/play" className={secondaryButtonClasses}>
+            Back to Play
+          </Link>
+        </>
+      }
     >
-      <MoodFace face="happy" className="face-pop h-16 w-16" />
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
-      >
-        {finished ? "Nice!" : "Round over:"} {headline}
-      </h2>
-      {details ? (
-        <p className="text-lg font-semibold text-ink">{details}</p>
-      ) : null}
-      <p className="text-base leading-relaxed text-ink">
-        {!finished
-          ? `Solve at least ${MIN_SOLVED_WORDS} words to finish`
-          : isNewBest || !best
-            ? `That is your best on ${level} so far.`
-            : `Your best on ${level}: ${formatResult(best)}.`}
-      </p>
-      <div className="flex flex-wrap gap-4">
-        <button
-          type="button"
-          onClick={onPlayAgain}
-          className={solidButtonClasses}
-        >
-          Play again
-        </button>
-        {extraActions}
-        <Link href="/play" className={secondaryButtonClasses}>
-          Back to Play
-        </Link>
+      {picture}
+      <div className="flex flex-col gap-2">
+        {details ? (
+          <p className="text-lg font-semibold text-ink">{details}</p>
+        ) : null}
+        <p className="text-base leading-relaxed text-ink">
+          {!finished
+            ? `Solve at least ${together(MIN_SOLVED_WORDS, "words")} to finish`
+            : isNewBest || !best
+              ? `That is your best on ${level} so far.`
+              : `Your best on ${level}: ${formatResult(best)}.`}
+        </p>
       </div>
-    </section>
+    </FinishCard>
   );
 }

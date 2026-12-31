@@ -61,9 +61,15 @@ export function useStopwatch() {
     return stopped.elapsedMs;
   }
 
-  function reset() {
-    setWatch(NEW_STOPWATCH);
+  /** Sets the time, and waits there until the next start. */
+  function reset(elapsedMs = 0) {
+    setWatch({ ...NEW_STOPWATCH, elapsedMs });
   }
 
-  return { elapsedMs: elapsedAt(watch, now), start, stop, reset };
+  /** The time right now, which can be a moment after the time shown. */
+  function read(): number {
+    return elapsedAt(watch, Date.now());
+  }
+
+  return { elapsedMs: elapsedAt(watch, now), start, stop, reset, read };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import {
   dangerSolidButtonClasses,
@@ -13,6 +13,8 @@ export interface ConfirmDialogProps {
   description: string;
   confirmLabel: string;
   cancelLabel?: string;
+  /** Something else to do first, between the text and the buttons. */
+  children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel = "Cancel",
+  children,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -88,7 +91,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onCancel();
@@ -101,15 +104,19 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="flex w-full max-w-2xl flex-col gap-4 rounded-3xl border border-line bg-surface p-6 shadow-lift backdrop-blur-md sm:p-8"
+        className="flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-3xl border-[2.5px] border-outline bg-surface p-6 shadow-lift sm:p-8 lg:max-w-lg lg:p-6"
       >
-        <h2 id={titleId} className="text-2xl font-bold tracking-tight text-ink">
+        <h2
+          id={titleId}
+          className="text-section font-extrabold tracking-tight text-ink"
+        >
           {title}
         </h2>
         <p id={descriptionId} className="text-base leading-relaxed text-muted">
           {description}
         </p>
-        <div className="flex flex-wrap justify-end gap-4 pt-4">
+        {children}
+        <div className="flex flex-wrap justify-end gap-4 pt-4 lg:gap-3 lg:pt-2">
           <button
             ref={cancelRef}
             type="button"

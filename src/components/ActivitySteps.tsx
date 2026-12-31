@@ -7,15 +7,24 @@ import { formatStepProgress } from "@/lib/checklist";
 
 /** Matches Tailwind's `sm` breakpoint. */
 const WIDE_SCREEN_QUERY = "(min-width: 40rem)";
+/** The same, but not from `lg` up. */
+const TABLET_QUERY = "(min-width: 40rem) and (max-width: 63.99rem)";
 
 const headingClasses = "text-base font-semibold text-ink";
 
 /**
  * The steps before an activity is accepted. Small screens get a closed
- * disclosure, so the buttons stay within reach; wider ones show the list.
+ * disclosure, so the buttons stay within reach; wider ones show the list, but
+ * not in a narrow column on a desktop (`compact`).
  */
-export function StepsPreview({ steps }: { steps: readonly string[] }) {
-  const isWide = useMediaQuery(WIDE_SCREEN_QUERY);
+export function StepsPreview({
+  steps,
+  compact = false,
+}: {
+  steps: readonly string[];
+  compact?: boolean;
+}) {
+  const isWide = useMediaQuery(compact ? TABLET_QUERY : WIDE_SCREEN_QUERY);
   const headingId = useId();
 
   const list = (

@@ -1,12 +1,15 @@
-import { dayNumberFromKey, formatShortDay } from "@/lib/calendar";
+import { dayNumberFromKey, formatShortDay, weekdayOf } from "@/lib/calendar";
 import { gameByKey } from "@/lib/games/catalog";
+import { createLightsGame } from "@/lib/games/lights";
+import { seededRandom } from "@/lib/games/random";
 import {
   formatHints,
   formatMoves,
+  formatWords,
   sanitizeGamePlay,
 } from "@/lib/games/records";
-import { WORDS_PER_ROUND } from "@/lib/games/word-scramble";
 import { streakFromDays, type StreakSummary } from "@/lib/streak";
+import { plainSpaces } from "@/lib/text";
 import type { DailyPuzzle, DailyRecords } from "@/types/daily";
 import type { GameKey, GameLevel, GamePlay, GameResult } from "@/types/games";
 
@@ -15,7 +18,7 @@ type AnySlot = { [Key in GameKey]: Slot<Key> }[GameKey];
 
 /** One puzzle for each day of the week, starting on Sunday. */
 export const DAILY_ROTATION: readonly AnySlot[] = [
-  { game: "goodnightWindows", level: "hard" },
+  { game: "pixelPicture", level: "medium" },
   { game: "memory", level: "medium" },
   { game: "wordScramble", level: "medium" },
   { game: "tileSlide", level: "easy" },
@@ -24,14 +27,24 @@ export const DAILY_ROTATION: readonly AnySlot[] = [
   { game: "wordScramble", level: "hard" },
 ];
 
-/** 1 January 1970, day 0, was a Thursday. */
-const WEEKDAY_OF_DAY_ZERO = 4;
+function slotFor(dayKey: string): AnySlot {
+  return DAILY_ROTATION[weekdayOf(dayNumberFromKey(dayKey) ?? 0)];
+}
 
 /** The puzzle for a local day; the same for everyone with that date. */
 export function dailyPuzzleFor(dayKey: string): DailyPuzzle {
-  const day = dayNumberFromKey(dayKey) ?? 0;
-  const weekday = (day + WEEKDAY_OF_DAY_ZERO) % DAILY_ROTATION.length;
-  return { dayKey, ...DAILY_ROTATION[weekday] };
+  return { dayKey, ...slotFor(dayKey) };
+}
+
+/**
+ * The fewest moves that solve the day's puzzle, or null for a game without a
+ * par. It deals the puzzle from the same seed as the game's own screen.
+ */
+export function dailyPar(dayKey: string): number | null {
+  const slot = slotFor(dayKey);
+  return slot.game === "goodnightWindows"
+    ? createLightsGame(slot.level, seededRandom(dayKey)).par
+    : null;
 }
 
 export const EMPTY_DAILY_RECORDS: DailyRecords = { completed: {} };
@@ -88,7 +101,7 @@ export function dailyStreak(
 /** "solved, par +1", "solved, 14 moves" or "8 of 10 words" */
 function shareScore(result: GameResult): string {
   if ("solved" in result) {
-    return `${result.solved} of ${WORDS_PER_ROUND} words`;
+    return formatWords(result.solved);
   }
   if ("par" in result) {
     const over = result.moves - result.par;
@@ -103,10 +116,11 @@ function shareScore(result: GameResult): string {
  * anything about the answer or the player.
  */
 export function formatDailyShare(dayKey: string, play: GamePlay): string {
-  return [
+  const parts = [
     "Unbored Daily",
     formatShortDay(dayKey),
     gameByKey(play.game).name,
     shareScore(play.result),
-  ].join(" · ");
+  ];
+  return plainSpaces(parts.join(" · "));
 }

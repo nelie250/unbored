@@ -1,21 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 
 import { FlameIcon } from "@/components/Icons";
-import { MoodFace } from "@/components/MoodFace";
 import { ShareResult } from "@/components/daily/ShareResult";
-import {
-  cardClasses,
-  focusTargetClasses,
-  secondaryButtonClasses,
-} from "@/components/ui";
+import { FinishCard } from "@/components/games/FinishCard";
+import { PixelPictureArt } from "@/components/games/PixelPictureArt";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useDailyRecords } from "@/hooks/useDailyRecords";
 import { useToday } from "@/hooks/useToday";
 import { dailyStreak, formatDailyShare } from "@/lib/daily";
 import { gameByKey } from "@/lib/games/catalog";
-import { formatResult } from "@/lib/games/records";
+import { pictureForDay } from "@/lib/games/pixel-picture";
+import { formatResult, levelOf } from "@/lib/games/records";
+import { together } from "@/lib/text";
 import type { DailyPuzzle } from "@/types/daily";
 import type { GamePlay } from "@/types/games";
 
@@ -36,32 +34,21 @@ export function DailyResult({
   const { records } = useDailyRecords();
   const today = useToday() ?? puzzle.dayKey;
   const { current } = dailyStreak(records, today);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  // Next.js runs effects again when it shows a kept page; focus only once.
-  const focusPending = useRef(focusOnMount);
-
-  useEffect(() => {
-    if (focusPending.current) {
-      focusPending.current = false;
-      headingRef.current?.focus();
-    }
-  }, []);
 
   return (
-    <section
-      aria-label="Daily puzzle finished"
-      data-tone={gameByKey(puzzle.game).tone}
-      className={cardClasses}
+    <FinishCard
+      label="Daily puzzle finished"
+      tone={gameByKey(puzzle.game).tone}
+      heading={puzzle.dayKey === today ? "Done today" : "Done"}
+      focusOnMount={focusOnMount}
+      actions={
+        <Link href="/play" className={secondaryButtonClasses}>
+          More games
+        </Link>
+      }
     >
-      <MoodFace face="happy" className="face-pop h-16 w-16" />
-      <div className="flex flex-col gap-3">
-        <h2
-          ref={headingRef}
-          tabIndex={-1}
-          className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
-        >
-          {puzzle.dayKey === today ? "Done today" : "Done"}
-        </h2>
+      {puzzle.game === "pixelPicture" ? <DayPicture puzzle={puzzle} /> : null}
+      <div className="flex flex-col gap-2">
         {play ? (
           <p className="text-lg font-semibold text-ink">
             {formatResult(play.result)}
@@ -70,7 +57,7 @@ export function DailyResult({
         {current > 0 ? (
           <p className="flex items-center gap-2 text-lg font-semibold text-ink">
             <FlameIcon className="h-5 w-5" />
-            Puzzle streak: {current} {current === 1 ? "day" : "days"}
+            Puzzle streak: {together(current, current === 1 ? "day" : "days")}
           </p>
         ) : null}
       </div>
@@ -79,14 +66,20 @@ export function DailyResult({
       ) : null}
       <p className="text-base leading-relaxed text-ink">
         {puzzle.dayKey === today
-          ? "The next puzzle arrives at midnight. The other games are always open."
+          ? "Next puzzle at midnight."
           : "A new puzzle is ready."}
       </p>
-      <div>
-        <Link href="/play" className={secondaryButtonClasses}>
-          More games
-        </Link>
-      </div>
-    </section>
+    </FinishCard>
+  );
+}
+
+/** The picture that a finished Pixel Picture day was hiding. */
+function DayPicture({ puzzle }: { puzzle: DailyPuzzle }) {
+  const level = levelOf("pixelPicture", puzzle.level);
+  return (
+    <PixelPictureArt
+      level={level}
+      picture={pictureForDay(level, puzzle.dayKey)}
+    />
   );
 }

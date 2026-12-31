@@ -12,14 +12,14 @@
 - **Help me pick:** choose your mood, how much time you have, who you are with and your budget. If nothing fits every answer, it shows the closest match.
 - **Do it, skip it or save it:** start a countdown you can pause, ask for another idea, or keep one for later.
 - **Unwind:** a calming mandala of light that breathes with you. Paint on it with your mouse or finger, and turn on soft sound if you like.
-- **Play:** small games for a short break. Memory Match, Tile Slide, Word Scramble, Mini Sudoku and Goodnight Windows, each with a choice of levels and your best result for each one.
+- **Play:** small games for a short break. Memory Match, Tile Slide, Word Scramble, Mini Sudoku, Goodnight Windows and Pixel Picture, each with a choice of levels and your best result for each one. Filter them by kind or length, and keep your favourites together.
 - **Daily puzzle:** one puzzle a day, the same for everyone, with its own streak and a result you can share without spoilers.
 - **History and daily streak:** see which activities and games you have finished, and how many days in a row you have been active.
 - **Works offline:** you can install it like an app and use it without a connection.
-- **Private:** your saved activities, history and streak stay in your own browser.
-- **Easy on the eyes:** light and dark themes, and less movement if your device asks for reduced motion.
+- **Private:** your saved activities, history and streak stay in your own browser. You can download a backup and restore it on another device, or delete everything at once.
+- **Easy on the eyes:** light and dark themes, chosen by you or your device, and less movement if your device asks for reduced motion.
 
-There are 136 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
+There are 138 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
 
 | A suggested activity                                                                                             | Help me pick                                                             |
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |

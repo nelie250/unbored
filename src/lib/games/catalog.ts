@@ -1,21 +1,27 @@
 import type { Category } from "@/types/activity";
 import type { GameDifficulty, GameId, GameKey } from "@/types/games";
 
+export type GameKind = "relaxing" | "brain-teaser" | "words";
+
 export interface GameInfo {
   /** Kebab-case; a playable game lives at `/play/<id>`. */
   id: GameId;
   /** What its saved results are filed under. */
   key: GameKey;
   name: string;
-  /** One short line. */
+  /** Fits on one line of a phone: at most 28 characters. */
   description: string;
-  /** Rough time, e.g. "2-5 min". */
-  time: string;
+  /** Usual time in minutes: a short game and a long one. */
+  minutes: readonly [number, number];
+  /** What the filters on the hub find it by. */
+  kinds: readonly GameKind[];
   /** Easiest and hardest level; the same one twice means a single level. */
   difficulty: readonly [GameDifficulty, GameDifficulty];
-  /** Card colour and drawing, borrowed from the activity categories. */
+  /** Card colour, borrowed from the activity categories. */
   tone: Category;
   playable: boolean;
+  /** The latest addition, which gets a badge on the hub. */
+  isNew?: true;
 }
 
 export const GAMES: readonly GameInfo[] = [
@@ -23,8 +29,9 @@ export const GAMES: readonly GameInfo[] = [
     id: "memory-match",
     key: "memory",
     name: "Memory Match",
-    description: "Turn over two cards at a time and find every pair.",
-    time: "1-5 min",
+    description: "Find every matching pair.",
+    minutes: [1, 5],
+    kinds: ["relaxing"],
     difficulty: ["Easy", "Hard"],
     tone: "relax",
     playable: true,
@@ -33,8 +40,9 @@ export const GAMES: readonly GameInfo[] = [
     id: "word-scramble",
     key: "wordScramble",
     name: "Word Scramble",
-    description: "Put the mixed-up letters back in order.",
-    time: "2-5 min",
+    description: "Unscramble every word.",
+    minutes: [2, 5],
+    kinds: ["words"],
     difficulty: ["Easy", "Hard"],
     tone: "learn",
     playable: true,
@@ -43,9 +51,10 @@ export const GAMES: readonly GameInfo[] = [
     id: "tile-slide",
     key: "tileSlide",
     name: "Tile Slide",
-    description: "Slide the tiles around until the numbers line up.",
-    time: "3-10 min",
-    difficulty: ["Easy", "Normal"],
+    description: "Slide the tiles into order.",
+    minutes: [3, 10],
+    kinds: ["brain-teaser"],
+    difficulty: ["Easy", "Medium"],
     tone: "explore",
     playable: true,
   },
@@ -53,8 +62,9 @@ export const GAMES: readonly GameInfo[] = [
     id: "mini-sudoku",
     key: "miniSudoku",
     name: "Mini Sudoku",
-    description: "Fill a small grid so that no number repeats.",
-    time: "2-10 min",
+    description: "Fill the grid, no repeats.",
+    minutes: [2, 10],
+    kinds: ["brain-teaser"],
     difficulty: ["Easy", "Hard"],
     tone: "create",
     playable: true,
@@ -63,11 +73,24 @@ export const GAMES: readonly GameInfo[] = [
     id: "goodnight-windows",
     key: "goodnightWindows",
     name: "Goodnight Windows",
-    description: "Switch off every window. Each press changes its neighbours.",
-    time: "1-10 min",
+    description: "Switch off every window.",
+    minutes: [1, 10],
+    kinds: ["relaxing", "brain-teaser"],
     difficulty: ["Easy", "Hard"],
     tone: "help",
     playable: true,
+  },
+  {
+    id: "pixel-picture",
+    key: "pixelPicture",
+    name: "Pixel Picture",
+    description: "Reveal a hidden picture.",
+    minutes: [1, 15],
+    kinds: ["relaxing", "brain-teaser"],
+    difficulty: ["Easy", "Hard"],
+    tone: "connect",
+    playable: true,
+    isNew: true,
   },
 ];
 
@@ -86,6 +109,11 @@ export function gameByKey(key: GameKey): GameInfo {
 
 export function gameHref(game: Pick<GameInfo, "id">): string {
   return `/play/${game.id}`;
+}
+
+/** "2-5 min" */
+export function formatMinutes([from, to]: GameInfo["minutes"]): string {
+  return `${from}-${to} min`;
 }
 
 /** "Easy to Hard", or just "Easy" when there is one level. */

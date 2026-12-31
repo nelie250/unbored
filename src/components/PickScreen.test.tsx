@@ -7,7 +7,7 @@ import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { PickScreen } from "@/components/PickScreen";
 import { activities } from "@/data/activities";
 
-const RELAXED_NOTE = "Nothing matched exactly, so here's the closest idea.";
+const RELAXED_NOTE = "Nothing matched exactly. This is the closest.";
 
 const nav = vi.hoisted(() => {
   const listeners = new Set<() => void>();
@@ -209,6 +209,23 @@ describe("PickScreen", () => {
     expect(
       screen.queryByRole("button", { name: "Try another" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("lists the answers beside the button as they are chosen", async () => {
+    const user = userEvent.setup();
+    render(<PickScreen />);
+    const answers = () =>
+      ["Feeling", "Time", "People", "Budget"].map(
+        (name) =>
+          screen.getByText(name, { selector: "dt" }).nextElementSibling
+            ?.textContent,
+      );
+    expect(answers()).toEqual(["Any", "Any", "Any", "Any"]);
+
+    await user.click(screen.getByRole("radio", { name: "Tired" }));
+    await user.click(screen.getByRole("radio", { name: "15 min" }));
+    await user.click(screen.getByRole("radio", { name: "With people" }));
+    expect(answers()).toEqual(["Tired", "15 min", "With people", "Any"]);
   });
 
   it("works with no answers selected", async () => {

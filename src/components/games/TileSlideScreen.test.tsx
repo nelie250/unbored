@@ -38,16 +38,19 @@ afterEach(() => {
 describe("TileSlideScreen", () => {
   it.each([
     [/^Easy/, 8, "Board, 3 by 3"],
-    [/^Normal/, 15, "Board, 4 by 4"],
-  ])("deals %s and focuses a tile that can move", (size, count, name) => {
-    start(size);
-    expect(board()).toHaveAccessibleName(name);
-    expect(board()).toHaveAccessibleDescription(/slides the way the arrow/);
-    expect(screen.getAllByRole("button", { name: /^Tile/ })).toHaveLength(
-      count,
-    );
-    expect(document.activeElement).toHaveAccessibleName(/can move$/);
-  });
+    [/^Medium/, 15, "Board, 4 by 4"],
+  ])(
+    "deals %s, and opening the page does not take focus",
+    (size, count, name) => {
+      start(size);
+      expect(board()).toHaveAccessibleName(name);
+      expect(board()).toHaveAccessibleDescription(/slides the way the arrow/);
+      expect(screen.getAllByRole("button", { name: /^Tile/ })).toHaveLength(
+        count,
+      );
+      expect(document.body).toHaveFocus();
+    },
+  );
 
   it("slides only tiles next to the space, and focus follows", () => {
     start();
@@ -89,7 +92,7 @@ describe("TileSlideScreen", () => {
     expect(status()).toHaveTextContent("Solved in 10 moves");
     wait(800);
     expect(
-      screen.getByRole("heading", { name: "Nice! 10 moves in 1:01" }),
+      screen.getByRole("heading", { name: "Nice! 10\u00a0moves in 1:01" }),
     ).toHaveFocus();
     expect(readGameRecords()).toEqual({
       memory: { easy: { moves: 9, timeMs: 1000 } },
@@ -97,15 +100,14 @@ describe("TileSlideScreen", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
 
     fireEvent.click(button("Play again"));
     expect(document.activeElement).toHaveAccessibleName(/can move$/);
-    fireEvent.click(button("Change size"));
-    expect(
-      screen.getByRole("heading", { name: "Choose a size" }),
-    ).toHaveFocus();
-    expect(button(/^Easy/)).toHaveTextContent("Best: 10 moves in 1:01");
+    expect(screen.getByText(/^Best on Easy:/)).toHaveTextContent(
+      "Best on Easy: 10 moves in 1:01",
+    );
   });
 
   it("restarts without taking focus from the button", () => {
@@ -114,11 +116,14 @@ describe("TileSlideScreen", () => {
     const restart = button("Restart");
     restart.focus();
     fireEvent.click(restart);
+    fireEvent.click(button("Yes, start again"));
     expect(restart).toHaveFocus();
     expect(screen.getByText("0")).toBeInTheDocument();
   });
 
   it("renders on the server without a board", () => {
-    expect(renderToString(<TileSlideScreen />)).toContain("Choose a size");
+    const html = renderToString(<TileSlideScreen />);
+    expect(html).toContain("Tile Slide");
+    expect(html).not.toContain("3 by 3");
   });
 });

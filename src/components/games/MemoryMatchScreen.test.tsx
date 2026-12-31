@@ -62,14 +62,14 @@ describe("MemoryMatchScreen", () => {
     [/^Easy/, 12, 3],
     [/^Medium/, 16, 4],
     [/^Hard/, 24, 4],
-  ])("deals %s face down and focuses the first card", (size, cards, rows) => {
+  ])("deals %s face down, without taking focus", (size, cards, rows) => {
     start(size);
     expect(screen.getAllByRole("row")).toHaveLength(rows);
     expect(screen.getAllByRole("gridcell")).toHaveLength(cards);
     expect(screen.getAllByRole("button", { name: /face down$/ })).toHaveLength(
       cards,
     );
-    expect(card(1)).toHaveFocus();
+    expect(document.body).toHaveFocus();
   });
 
   it("announces a match and labels the cards", () => {
@@ -146,7 +146,7 @@ describe("MemoryMatchScreen", () => {
 
     wait(800);
     expect(
-      screen.getByRole("heading", { name: "Nice! 6 moves in 1:02" }),
+      screen.getByRole("heading", { name: "Nice! 6\u00a0moves in 1:02" }),
     ).toHaveFocus();
     expect(
       screen.getByText("That is your best on Easy so far."),
@@ -157,6 +157,7 @@ describe("MemoryMatchScreen", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(
       screen.getAllByRole("link", { name: "Back to Play" })[0],
@@ -175,6 +176,7 @@ describe("MemoryMatchScreen", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     };
     writeGameRecords(best);
     start();
@@ -190,21 +192,24 @@ describe("MemoryMatchScreen", () => {
     expect(readGameRecords()).toEqual(best);
   });
 
-  it("restarts, and goes back to the sizes with the best shown", () => {
+  it("restarts, and shows the best of each size", () => {
     start();
     solveEasy();
     wait(800);
-    fireEvent.click(button("Change size"));
-    expect(
-      screen.getByRole("heading", { name: "Choose a size" }),
-    ).toHaveFocus();
-    expect(button(/^Easy/)).toHaveTextContent("Best: 6 moves in 0:00");
-    expect(button(/^Hard/)).toHaveTextContent("No best yet");
+    // The levels stay above the result, so another one is a press away.
+    fireEvent.click(button(/^Hard/));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getAllByRole("gridcell")).toHaveLength(24);
+    expect(screen.getByText("No best on Hard yet")).toBeInTheDocument();
 
     fireEvent.click(button(/^Easy/));
+    expect(screen.getByText(/^Best on Easy:/)).toHaveTextContent(
+      "Best on Easy: 6 moves in 0:00",
+    );
     fireEvent.click(card(1));
     fireEvent.click(card(3));
     fireEvent.click(button("Restart"));
+    fireEvent.click(button("Yes, start again"));
     expect(screen.getAllByRole("button", { name: /face down$/ })).toHaveLength(
       12,
     );
@@ -212,8 +217,8 @@ describe("MemoryMatchScreen", () => {
 
   it("works with broken saved data, and renders on the server", () => {
     localStorage.setItem(GAMES_KEY, '{"memory":{"easy":"oops"}}');
-    expect(renderToString(<MemoryMatchScreen />)).toContain("Choose a size");
+    expect(renderToString(<MemoryMatchScreen />)).not.toContain("Card 1");
     render(<MemoryMatchScreen />);
-    expect(button(/^Easy/)).toHaveTextContent("No best yet");
+    expect(screen.getByText("No best on Easy yet")).toBeInTheDocument();
   });
 });

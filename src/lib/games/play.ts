@@ -1,10 +1,12 @@
 import { gameByKey } from "@/lib/games/catalog";
 import { LIGHTS_LAYOUTS } from "@/lib/games/lights";
 import { MEMORY_LAYOUTS } from "@/lib/games/memory";
-import { formatHints, formatMoves } from "@/lib/games/records";
+import { PIXEL_LEVEL_INFO } from "@/lib/games/pixel-picture";
+import { formatHints, formatMoves, formatWords } from "@/lib/games/records";
 import { SUDOKU_LEVEL_INFO } from "@/lib/games/sudoku";
 import { TILE_SLIDE_LAYOUTS } from "@/lib/games/tile-slide";
-import { WORDS_PER_ROUND, WORD_LEVEL_INFO } from "@/lib/games/word-scramble";
+import { WORD_LEVEL_INFO } from "@/lib/games/word-scramble";
+import { together } from "@/lib/text";
 import type { GameKey, GameLevel, GamePlay, GameResult } from "@/types/games";
 
 type LevelLabels = Partial<Record<GameLevel<GameKey>, { label: string }>>;
@@ -15,9 +17,10 @@ const LEVEL_LABELS: Record<GameKey, LevelLabels> = {
   wordScramble: WORD_LEVEL_INFO,
   miniSudoku: SUDOKU_LEVEL_INFO,
   goodnightWindows: LIGHTS_LAYOUTS,
+  pixelPicture: PIXEL_LEVEL_INFO,
 };
 
-/** "Hard" or "6 by 6 Harder" */
+/** "Hard" or "6 by 6 Hard" */
 export function levelLabel({
   game,
   level,
@@ -28,11 +31,12 @@ export function levelLabel({
 /** "18 moves", "8 of 10 words", "no hints", "on par" or "2 over par, 1 hint" */
 export function formatScore(result: GameResult): string {
   if ("solved" in result) {
-    return `${result.solved} of ${WORDS_PER_ROUND} words`;
+    return formatWords(result.solved);
   }
   if ("par" in result) {
     const over = result.moves - result.par;
-    const score = over === 0 ? "on par" : `${over} over par`;
+    const score =
+      over === 0 ? together("on", "par") : together(over, "over", "par");
     return result.hints === 0
       ? score
       : `${score}, ${formatHints(result.hints)}`;

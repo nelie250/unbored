@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dayKeyFromNumber,
   dayNumberFromKey,
+  formatDayWithWeekday,
+  formatLongDay,
   formatShortDay,
   localDayNumber,
   msUntilTomorrow,
   toLocalDayKey,
+  weekdayOf,
 } from "@/lib/calendar";
 
 describe("local days", () => {
@@ -43,4 +47,29 @@ describe("local days", () => {
     expect(formatShortDay("2026-05-04")).toBe("4 May");
     expect(formatShortDay("soon")).toBe("soon");
   });
+});
+
+describe("weekdays and keys", () => {
+  it("agrees with the device's calendar on every day of a leap year", () => {
+    for (let day = 1; day <= 366; day += 1) {
+      const date = new Date(2028, 0, day, 12);
+      const number = localDayNumber(date);
+      expect(dayKeyFromNumber(number)).toBe(toLocalDayKey(date));
+      expect(weekdayOf(number)).toBe(date.getDay());
+    }
+  });
+
+  it("knows days before 1970", () => {
+    expect(weekdayOf(-5)).toBe(new Date(1969, 11, 27).getDay());
+  });
+
+  it("writes a day in full", () => {
+    expect(formatLongDay("2026-12-31")).toBe("Thursday, 31 December");
+    expect(formatLongDay("soon")).toBe("soon");
+  });
+});
+
+it("names the day in short", () => {
+  expect(formatDayWithWeekday("2026-12-31")).toBe("Thu 31 Dec");
+  expect(formatDayWithWeekday("soon")).toBe("soon");
 });

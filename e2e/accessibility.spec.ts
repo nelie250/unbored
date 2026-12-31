@@ -48,17 +48,23 @@ const VIEWS: readonly View[] = [
   ["/pick"],
   ["/pick?mood=tired&time=15&social=alone&budget=free"],
   ["/play"],
+  ["/play", /^Favourite Memory Match/],
   ["/play/mini-sudoku"],
   ["/play/mini-sudoku", /^6 by 6 Easy/],
-  ["/play/tile-slide", /^Easy/],
+  ["/play/tile-slide"],
+  // A game in progress, so another level asks first.
+  ["/play/tile-slide", /can move$/, /^Medium/],
   ["/play/memory-match", /^Hard/],
   ["/play/goodnight-windows", /^Hard/],
   ["/play/word-scramble", /^Hard/],
+  ["/play/pixel-picture", /^Hard/, /^Show mistakes/, /^Row 1, column 1,/],
   ["/daily"],
   ["/saved"],
   ["/history"],
   ["/history", /^Clear history/],
   ["/unwind"],
+  ["/settings"],
+  ["/settings", /^Delete all my Unbored data/],
 ];
 
 /** Gives every run the same day, saved data and random picks. */
@@ -68,6 +74,8 @@ async function prepare(page: Page) {
     ([daily, history]) => {
       // The first activity, which is not a game.
       Math.random = () => 0.003;
+      // Every view starts a game of its own.
+      localStorage.removeItem("unbored:v1:current-games");
       localStorage.setItem("unbored:v1:daily", daily);
       localStorage.setItem("unbored:v1:history", history);
       localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');
@@ -78,6 +86,8 @@ async function prepare(page: Page) {
 
 async function open(page: Page, [path, ...press]: View) {
   await page.goto(path);
+  // A game's page holds the board's place until the first game is there.
+  await expect(page.locator(".game-board[aria-hidden]")).toHaveCount(0);
   for (const name of press) {
     await page.getByRole("button", { name }).first().click();
   }
@@ -121,10 +131,9 @@ for (const colorScheme of ["light", "dark"] as const) {
               `${describeView(view)}: ring of "${name}" ${ring.toFixed(2)}`,
           ),
       );
-      // On phones the way back is a plain link, without an edge.
       const secondary = await measureControls(
         page,
-        `${scope}:is(a, button):is(.border.bg-chip, .sm\\:border.sm\\:bg-chip)`,
+        `${scope}:is(a, button).border.bg-chip`,
       );
       problems.push(
         ...secondary
@@ -172,9 +181,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       const widths = await chosen
         .locator("input + span")
         .evaluateAll((chips) =>
-          chips.map((chip) => getComputedStyle(chip).borderTopWidth),
+          chips.map((chip) =>
+            parseFloat(getComputedStyle(chip).borderTopWidth),
+          ),
         );
-      expect(widths).toEqual(["2px", "2px", "2px", "2px"]);
+      // 2.5px, which browsers round down to whole pixels of the screen.
+      expect(Math.min(...widths)).toBeGreaterThanOrEqual(2);
     }
 
     // The check follows the choice.
@@ -200,6 +212,11 @@ test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", asy
     const { sideways, cut } = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
       const problems = new Set<string>();
+      /** Clipped to nothing at this width, as `max-sm:sr-only` does. */
+      const isForScreenReaders = (element: Element | null): boolean =>
+        element !== null &&
+        (getComputedStyle(element).clipPath === "inset(50%)" ||
+          isForScreenReaders(element.parentElement));
       const texts = document.createTreeWalker(
         document.body,
         NodeFilter.SHOW_TEXT,
@@ -211,7 +228,8 @@ test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", asy
           !text ||
           !parent?.checkVisibility() ||
           // Text for screen readers, and the skip link, are hidden on purpose.
-          parent.closest(".sr-only, [href='#main']")
+          parent.closest(".sr-only, [href='#main']") ||
+          isForScreenReaders(parent)
         ) {
           continue;
         }
@@ -226,15 +244,18 @@ test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", asy
           around && around !== document.body;
           around = around.parentElement
         ) {
-          if (getComputedStyle(around).overflowX === "visible") {
+          const { overflowX, overflowY } = getComputedStyle(around);
+          if (overflowX === "visible") {
             continue;
           }
+          // Whether its controls can be scrolled to is checked below.
+          const scrolls = overflowY === "auto" || overflowY === "scroll";
           const frame = around.getBoundingClientRect();
           if (
             box.left < frame.left - 0.5 ||
             box.right > frame.right + 0.5 ||
-            box.top < frame.top - 0.5 ||
-            box.bottom > frame.bottom + 0.5
+            (!scrolls &&
+              (box.top < frame.top - 0.5 || box.bottom > frame.bottom + 0.5))
           ) {
             problems.add(`cut off: ${text}`);
           }
@@ -270,7 +291,12 @@ test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", asy
   }
 });
 
-test("buttons and links are big enough to tap on a phone", async ({ page }) => {
+test("buttons and links are big enough to tap on a phone", async ({
+  page,
+  isMobile,
+}) => {
+  // A desktop window keeps 15px free for its scrollbar, which phones do not.
+  test.skip(!isMobile, "only for phones");
   test.slow();
   await page.setViewportSize({ width: 360, height: 740 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -280,6 +306,11 @@ test("buttons and links are big enough to tap on a phone", async ({ page }) => {
   // stay 48px tall and well above the 24px that WCAG 2.2 AA asks for.
   const isLetter = (name: string) => /^Letter [A-Z]/.test(name);
   const minLetterWidth = 34;
+  // Nor do 10 squares and their clues. Dragging fills several at once, and
+  // every square can be reached with the arrow keys.
+  const isSquare = (name: string) =>
+    /, (blank|filled|marked empty)(, hint)?(, mistake)?$/.test(name);
+  const minSquare = 24;
 
   const small: string[] = [];
   for (const view of VIEWS) {
@@ -300,8 +331,13 @@ test("buttons and links are big enough to tap on a phone", async ({ page }) => {
       ...found
         .filter(
           ({ name, width, height }) =>
-            height < MIN_TARGET ||
-            width < (isLetter(name) ? minLetterWidth : MIN_TARGET),
+            height < (isSquare(name) ? minSquare : MIN_TARGET) ||
+            width <
+              (isSquare(name)
+                ? minSquare
+                : isLetter(name)
+                  ? minLetterWidth
+                  : MIN_TARGET),
         )
         .map(
           ({ name, width, height }) =>
