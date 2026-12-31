@@ -21,8 +21,8 @@ const cardClasses =
 
 /** The hub gives it a whole row; Home's column has room for a small picture. */
 const layoutClasses = {
-  hub: "sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:col-span-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto]",
-  home: "sm:grid-cols-[10rem_minmax(0,1fr)]",
+  hub: "sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:col-span-3 lg:grid-cols-[8rem_minmax(0,1fr)_auto]",
+  home: "sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-3 lg:p-4",
 };
 
 interface DailyFeatureProps {
@@ -56,16 +56,16 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
           ) : null}
         </div>
         <div
-          className={`flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end ${onHub ? "lg:self-center" : ""}`}
+          className={`flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end lg:gap-0.5 ${onHub ? "lg:self-center" : ""}`}
         >
           <h2
             id={titleId}
-            className="text-base font-semibold text-ink sm:text-lg"
+            className="text-base font-semibold text-ink sm:text-lg lg:text-base"
           >
             Today&apos;s puzzle
           </h2>
           <p
-            className={`text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl ${onHub ? "lg:text-4xl" : ""}`}
+            className={`text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl ${onHub ? "lg:text-2xl" : "lg:text-xl"}`}
           >
             {puzzle ? gameByKey(puzzle.game).name : "A new one every day"}
           </p>
@@ -108,7 +108,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
         ) : (
           <Link
             href="/daily"
-            className={`${solidButtonClasses} w-full translate-0! sm:min-h-14 sm:w-auto sm:px-8 sm:text-lg ${coverClasses}`}
+            className={`${solidButtonClasses} w-full translate-0! sm:min-h-14 sm:w-auto sm:px-8 sm:text-lg lg:text-base ${coverClasses}`}
           >
             Play today&apos;s puzzle
           </Link>

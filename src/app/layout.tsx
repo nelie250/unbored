@@ -59,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNav />
         <OfflineNotice />
         {children}
-        <footer className="site-footer mx-auto w-full max-w-2xl px-4 pt-4 pb-8 text-xs leading-relaxed text-muted sm:px-6">
+        <footer className="site-footer mx-auto w-full max-w-2xl px-4 pt-4 pb-8 text-xs leading-relaxed text-muted sm:px-6 lg:max-w-280">
           <p>
             Free, no sign-up. Your activities, saves and streak stay on this
             device.

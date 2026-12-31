@@ -223,7 +223,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
           options={SOCIAL_OPTIONS}
           value={answers.social === "either" ? undefined : answers.social}
           onSelect={(value) => selectAnswer("social", value)}
-          columnsClass="grid-cols-3"
+          columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
         />
         <Question
           name="budget"
@@ -232,14 +232,17 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
           options={BUDGET_OPTIONS}
           value={answers.budget}
           onSelect={(value) => selectAnswer("budget", value)}
-          columnsClass="grid-cols-3"
+          columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
         />
       </div>
 
       {/* On phones the questions scroll away under this strip. The fade above
           it is as high as the space there, so at the end it covers nothing. */}
       <div className="sticky bottom-(--tab-bar) z-20 -mx-4 mt-3 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:m-0 sm:bg-transparent sm:p-0 sm:before:hidden">
-        <button type="submit" className={`${primaryActionClasses} w-full`}>
+        <button
+          type="submit"
+          className={`${primaryActionClasses} w-full lg:w-auto lg:px-12`}
+        >
           <SparklesIcon className="h-4 w-4" />
           Pick for me
         </button>

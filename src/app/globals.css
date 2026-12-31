@@ -222,9 +222,9 @@ body:has(.site-nav[data-unwind]) :is(.aurora, .site-footer) {
   backdrop-filter: none;
 }
 
-@media (width >= 64rem) {
-  body:has(.site-nav[data-wide]) .site-footer {
-    max-width: 64rem;
+@media (width >= 40rem) {
+  body:has(.site-nav[data-narrow]) .site-footer {
+    max-width: 45rem;
   }
 }
 
@@ -257,7 +257,7 @@ body::before {
 }
 
 /* ---------------------------------------------------------------------------
- * Background scene: two big flat circles, hills and floating stickers.
+ * Background scene: two big flat circles and hills.
  * Only transform and opacity are animated.
  * ------------------------------------------------------------------------- */
 
@@ -282,20 +282,6 @@ body::before {
   top: 18vh;
   right: -16vmax;
   animation-name: aurora-drift-b;
-}
-
-.sticker {
-  position: absolute;
-  animation: sticker-float 9s ease-in-out infinite alternate;
-}
-
-@keyframes sticker-float {
-  from {
-    transform: translateY(-10px) rotate(-7deg);
-  }
-  to {
-    transform: translateY(14px) rotate(7deg);
-  }
 }
 
 @keyframes aurora-drift-a {
@@ -329,7 +315,6 @@ body::before {
 
 /* Pause every looping layer while the tab is hidden. */
 html[data-paused="true"] .aurora-blob,
-html[data-paused="true"] .sticker,
 html[data-paused="true"] .aurora-ripple__ring,
 html[data-paused="true"] .confetti-piece {
   animation-play-state: paused;
@@ -622,7 +607,6 @@ html[data-paused="true"] .confetti-piece {
   }
 
   .aurora-blob,
-  .sticker,
   .activity-card,
   .page-enter,
   .deck-card,

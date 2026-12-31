@@ -91,9 +91,8 @@ Do not add any other dependency without asking the developer first.
     plain lists with hairline dividers; Saved uses small tone tags. No dashed
     boxes or nested cards.
   - Background: two big flat circles and two hills in `scene-near` and
-    `scene-far`, close to the canvas so text stays readable. Four category
-    stickers float in the empty margins of Home only, from `xl` (1280px) up; no
-    decoration may ever overlap content. Grain and ripples stay faint.
+    `scene-far`, close to the canvas so text stays readable. There are
+    no floating stickers, and no decoration may ever overlap content. Grain and ripples stay faint.
   - Illustrations come from `CategoryArt` (inline SVG, no image files), one per
     category, always decorative.
   - Unwind (`/unwind`) is a full-height night scene in both themes: a canvas
@@ -111,9 +110,8 @@ Do not add any other dependency without asking the developer first.
   - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
     `text-8xl`; `text-xs` is for the footer, notices and
     tab labels only.
-  - The nav is `max-w-5xl` on every page, so it never moves. Content and footer are
-    `max-w-2xl`; on `/play` and `/daily` pages they widen to `max-w-5xl` from `lg`
-    up. From `sm` up the nav is a row at
+  - Below `lg` content and footer are `max-w-2xl`. The nav is `max-w-280` on
+    every page, so it never moves. From `sm` up the nav is a row at
     the top and the active link has a small underline. Below `sm` it is a tab bar
     fixed to the bottom, with an icon and a short label for each page and no brand.
     Its height is `--tab-bar`, which the page, sticky buttons and full-height
@@ -129,6 +127,21 @@ Do not add any other dependency without asking the developer first.
     in white; a real answer uses `primary`. Selection is styled with `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
     sticky full-width button on a solid canvas strip with a short fade above it;
     at the end of the page neither covers the last question.
+  - Desktop, from `lg` (1024px) up, is a design of its own, never the phone
+    layout stretched. Phones do not change with it.
+    - Containers are at most 1120px wide (`max-w-280`); Settings is 720px. Use real
+      layouts (grids, two columns), not one centred column. A game keeps its board
+      in the middle.
+    - Controls have a normal size: buttons are 44px high with a 12px radius and
+      12px 20px of padding. Only the main action (`primaryActionClasses`) may be a
+      large pill. The classes in `src/components/ui.ts` do this.
+    - Body text is 16-17px. Page titles are smaller than on phones (`text-3xl`).
+    - Home: title and actions on the left; today's puzzle and the deck on the right.
+      An activity takes the top of the right column, and the left never moves.
+    - Pick has the activity beside the questions, Saved has two columns, and History
+      has its list beside the title.
+    - In a bar of segments the check is inside the segment (`Segment`).
+    - Nothing is hidden under the header when a page opens (`e2e/desktop.spec.ts`).
   - Never show a selected or pressed state by fill alone. Add a check icon and an
     edge of at least 3:1: a 2px `border-ink` on Pick's answers, or the button's
     own solid fill where that is dark enough (Save).
@@ -144,6 +157,10 @@ Do not add any other dependency without asking the developer first.
 `/settings` is a gear in the header from `sm` up. On phones the tab bar stays at 5
 items, and History links to it. All its controls fit a 360x740 screen above the tabs.
 
+- From `sm` up each group is a card and each setting a `SettingsRow`: title and
+  description on the left, control on the right. Something that is on or off is a
+  `role="switch"`. Deleting has its own "Danger zone" card. On phones it is a plain
+  list without the row titles.
 - Settings are kept under `unbored:v1:settings`. Read them with `useSettings`, and
   give new fields a default in `sanitizeSettings`.
 - The theme is `data-theme` on `<html>`; without it the device decides. The script

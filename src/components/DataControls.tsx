@@ -3,11 +3,17 @@
 import { useCallback, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import {
+  SettingsRow,
+  settingsCardClasses,
+  settingsGroupClasses,
+  settingsTitleClasses,
+} from "@/components/SettingsSection";
 import { dangerButtonClasses, secondaryButtonClasses } from "@/components/ui";
 import { useBackup, type BackupMessage } from "@/hooks/useBackup";
 import { describeRestore } from "@/lib/backup";
 
-/** Two buttons side by side on phones. */
+/** Side by side, also on phones. */
 const buttonClasses = `${secondaryButtonClasses} max-sm:px-2 max-sm:text-sm max-sm:leading-tight`;
 
 /** Everything on the settings page about the data on this device. */
@@ -20,18 +26,49 @@ export function DataControls() {
   const keepAll = useCallback(() => setIsDeleting(false), []);
 
   return (
-    <>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
-        <button type="button" onClick={download} className={buttonClasses}>
-          Download a backup
-        </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className={buttonClasses}
+    <section className={`${settingsGroupClasses} sm:gap-4 sm:border-0 sm:p-0`}>
+      <div className={`${settingsCardClasses} max-sm:contents sm:border-line`}>
+        <h2 className={settingsTitleClasses}>Your data</h2>
+        <SettingsRow title="Backup" description="Everything in one file.">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+            <button type="button" onClick={download} className={buttonClasses}>
+              Download a backup
+            </button>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className={buttonClasses}
+            >
+              Restore from a backup
+            </button>
+          </div>
+        </SettingsRow>
+        {isDeleting ? null : (
+          <Message
+            message={message}
+            // On phones it comes after the last button.
+            className="max-sm:order-1 sm:not-empty:pt-4"
+          />
+        )}
+      </div>
+      <div
+        className={`${settingsCardClasses} max-sm:contents sm:border-danger`}
+      >
+        <h2 className={`${settingsTitleClasses} hidden sm:block`}>
+          Danger zone
+        </h2>
+        <SettingsRow
+          title="Delete your data"
+          description="Everything on this device will be gone for good."
         >
-          Restore from a backup
-        </button>
+          <button
+            type="button"
+            onClick={() => setIsDeleting(true)}
+            className={`${dangerButtonClasses} max-sm:text-sm sm:border-danger sm:bg-transparent`}
+          >
+            Delete all my Unbored data
+          </button>
+        </SettingsRow>
       </div>
       {/* The button opens it, so it needs no place of its own. */}
       <input
@@ -49,14 +86,6 @@ export function DataControls() {
           }
         }}
       />
-      <button
-        type="button"
-        onClick={() => setIsDeleting(true)}
-        className={`${dangerButtonClasses} max-sm:text-sm sm:w-fit`}
-      >
-        Delete all my Unbored data
-      </button>
-      {isDeleting ? null : <Message message={message} />}
       <ConfirmDialog
         open={chosen !== null}
         title="Restore this backup?"
@@ -87,16 +116,22 @@ export function DataControls() {
         </button>
         <Message message={message?.isError ? null : message} />
       </ConfirmDialog>
-    </>
+    </section>
   );
 }
 
 /** Always there, so that screen readers announce what comes into it. */
-function Message({ message }: { message: BackupMessage | null }) {
+function Message({
+  message,
+  className = "",
+}: {
+  message: BackupMessage | null;
+  className?: string;
+}) {
   return (
     <p
       aria-live="polite"
-      className={`text-sm font-medium wrap-anywhere empty:-mt-2 sm:empty:-mt-3 ${message?.isError ? "text-danger" : "text-ink"}`}
+      className={`text-sm font-medium wrap-anywhere empty:-mt-2 sm:text-base sm:empty:m-0 ${className} ${message?.isError ? "text-danger" : "text-ink"}`}
     >
       {message?.text}
     </p>

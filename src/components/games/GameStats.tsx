@@ -21,7 +21,7 @@ const statClasses = "flex flex-col lg:flex-row lg:items-baseline lg:gap-2";
 const valueClasses =
   "font-mono text-xl leading-6 font-bold text-ink tabular-nums lg:text-2xl";
 const buttonClasses =
-  "inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-muted bg-chip text-sm font-semibold whitespace-nowrap text-ink hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:px-4 lg:text-base";
+  "inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full lg:rounded-xl border border-muted bg-chip text-sm font-semibold whitespace-nowrap text-ink hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:px-4 lg:text-base";
 
 const QUESTIONS = {
   restart: {

@@ -71,7 +71,7 @@ export function SavedScreen() {
 
   return (
     <main {...mainProps} className={`${containerClasses} gap-8`}>
-      <header className="flex flex-col gap-4">
+      <header className="flex flex-col gap-4 lg:gap-2">
         <h1
           ref={pageTitleRef}
           tabIndex={-1}
@@ -85,7 +85,10 @@ export function SavedScreen() {
       </header>
 
       {activeActivity ? (
-        <section aria-label="Activity" className="flex flex-col gap-4">
+        <section
+          aria-label="Activity"
+          className="flex flex-col gap-4 lg:max-w-2xl"
+        >
           <ActivityCard
             key={activeActivity.id}
             activity={activeActivity}
@@ -113,14 +116,17 @@ export function SavedScreen() {
           </Link>
         </div>
       ) : (
-        <ul className="flex flex-col divide-y divide-line">
+        <ul className="flex flex-col divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-x-12 lg:divide-y-0">
           {savedActivities.map((activity) => {
             const titleId = rowTitleId(activity.id);
             return (
-              <li key={activity.id} className="py-8 first:pt-0">
+              <li
+                key={activity.id}
+                className="py-8 first:pt-0 lg:border-t lg:border-line lg:py-6 lg:first:pt-6"
+              >
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-4"
+                  className="flex flex-col gap-4 lg:h-full lg:gap-3"
                 >
                   <div className="flex flex-wrap items-center gap-4 text-sm">
                     <span
@@ -137,14 +143,14 @@ export function SavedScreen() {
                   <h2
                     id={titleId}
                     tabIndex={-1}
-                    className={`text-2xl font-bold tracking-tight text-ink ${focusTargetClasses}`}
+                    className={`text-2xl font-bold tracking-tight text-ink lg:text-xl ${focusTargetClasses}`}
                   >
                     {activity.title}
                   </h2>
                   <p className="text-base leading-relaxed text-muted">
                     {activity.description}
                   </p>
-                  <div className="flex flex-wrap gap-4 pt-2">
+                  <div className="flex flex-wrap gap-4 pt-2 lg:mt-auto lg:gap-3">
                     <button
                       type="button"
                       onClick={() => setActiveActivity(activity)}

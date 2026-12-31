@@ -104,16 +104,19 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-lift backdrop-blur-md sm:p-8"
+        className="flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-lift backdrop-blur-md sm:p-8 lg:max-w-lg lg:p-6"
       >
-        <h2 id={titleId} className="text-2xl font-bold tracking-tight text-ink">
+        <h2
+          id={titleId}
+          className="text-2xl font-bold tracking-tight text-ink lg:text-xl"
+        >
           {title}
         </h2>
         <p id={descriptionId} className="text-base leading-relaxed text-muted">
           {description}
         </p>
         {children}
-        <div className="flex flex-wrap justify-end gap-4 pt-4">
+        <div className="flex flex-wrap justify-end gap-4 pt-4 lg:gap-3 lg:pt-2">
           <button
             ref={cancelRef}
             type="button"

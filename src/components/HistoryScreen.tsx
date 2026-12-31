@@ -53,8 +53,12 @@ export function HistoryScreen() {
   }, [clearHistory]);
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-8`}>
-      <header className="flex flex-col gap-4">
+    <main
+      {...mainProps}
+      // From `lg` up the list has a column of its own, beside the page's title.
+      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6`}
+    >
+      <header className="flex flex-col gap-4 lg:gap-2">
         <div className="flex items-center justify-between gap-4">
           <h1 className={pageTitleClasses}>History</h1>
           {/* From `sm` up there is a gear in the header. */}
@@ -72,7 +76,7 @@ export function HistoryScreen() {
       </header>
 
       {entries.length === 0 ? (
-        <div className="flex flex-col items-start gap-4">
+        <div className="flex flex-col items-start gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-2">
           <ClockIcon className="h-6 w-6 text-primary" />
           <p className="text-base leading-relaxed text-muted">
             Nothing here yet. Finish an activity or a game and it will show up
@@ -85,8 +89,8 @@ export function HistoryScreen() {
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm font-medium text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-4 lg:flex-col lg:items-start">
+            <p className="text-sm font-medium text-muted lg:text-base">
               {entries.length}{" "}
               {entries.length === 1
                 ? "activity completed"
@@ -102,7 +106,7 @@ export function HistoryScreen() {
             </button>
           </div>
 
-          <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-2">
             {groups.map((group) => (
               <section
                 key={group.dayKey}

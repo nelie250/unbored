@@ -30,7 +30,7 @@ function isCurrentPath(pathname: string, href: string): boolean {
 }
 
 const baseLinkClasses =
-  "relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs whitespace-nowrap font-semibold sm:inline-flex sm:h-12 sm:flex-none sm:flex-row sm:text-sm sm:font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none sm:focus-visible:ring-offset-2 sm:focus-visible:ring-offset-canvas motion-reduce:transition-none";
+  "relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs whitespace-nowrap font-semibold sm:inline-flex sm:h-12 sm:flex-none sm:flex-row sm:text-sm sm:font-medium lg:text-base transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none sm:focus-visible:ring-offset-2 sm:focus-visible:ring-offset-canvas motion-reduce:transition-none";
 
 /**
  * Main navigation on every page: a row at the top, or on phones a tab bar fixed
@@ -38,20 +38,16 @@ const baseLinkClasses =
  */
 export function SiteNav() {
   const pathname = usePathname();
-  // Only the page and its footer get wider; the header is the same everywhere.
-  const wide = ["/play", "/daily"].some((href) =>
-    isCurrentPath(pathname, href),
-  );
 
   return (
     <header
       // Lets globals.css hide the background and footer on Unwind only.
       data-unwind={isCurrentPath(pathname, "/unwind") ? "" : undefined}
-      // Lets globals.css widen the footer with the page.
-      data-wide={wide ? "" : undefined}
+      // Lets globals.css keep the footer as narrow as the page there.
+      data-narrow={isCurrentPath(pathname, "/settings") ? "" : undefined}
       className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-(--below-tabs) sm:sticky sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b sm:bg-canvas/80 sm:pb-0 sm:backdrop-blur-md"
     >
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-1 sm:px-6 sm:py-2">
+      <div className="mx-auto flex w-full max-w-280 items-center justify-between gap-3 px-1 sm:px-6 sm:py-2">
         <span
           aria-hidden="true"
           className="hidden w-fit items-center gap-2 text-base font-bold tracking-tight text-ink sm:flex"

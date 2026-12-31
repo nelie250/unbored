@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 
 import { DataControls } from "@/components/DataControls";
+import { CheckIcon } from "@/components/Icons";
 import { SettingsDone } from "@/components/SettingsDone";
+import { SettingsRow, SettingsSection } from "@/components/SettingsSection";
 import { Segment, segmentBarClasses } from "@/components/games/Segment";
 import { ToggleBox } from "@/components/games/ToggleBox";
 import {
@@ -31,80 +33,110 @@ export function SettingsScreen() {
   const soundHintId = useId();
 
   return (
-    // Compact on phones, so that every setting is on the screen at once.
+    // On phones a compact list, so that every setting is on the screen at once.
+    // From `sm` up each group is a card, with a control at the end of each row.
     <main
       {...mainProps}
-      className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 py-4 outline-none sm:gap-8 sm:px-6 sm:py-12"
+      className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 py-4 outline-none sm:max-w-180 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-12"
     >
       <h1 className={pageTitleClasses}>Settings</h1>
       <SettingsDone />
 
-      <SettingsSection title="Theme" titleId={themeId}>
-        <div
-          role="group"
-          aria-labelledby={themeId}
-          className={`${segmentBarClasses} p-1`}
+      <SettingsSection title="Appearance" phoneTitle="Theme">
+        <SettingsRow
+          title="Theme"
+          titleId={themeId}
+          description="How Unbored looks."
         >
-          {THEMES.map((theme) => (
-            <Segment
-              key={theme}
-              pressed={theme === settings.theme}
-              onPress={() => change({ theme })}
-            >
-              {THEME_LABELS[theme]}
-            </Segment>
-          ))}
-        </div>
+          <div
+            role="group"
+            aria-labelledby={themeId}
+            className={`${segmentBarClasses} p-1 sm:w-84 sm:grid-cols-[1fr_1fr_2fr] sm:rounded-xl`}
+          >
+            {THEMES.map((theme) => (
+              <Segment
+                key={theme}
+                size="compact"
+                pressed={theme === settings.theme}
+                onPress={() => change({ theme })}
+              >
+                {THEME_LABELS[theme]}
+              </Segment>
+            ))}
+          </div>
+        </SettingsRow>
       </SettingsSection>
 
       <SettingsSection title="Sound">
-        <button
-          type="button"
-          aria-pressed={settings.unwindSound}
-          aria-describedby={soundHintId}
-          onClick={() => change({ unwindSound: !settings.unwindSound })}
-          className={`${secondaryButtonClasses} w-fit`}
+        <SettingsRow
+          title="Play sound on Unwind"
+          description="You can still turn it on or off there. Games have no sound."
+          descriptionId={soundHintId}
+          showsDescriptionOnPhones
         >
-          <ToggleBox on={settings.unwindSound} />
-          Play sound on Unwind
-        </button>
-        <p id={soundHintId} className="text-sm text-muted">
-          You can still turn it on or off there. Games have no sound.
-        </p>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.unwindSound}
+            aria-label="Play sound on Unwind"
+            aria-describedby={soundHintId}
+            onClick={() => change({ unwindSound: !settings.unwindSound })}
+            className={`${secondaryButtonClasses} ${switchClasses} w-fit`}
+          >
+            <span className="contents sm:hidden">
+              <ToggleBox on={settings.unwindSound} />
+              Play sound on Unwind
+            </span>
+            <SwitchTrack on={settings.unwindSound} />
+          </button>
+        </SettingsRow>
       </SettingsSection>
 
-      <SettingsSection title="Your data">
-        <DataControls />
-      </SettingsSection>
+      <DataControls />
 
       <SettingsSection title="About">
-        <p className="text-base text-ink">
-          <span className="whitespace-nowrap">
+        <p className="text-base text-ink sm:pb-2">
+          <span className="whitespace-nowrap sm:block sm:font-semibold">
             Version {process.env.APP_VERSION ?? "dev"}
           </span>
-          . Everything stays on this device.
+          <span className="sm:hidden">. </span>
+          <span className="sm:text-muted">
+            Everything stays on this device.
+          </span>
         </p>
-        <a href={SOURCE_URL} className={linkClasses}>
-          See the source code on GitHub
-        </a>
+        <div className="sm:flex sm:items-center sm:justify-between sm:gap-6 sm:border-t sm:border-line sm:pt-2">
+          <p className="hidden text-base font-semibold text-ink sm:block">
+            Source code
+          </p>
+          <a href={SOURCE_URL} className={linkClasses}>
+            See the source code on GitHub
+          </a>
+        </div>
       </SettingsSection>
     </main>
   );
 }
 
-interface SettingsSectionProps {
-  title: string;
-  titleId?: string;
-  children: ReactNode;
-}
+/** From `sm` up the button is only the switch itself, without a pill. */
+const switchClasses =
+  "sm:min-h-11 sm:rounded-full sm:border-0 sm:bg-transparent sm:p-0 lg:rounded-full! lg:p-0! sm:hover:translate-y-0 sm:hover:bg-transparent";
 
-function SettingsSection({ title, titleId, children }: SettingsSectionProps) {
+/** On or off shows in the thumb's place and its check, not only in the fill. */
+function SwitchTrack({ on }: { on: boolean }) {
   return (
-    <section className="flex flex-col gap-2 border-t border-line pt-3 sm:gap-3 sm:pt-6">
-      <h2 id={titleId} className="text-lg font-bold tracking-tight text-ink">
-        {title}
-      </h2>
-      {children}
-    </section>
+    <span
+      aria-hidden="true"
+      className={`hidden h-7 w-12 items-center rounded-full border-2 p-0.5 sm:flex ${
+        on ? "border-primary bg-primary" : "border-muted bg-chip"
+      }`}
+    >
+      <span
+        className={`flex h-5 w-5 items-center justify-center rounded-full transition-transform duration-150 motion-reduce:transition-none ${
+          on ? "translate-x-5 bg-on-accent text-primary" : "bg-muted"
+        }`}
+      >
+        {on ? <CheckIcon strokeWidth={4} className="h-3 w-3" /> : null}
+      </span>
+    </span>
   );
 }

@@ -7,9 +7,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
-import { usePathname } from "next/navigation";
 
-import { CategoryArt } from "@/components/CategoryArt";
 import {
   REDUCED_MOTION_QUERY,
   usePrefersReducedMotion,
@@ -20,42 +18,8 @@ import {
   rippleColorFor,
   type Ripple,
 } from "@/lib/effects";
-import type { Category } from "@/types/activity";
 
 const BLOBS = ["aurora-blob--start", "aurora-blob--end"] as const;
-
-interface Sticker {
-  category: Category;
-  className: string;
-  delay: string;
-}
-
-/**
- * Side illustrations for Home. They are placed from the middle of the page: its
- * column reaches 21rem to each side, so from 24rem on they can never touch it.
- */
-const STICKERS: Sticker[] = [
-  {
-    category: "explore",
-    className: "top-[18%] right-[calc(50%+29rem)]",
-    delay: "0s",
-  },
-  {
-    category: "relax",
-    className: "top-[56%] right-[calc(50%+25rem)]",
-    delay: "-4s",
-  },
-  {
-    category: "move",
-    className: "top-[26%] left-[calc(50%+25rem)]",
-    delay: "-7s",
-  },
-  {
-    category: "connect",
-    className: "top-[62%] left-[calc(50%+29rem)]",
-    delay: "-2s",
-  },
-];
 
 function subscribeVisibility(onChange: () => void): () => void {
   document.addEventListener("visibilitychange", onChange);
@@ -71,9 +35,8 @@ function getServerHiddenSnapshot(): boolean {
 }
 
 /**
- * Decorative scene: two big slow circles, flat hills, floating category
- * stickers beside Home on wide screens and very subtle inline-SVG grain. Clicking or
- * tapping anywhere spawns thin, faint 3-ring ripples in the two glow colours.
+ * Decorative scene: two big slow circles, flat hills and very subtle
+ * inline-SVG grain. Clicking or tapping anywhere spawns thin, faint 3-ring ripples in the two glow colours.
  *
  * - Purely decorative: `pointer-events-none`, hidden from assistive tech.
  * - Caps concurrent ripples and clears their timers on unmount.
@@ -82,7 +45,6 @@ function getServerHiddenSnapshot(): boolean {
  */
 export function AmbientBackground() {
   const reducedMotion = usePrefersReducedMotion();
-  const isHome = usePathname() === "/";
   const hidden = useSyncExternalStore(
     subscribeVisibility,
     getHiddenSnapshot,
@@ -183,16 +145,6 @@ export function AmbientBackground() {
           d="M0 230c260-90 470-30 720 20s480 10 720-70v140H0Z"
         />
       </svg>
-      {(isHome ? STICKERS : []).map((sticker) => (
-        <div
-          key={sticker.category}
-          data-tone={sticker.category}
-          className={`sticker hidden h-24 w-24 items-center justify-center rounded-full bg-tone xl:flex ${sticker.className}`}
-          style={{ animationDelay: sticker.delay }}
-        >
-          <CategoryArt category={sticker.category} className="h-14 w-14" />
-        </div>
-      ))}
       <div className="aurora-grain" />
 
       {!reducedMotion

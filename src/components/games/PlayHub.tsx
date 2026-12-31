@@ -28,7 +28,7 @@ export function PlayHub() {
 
       {/* No empty places: today's puzzle takes a whole row, and the 6 games
           fill the rows below it in 2 and in 3 columns. */}
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:auto-rows-fr lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:grid-rows-[auto_1fr_1fr]">
         <DailyFeature layout="hub" />
         <ul role="list" className="contents">
           {GAMES.map((game) => (
@@ -80,7 +80,10 @@ function GameText({ game }: { game: GameInfo }) {
       <h2 className="text-lg leading-6 font-bold tracking-tight text-ink">
         {game.name}
       </h2>
-      <div id={`about-${game.id}`} className="flex flex-col gap-1 text-sm">
+      <div
+        id={`about-${game.id}`}
+        className="flex flex-col gap-1 text-sm lg:text-base"
+      >
         <p className="text-muted">{game.description}</p>
         <p className="flex flex-wrap items-center gap-x-2 font-medium text-ink">
           <span className="inline-flex items-center gap-1">

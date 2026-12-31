@@ -864,54 +864,6 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
   }
 });
 
-test("stickers stay in the empty margins of Home", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const stickers = page.locator(".sticker").filter({ visible: true });
-
-  for (const width of [1280, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await expect(stickers, `${width}px`).toHaveCount(4);
-    // Each one is wholly on the screen, and wholly left or right of the page's
-    // column, so scrolling or a longer page can never bring them together.
-    const main = await page.getByRole("main").boundingBox();
-    const left = main?.x ?? 0;
-    const right = left + (main?.width ?? width);
-    for (const sticker of await stickers.all()) {
-      const box = await sticker.boundingBox();
-      const start = box?.x ?? 0;
-      const end = start + (box?.width ?? width);
-      expect(start, `${width}px`).toBeGreaterThanOrEqual(0);
-      expect(end, `${width}px`).toBeLessThanOrEqual(width);
-      expect(end <= left || start >= right, `${width}px`).toBe(true);
-    }
-
-    for (const path of [
-      "/pick",
-      "/play",
-      "/play/tile-slide",
-      "/daily",
-      "/saved",
-      "/history",
-    ]) {
-      await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(stickers, `${path} at ${width}px`).toHaveCount(0);
-    }
-  }
-
-  // Coming from Home by a link must take them away too.
-  await page.goto("/");
-  await expect(stickers).toHaveCount(4);
-  await page.getByRole("link", { name: "Play", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Play");
-  await expect(stickers).toHaveCount(0);
-
-  await page.setViewportSize({ width: 1279, height: 900 });
-  await page.goto("/");
-  await expect(stickers).toHaveCount(0);
-});
-
 test("the header stays in the same place on every page", async ({
   baseURL,
 }) => {

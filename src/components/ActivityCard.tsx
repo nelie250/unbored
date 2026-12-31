@@ -279,13 +279,13 @@ export function ActivityCard({
         </div>
         <CategoryArt
           category={activity.category}
-          className="h-14 w-14 shrink-0 sm:h-18 sm:w-18"
+          className="h-14 w-14 shrink-0 sm:h-18 sm:w-18 lg:h-14 lg:w-14"
         />
       </div>
       <h2
         ref={titleRef}
         tabIndex={-1}
-        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl ${focusTargetClasses}`}
+        className={`text-3xl leading-tight font-extrabold tracking-tight text-ink sm:text-4xl lg:text-2xl ${focusTargetClasses}`}
       >
         {activity.title}
       </h2>

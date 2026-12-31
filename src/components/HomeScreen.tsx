@@ -39,10 +39,14 @@ export function HomeScreen() {
   }
 
   return (
-    <main {...mainProps} className={`${containerClasses} gap-8`}>
-      <header className="flex flex-col gap-6">
+    <main
+      {...mainProps}
+      // From `lg` up: what to do on the left, cards on the right.
+      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6 lg:pt-16`}
+    >
+      <header className="flex flex-col gap-6 lg:row-span-2 lg:pt-10">
         <div className="flex flex-col gap-4">
-          <h1 className="text-6xl font-extrabold tracking-tighter text-ink sm:text-8xl">
+          <h1 className="text-6xl font-extrabold tracking-tighter text-ink sm:text-8xl lg:text-5xl">
             <span className="sr-only">Unbored</span>
             {/* The "o" is bored until there is something to do. */}
             <span aria-hidden="true" className="inline-flex items-baseline">
@@ -55,7 +59,7 @@ export function HomeScreen() {
               red
             </span>
           </h1>
-          <p className="text-xl text-muted sm:text-2xl">
+          <p className="text-xl text-muted sm:text-2xl lg:text-lg">
             Stop scrolling, start something.
           </p>
         </div>
@@ -72,11 +76,11 @@ export function HomeScreen() {
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="flex flex-col gap-4 sm:flex-row lg:grid lg:w-fit lg:grid-cols-2 lg:gap-3">
           <button
             type="button"
             onClick={handleSurprise}
-            className={`${primaryActionClasses} w-full sm:w-auto`}
+            className={`${primaryActionClasses} w-full sm:w-auto lg:col-span-2`}
           >
             <SparklesIcon className="h-4 w-4" />
             Surprise me
@@ -101,7 +105,7 @@ export function HomeScreen() {
       <section
         aria-label="Suggested activity"
         aria-live="polite"
-        className="flex flex-col gap-4"
+        className={`flex flex-col gap-4 lg:col-start-2 lg:gap-0 ${result ? "lg:row-start-1" : "lg:row-start-2"}`}
       >
         {result ? (
           <ActivityCard
@@ -120,7 +124,13 @@ export function HomeScreen() {
         )}
       </section>
 
-      <DailyFeature layout="home" />
+      {/* On top until there is an activity, which then takes that place. The
+          cards it is above have nothing to focus, so the order still holds. */}
+      <div
+        className={`lg:col-start-2 ${result ? "lg:row-start-2" : "lg:row-start-1"}`}
+      >
+        <DailyFeature layout="home" />
+      </div>
     </main>
   );
 }
