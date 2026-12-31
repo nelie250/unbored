@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   dayKeyFromNumber,
   dayNumberFromKey,
+  formatDayWithWeekday,
   formatLongDay,
   formatShortDay,
   localDayNumber,
@@ -66,4 +67,9 @@ describe("weekdays and keys", () => {
     expect(formatLongDay("2026-12-31")).toBe("Thursday, 31 December");
     expect(formatLongDay("soon")).toBe("soon");
   });
+});
+
+it("names the day in short", () => {
+  expect(formatDayWithWeekday("2026-12-31")).toBe("Thu 31 Dec");
+  expect(formatDayWithWeekday("soon")).toBe("soon");
 });

@@ -108,6 +108,7 @@ test("Help me pick: the suggestion fits the answers, and can be saved", async ({
 
 test("keyboard only: skip the navigation and start an activity", async ({
   page,
+  isMobile,
 }) => {
   await nextActivity(page, (item) => item.play === undefined);
   await page.goto("/");
@@ -118,6 +119,13 @@ test("keyboard only: skip the navigation and start an activity", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
+  if (isMobile) {
+    // The gear is at the top of the page there.
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Settings" }),
+    ).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Surprise me" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -143,7 +151,7 @@ test("works offline after one visit", async ({ page, context }) => {
   await context.setOffline(true);
 
   for (const [path, heading] of [
-    ["/pick", "Order something to do."],
+    ["/pick", /Order something to do\.$/],
     ["/saved", "Saved"],
     ["/history", "History"],
     ["/unwind", "Unwind"],
@@ -155,7 +163,7 @@ test("works offline after one visit", async ({ page, context }) => {
     ["/play/mini-sudoku", "Mini Sudoku"],
     ["/play/goodnight-windows", "Goodnight Windows"],
     ["/never-seen", "You're offline"],
-  ]) {
+  ] as [string, string | RegExp][]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   }
@@ -838,10 +846,7 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     const daily = page.getByRole("link", { name: "Play today's puzzle" });
     await expect(daily, where).toBeInViewport({ ratio: 1 });
     const region = page.getByRole("region", { name: "Today's puzzle" });
-    await expect(
-      region.getByText(width < 640 ? "1-day puzzle streak" : /^1\sday$/),
-      where,
-    ).toBeVisible();
+    await expect(region.getByText(/^1\sday$/), where).toBeVisible();
     const cards = page.getByRole("main").getByRole("listitem");
     await expect(cards).toHaveCount(6);
 
@@ -857,7 +862,10 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
       }),
     );
     if ([360, 768, 1440].includes(width)) {
-      expect(await wholeCards(end), where).toBeGreaterThanOrEqual(4);
+      // On a phone that is all of them.
+      expect(await wholeCards(end), where).toBeGreaterThanOrEqual(
+        width < 640 ? 7 : 4,
+      );
     }
     // Every part of a box belongs to its link, and tilts with it.
     const link = cards.first().getByRole("link");
@@ -883,7 +891,7 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
       .getByRole("group", { name: "Show" })
       .boundingBox();
     boxes.push(filters ?? { x: 0, y: 0, width: 0, height: 0 });
-    const gap = width < 640 ? 12 : 20;
+    const gap = width < 640 ? 10 : 20;
     const right = Math.max(...boxes.map((box) => box.x + box.width));
     const bottom = Math.max(...boxes.map((box) => box.y + box.height));
     const grid = (right - boxes[0].x + gap) * (bottom - boxes[0].y + gap);
@@ -914,7 +922,7 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     await expect(page.getByText("Done today")).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Main" });
     const end = (await nav.boundingBox())?.y ?? 0;
-    expect(await wholeCards(end)).toBeGreaterThanOrEqual(4);
+    expect(await wholeCards(end)).toBe(7);
   }
 });
 
@@ -1108,7 +1116,10 @@ test("numbers and their words stay on one line", async ({ page }) => {
   expect(broken).toEqual([]);
 });
 
-test("Home and Play show today's puzzle on the same card", async ({ page }) => {
+test("Home and Play show today's puzzle on the same card", async ({
+  page,
+  isMobile,
+}) => {
   await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/", "/play"]) {
@@ -1117,7 +1128,10 @@ test("Home and Play show today's puzzle on the same card", async ({ page }) => {
     await expect(card.getByText("Goodnight Windows"), path).toBeVisible();
     await expect(card, path).toContainText("Medium");
     await expect(card, path).toContainText("31 Dec");
-    await expect(card.locator("svg").first(), path).toBeVisible();
+    // The ticket on Play has no room for the picture on a phone.
+    if (path === "/" || !isMobile) {
+      await expect(card.locator("svg").first(), path).toBeVisible();
+    }
     await expect(card.getByRole("link"), path).toHaveText(
       "Play today's puzzle",
     );
@@ -1137,9 +1151,9 @@ test("questions scroll under a solid strip behind Pick for me", async ({
     const button = page.getByRole("button", { name: "Pick for me" });
     await expect(button).toBeInViewport({ ratio: 1 });
 
-    // Beside and under the button's round ends there is only the strip.
+    // Beside and under the order there is only the strip.
     const strip = await button.evaluate((element) => {
-      const parent = element.parentElement!;
+      const parent = element.closest("[data-strip]")!;
       const { left, right, top, bottom } = parent.getBoundingClientRect();
       const nav = document.querySelector("header")!.getBoundingClientRect();
       return {
@@ -1158,14 +1172,92 @@ test("questions scroll under a solid strip behind Pick for me", async ({
     expect(strip).toMatchObject({ wide: true, solid: true, onTop: true });
     expect(strip.gap).toBeLessThanOrEqual(1);
 
-    // At the end, the last question is well clear of the strip.
+    // At the end, the strip covers no part of the last question.
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
     );
     const last = page.getByRole("group", { name: "What is your budget?" });
     await expect(last).toBeInViewport({ ratio: 1 });
     const question = await last.boundingBox();
-    const parent = await button.locator("..").boundingBox();
-    expect(question!.y + question!.height).toBeLessThanOrEqual(parent!.y - 24);
+    const parent = await page.locator("[data-strip]").boundingBox();
+    expect(question!.y + question!.height).toBeLessThanOrEqual(parent!.y);
+  }
+});
+
+test("everything on Home, Play and Pick is above the tab bar on a phone", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "only for phones");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.setViewportSize({ width: 360, height: 740 });
+
+  // Something to pick up, and a streak in both places.
+  await page.goto("/play/mini-sudoku");
+  await page.getByRole("button", { name: "Hint", exact: true }).click();
+  await page.evaluate(() => {
+    const play = {
+      game: "miniSudoku",
+      level: "4-easy",
+      result: { hints: 0, timeMs: 60_000 },
+    };
+    const entry = (day: number) => ({
+      id: `day-${day}`,
+      activityId: "learn-a-folk-dance",
+      completedAt: new Date(2026, 11, day, 9).toISOString(),
+      minutesSpent: 15,
+      finishedEarly: false,
+    });
+    localStorage.setItem(
+      "unbored:v1:daily",
+      JSON.stringify({ completed: { "2026-12-29": play, "2026-12-30": play } }),
+    );
+    localStorage.setItem(
+      "unbored:v1:history",
+      JSON.stringify([entry(29), entry(30), entry(31)]),
+    );
+    localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');
+  });
+
+  for (const height of [740, 844]) {
+    await page.setViewportSize({ width: height === 740 ? 360 : 390, height });
+    for (const [path, last] of [
+      ["/", page.getByRole("region", { name: "Streak card" })],
+      ["/play", page.getByRole("listitem").last()],
+      ["/pick", page.getByRole("button", { name: "Pick for me" })],
+    ] as const) {
+      await page.goto(path);
+      const where = `${path} at ${height}px`;
+      await expect(last, where).toBeVisible();
+      if (path === "/") {
+        await expect(page.getByText(/^\d+% · /), where).toBeVisible();
+      }
+      const { bottom, nav } = await page.evaluate(() => {
+        const parts = document.querySelectorAll(
+          "main section, main fieldset, main li, main button, main a",
+        );
+        return {
+          bottom: Math.max(
+            ...[...parts]
+              .filter((part) => part.checkVisibility())
+              .map((part) => part.getBoundingClientRect())
+              // The place for an activity on Pick is empty at first.
+              .filter((box) => box.height > 0)
+              .map((box) => box.bottom),
+          ),
+          nav: document
+            .querySelector("header.site-nav")!
+            .getBoundingClientRect().top,
+        };
+      });
+      expect(bottom, where).toBeLessThanOrEqual(nav);
+      if (path === "/pick") {
+        const budget = page.getByRole("group", { name: /budget/ });
+        const strip = await page.locator("[data-strip]").boundingBox();
+        const box = await budget.boundingBox();
+        expect(box!.y + box!.height, where).toBeLessThanOrEqual(strip!.y);
+      }
+    }
   }
 });

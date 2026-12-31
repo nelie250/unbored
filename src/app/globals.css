@@ -23,6 +23,9 @@
 /* Phones as short as 375 by 667, where games need every bit of height. */
 @custom-variant short (@media (width < 40rem) and (height < 44rem));
 
+/* Phones with height to spare, such as 390 by 844. */
+@custom-variant tall (@media (width < 40rem) and (height >= 50rem));
+
 /* The sidebar while the mouse or the keyboard is on it, when it shows its words. */
 @custom-variant unfolded {
   @media (width >= 64rem) {
@@ -96,6 +99,8 @@
   --shadow-press: 0 10px 0 var(--outline);
   --shadow-pressed: 0 4px 0 var(--outline);
   --shadow-hard-sm: 3px 3px 0 var(--outline);
+  /* A box in the colour of the game, on phones. */
+  --shadow-tone: 5px 5px 0 var(--tone), 5px 5px 0 2px var(--outline);
 }
 
 /* Light: a paper page, white cards and ink outlines. */

@@ -31,17 +31,23 @@ export function StampCard() {
   return (
     <section
       aria-labelledby={titleId}
-      className={`${panelClasses} flex flex-col justify-between gap-3 p-5`}
+      className={`${panelClasses} grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-[20px] px-3 py-2.5 sm:flex sm:flex-col sm:items-stretch sm:justify-between sm:gap-3 sm:rounded-3xl sm:p-5`}
     >
-      <h2 id={titleId} className={sectionTitleClasses}>
+      <h2
+        id={titleId}
+        className={`${sectionTitleClasses} max-sm:text-base max-sm:leading-5`}
+      >
         Streak card
       </h2>
-      <ul role="list" className="grid min-h-14 grid-cols-7">
+      <ul
+        role="list"
+        className="col-start-2 row-span-2 row-start-1 flex min-h-6 gap-0.5 sm:grid sm:min-h-14 sm:grid-cols-7 sm:gap-0 tall:gap-1"
+      >
         {days.map(({ dayKey, name, done, when }, index) => (
           <li key={dayKey} className="flex flex-col items-center gap-1.5">
             <span
               aria-hidden="true"
-              className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${
+              className={`flex h-6 w-6 items-center justify-center rounded-full border-2 sm:h-8 sm:w-8 sm:shrink-0 ${
                 done
                   ? `border-outline text-on-action ${TILTS[index]} ${index % 2 === 0 ? "bg-action" : "bg-stamp"}`
                   : when === "future"
@@ -49,11 +55,16 @@ export function StampCard() {
                     : "border-muted"
               }`}
             >
-              {done ? <CheckIcon strokeWidth={3} className="h-4 w-4" /> : null}
+              {done ? (
+                <CheckIcon
+                  strokeWidth={3}
+                  className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                />
+              ) : null}
             </span>
             <span
               aria-hidden="true"
-              className={`font-mono text-xs font-bold uppercase ${when === "today" ? "text-ink underline decoration-2 underline-offset-4" : "text-muted"}`}
+              className={`font-mono text-xs font-bold uppercase max-sm:hidden ${when === "today" ? "text-ink underline decoration-2 underline-offset-4" : "text-muted"}`}
             >
               {name[0]}
             </span>
@@ -64,20 +75,27 @@ export function StampCard() {
           </li>
         ))}
       </ul>
-      <p className="text-base text-muted">
+      <p className="text-sm leading-5 text-muted sm:text-base sm:leading-6">
         {streak.current > 0 ? (
           <>
-            <span className="font-semibold text-ink">
+            <span className="sm:font-semibold sm:text-ink">
               {together(streak.current, streak.current === 1 ? "day" : "days")}{" "}
               in a row
             </span>
-            {" · "}
-            <span className="whitespace-nowrap">
-              {streak.doneToday} done today
+            <span className="max-sm:hidden">
+              {" · "}
+              <span className="whitespace-nowrap">
+                {streak.doneToday} done today
+              </span>
             </span>
           </>
         ) : (
-          "Finish something to start a streak."
+          <>
+            <span className="sm:hidden">None yet</span>
+            <span className="max-sm:hidden">
+              Finish something to start a streak.
+            </span>
+          </>
         )}
       </p>
     </section>

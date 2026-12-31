@@ -9,6 +9,10 @@ export const pieceFocusClasses =
 /** A piece with a number, letter or picture in the middle. */
 export const pieceClasses = `flex items-center justify-center ${pieceRadiusClasses} ${pieceFocusClasses}`;
 
+/** Hint is lavender on phones; it needs `data-tone="relax"`. */
+export const hintClasses =
+  "max-sm:border-outline max-sm:bg-tone! max-sm:text-tone-ink";
+
 /** The tray that pieces lie on. */
 export const trayClasses =
-  "border-[2.5px] border-outline bg-chip p-2 shadow-card sm:p-3";
+  "border-[2.5px] border-outline bg-chip p-2 shadow-tone sm:p-3 sm:shadow-card";

@@ -18,10 +18,13 @@ interface GameStatsProps {
   onNew: () => void;
 }
 
-const statClasses = "flex flex-col lg:flex-row lg:items-baseline lg:gap-2";
-const labelClasses = "font-mono text-xs font-bold uppercase lg:text-sm";
+/** On phones each one is a small box, and the time needs no word. */
+const statClasses =
+  "flex flex-col max-sm:h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center max-sm:rounded-xl max-sm:border-2 max-sm:border-outline max-sm:bg-surface max-sm:px-1.5 lg:flex-row lg:items-baseline lg:gap-2";
+const labelClasses =
+  "font-mono text-xs font-bold uppercase max-sm:text-badge max-sm:leading-3 lg:text-sm";
 const valueClasses =
-  "font-mono text-xl leading-6 font-bold text-ink tabular-nums lg:text-2xl";
+  "font-mono text-xl leading-6 font-bold text-ink tabular-nums max-sm:text-base max-sm:leading-5 lg:text-2xl";
 const buttonClasses = `${secondaryButtonClasses} min-h-11! min-w-11 shrink-0 cursor-pointer px-0! whitespace-nowrap max-lg:text-sm`;
 
 const QUESTIONS = {
@@ -73,13 +76,13 @@ export function GameStats({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2 sm:gap-x-3">
       <dl
         aria-live="off"
-        className="flex gap-x-3 text-sm text-muted md:gap-x-4 lg:gap-x-6 lg:text-base"
+        className="flex gap-x-1.5 text-sm text-muted sm:gap-x-3 md:gap-x-4 lg:gap-x-6 lg:text-base"
       >
         <div className={statClasses}>
-          <dt className={labelClasses}>Time</dt>
+          <dt className={`${labelClasses} max-sm:sr-only`}>Time</dt>
           <dd className={valueClasses}>{formatClock(elapsedMs)}</dd>
         </div>
         {counts.map(({ label, value }) => (
@@ -89,23 +92,27 @@ export function GameStats({
           </div>
         ))}
       </dl>
-      <div className="flex gap-2">
+      <div className="flex gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => press("restart")}
           aria-label="Restart"
           title="Restart"
-          className={buttonClasses}
+          className={`${buttonClasses} max-sm:bg-surface max-sm:px-2.5!`}
         >
-          <RestartIcon className="h-5 w-5" />
+          <RestartIcon className="h-5 w-5 max-sm:hidden" />
+          <span className="sm:hidden">Restart</span>
         </button>
         {daily ? null : (
           <button
             type="button"
             onClick={() => press("new")}
-            className={`${buttonClasses} px-3! lg:px-4!`}
+            aria-label="New puzzle"
+            className={`${buttonClasses} px-3! max-sm:border-outline max-sm:bg-action max-sm:text-on-action lg:px-4!`}
           >
-            New puzzle
+            <span>
+              New<span className="max-sm:hidden"> puzzle</span>
+            </span>
           </button>
         )}
       </div>

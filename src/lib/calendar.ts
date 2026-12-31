@@ -96,6 +96,14 @@ export function formatShortDay(dayKey: string): string {
   return monthName && day ? `${day} ${monthName.slice(0, 3)}` : dayKey;
 }
 
+/** "Thu 31 Dec" for "2026-12-31" */
+export function formatDayWithWeekday(dayKey: string): string {
+  const number = dayNumberFromKey(dayKey);
+  return number === null
+    ? dayKey
+    : `${weekdayName(number).slice(0, 3)} ${formatShortDay(dayKey)}`;
+}
+
 /** "Thursday, 31 December" for "2026-12-31" */
 export function formatLongDay(dayKey: string): string {
   const number = dayNumberFromKey(dayKey);

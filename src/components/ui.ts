@@ -47,7 +47,7 @@ const buttonSizeClasses =
 
 /** "Surprise me": a big round button that is pushed down into its shadow. */
 export const roundActionClasses =
-  "flex h-40 w-40 shrink-0 sm:h-49 sm:w-49 items-center justify-center rounded-full border-[3px] border-outline bg-action p-6 text-center font-display text-2xl leading-7 sm:text-3xl sm:leading-8 font-extrabold tracking-tight text-on-action shadow-press transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-1.5 active:shadow-pressed focus-visible:ring-3 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0";
+  "flex h-28 w-28 shrink-0 tall:h-32 tall:w-32 sm:h-49 sm:w-49 items-center justify-center rounded-full border-[3px] border-outline bg-action p-2 sm:p-6 text-center font-display text-xl leading-6 sm:text-3xl sm:leading-8 font-extrabold tracking-tight text-on-action shadow-press transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-1.5 active:shadow-pressed focus-visible:ring-3 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0";
 
 /** From `lg` up only this one is large; the others are 44px high. */
 export const primaryActionClasses = `${buttonClasses} min-h-16 border-outline bg-action px-8 font-bold text-on-action lg:min-h-14`;

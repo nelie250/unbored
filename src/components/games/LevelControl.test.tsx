@@ -10,7 +10,16 @@ const button = (name: RegExp | string) => screen.getByRole("button", { name });
 const pressed = () =>
   within(screen.getByRole("group", { name: "Level" }))
     .getAllByRole("button", { pressed: true })
-    .map((element) => element.textContent);
+    .map((element) =>
+      // Without the short name for phones, which is only for the eye.
+      [...element.childNodes]
+        .filter(
+          (node) =>
+            !(node instanceof Element && node.hasAttribute("aria-hidden")),
+        )
+        .map((node) => node.textContent)
+        .join(""),
+    );
 
 beforeEach(() => {
   localStorage.clear();

@@ -80,13 +80,13 @@ export function SudokuBoard({
           role="grid"
           aria-label={`Sudoku, ${size} by ${size}`}
           aria-describedby={describedBy}
-          className={`flex aspect-square flex-col gap-1 rounded-3xl ${trayClasses}`}
+          className={`flex aspect-square flex-col gap-1 rounded-3xl max-sm:gap-0.5 max-sm:rounded-2xl max-sm:bg-outline! max-sm:p-1! ${trayClasses}`}
         >
           {lines.map((row) => (
             <div
               key={row}
               role="row"
-              className={`flex min-h-0 flex-1 gap-1 ${row > 0 && row % boxRows === 0 ? "mt-2" : ""}`}
+              className={`flex min-h-0 flex-1 gap-1 max-sm:gap-0.5 ${row > 0 && row % boxRows === 0 ? "mt-2 max-sm:mt-1" : ""}`}
             >
               {lines.map((column) => {
                 const index = row * size + column;
@@ -99,7 +99,9 @@ export function SudokuBoard({
                     role="gridcell"
                     aria-selected={isSelected}
                     className={`min-w-0 flex-1 ${
-                      column > 0 && column % boxColumns === 0 ? "ml-2" : ""
+                      column > 0 && column % boxColumns === 0
+                        ? "ml-2 max-sm:ml-1"
+                        : ""
                     }`}
                   >
                     <button
@@ -116,15 +118,19 @@ export function SudokuBoard({
                         onSelect(index);
                       }}
                       onFocus={() => onSelect(index)}
-                      className={`relative h-full w-full cursor-pointer scroll-mt-20 border-2 border-edge text-2xl tabular-nums @md:text-4xl ${pieceClasses} ${
+                      className={`relative h-full w-full cursor-pointer scroll-mt-20 border-2 border-edge text-2xl tabular-nums max-sm:rounded-lg max-sm:border @md:text-4xl ${pieceClasses} ${
                         lockReason(game, index) === null
-                          ? "font-medium"
+                          ? "font-medium max-sm:font-bold"
                           : "font-extrabold"
                       } ${
                         isSelected
-                          ? "bg-tone text-tone-ink inset-ring-3 inset-ring-tone-ink"
-                          : `${game.start[index] === EMPTY ? "bg-surface" : "bg-canvas"} ${
-                              conflict ? "text-danger" : "text-ink"
+                          ? "bg-tone text-tone-ink inset-ring-3 inset-ring-tone-ink max-sm:bg-action max-sm:text-on-action"
+                          : `${game.start[index] === EMPTY ? "bg-surface" : "bg-canvas max-sm:bg-surface"} ${
+                              conflict
+                                ? "text-danger"
+                                : lockReason(game, index) === null
+                                  ? "text-ink max-sm:text-accent-ink"
+                                  : "text-ink"
                             }`
                       } ${conflict ? "underline decoration-wavy decoration-2 underline-offset-4" : ""}`}
                     >
@@ -148,7 +154,7 @@ export function SudokuBoard({
             neither and moves nothing. If it needs two lines, it grows up. */}
         <p
           aria-live="polite"
-          className="pointer-events-none absolute -bottom-3.5 left-1/2 w-max max-w-full -translate-x-1/2 rounded-[10px] bg-ink px-3 py-0.5 text-center text-sm leading-5 font-semibold text-canvas empty:opacity-0 sm:text-base sm:leading-6"
+          className="pointer-events-none absolute -bottom-3.5 left-1/2 w-max max-w-full -translate-x-1/2 rounded-[10px] bg-ink px-3 py-0.5 text-center text-sm leading-5 font-semibold text-canvas empty:opacity-0 max-sm:-bottom-4 max-sm:border-2 max-sm:border-outline max-sm:bg-canvas max-sm:py-0 max-sm:leading-4.5 max-sm:text-ink sm:text-base sm:leading-6"
         >
           {message}
         </p>
@@ -160,7 +166,7 @@ export function SudokuBoard({
             type="button"
             aria-label={`Write ${line + 1}`}
             onClick={() => onNumber(line + 1)}
-            className={`h-12 min-w-0 flex-1 cursor-pointer border-2 border-outline bg-primary text-2xl font-extrabold text-on-accent tabular-nums shadow-hard-sm short:h-11 ${pieceClasses}`}
+            className={`h-12 min-w-0 flex-1 cursor-pointer border-2 border-outline bg-primary text-2xl font-extrabold text-on-accent tabular-nums shadow-hard-sm max-sm:border-[2.5px] max-sm:border-edge max-sm:bg-surface max-sm:text-ink short:h-11 ${pieceClasses}`}
           >
             {line + 1}
           </button>

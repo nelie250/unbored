@@ -24,9 +24,17 @@ const ticketClasses =
 const holeClasses =
   "absolute h-5.5 w-5.5 rounded-full border-[2.5px] border-outline bg-paper";
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: string;
+  className?: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <dt className="font-mono text-xs font-bold text-muted uppercase">
         {label}
       </dt>
@@ -40,20 +48,27 @@ function Stat({ label, value }: { label: string; value: string }) {
 interface TicketLabelProps {
   titleId: string;
   day?: string;
-  /** On phones it takes the place of "Admit one", to save a line. */
-  level?: string;
+  isHub: boolean;
 }
 
-/** "Admit one · Today's puzzle · 31 Dec" */
-function TicketLabel({ titleId, day, level }: TicketLabelProps) {
+/** "Admit one · Today's puzzle · 31 Dec"; phones have room for a part of it. */
+function TicketLabel({ titleId, day, isHub }: TicketLabelProps) {
   return (
-    <div className="flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase">
-      <p className={level === undefined ? "" : "max-sm:hidden"}>Admit one ·</p>
-      <h2 id={titleId} className="font-mono">
+    <div
+      className={`flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase ${isHub ? "" : "max-sm:col-start-2 max-sm:row-start-1"}`}
+    >
+      <p className={isHub ? "" : "max-sm:hidden"}>Admit one</p>
+      <span aria-hidden="true" className="max-sm:hidden">
+        ·
+      </span>
+      <h2 id={titleId} className={`font-mono ${isHub ? "max-sm:sr-only" : ""}`}>
         Today&apos;s puzzle
       </h2>
-      {day ? <p className="whitespace-nowrap">· {day}</p> : null}
-      {level ? <p className="sm:hidden">· {level}</p> : null}
+      {day ? (
+        <p className={`whitespace-nowrap ${isHub ? "" : "max-sm:sr-only"}`}>
+          · {day}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -61,60 +76,62 @@ function TicketLabel({ titleId, day, level }: TicketLabelProps) {
 function PuzzleStreak({ days }: { days: number }) {
   return days > 0 ? (
     <span>
-      <span className="whitespace-nowrap">{days}-day</span> puzzle streak
+      <span className="whitespace-nowrap">{days}-day</span>{" "}
+      <span className="max-sm:sr-only">puzzle </span>streak
     </span>
   ) : null;
 }
 
 interface DailyActionProps {
   done: boolean;
-  /** For phones on the hub: the streak goes beside the button, to save a line. */
-  streak?: number;
+  isHub: boolean;
 }
 
-/** The button, or the result once it is done. It covers the whole card. */
-function DailyAction({ done, streak }: DailyActionProps) {
-  const isHub = streak !== undefined;
-  const note = isHub ? (
-    <p className="text-sm font-semibold text-ink empty:hidden sm:hidden">
-      <PuzzleStreak days={streak} />
-    </p>
-  ) : null;
+/**
+ * The button, or the result once it is done. It covers the whole card. On
+ * phones it is a pill: under the name on the hub, and at the end of the row on
+ * Home, where it has room for one word.
+ */
+function DailyAction({ done, isHub }: DailyActionProps) {
+  const placeClasses = isHub
+    ? ""
+    : "max-sm:col-start-3 max-sm:row-span-3 max-sm:row-start-1";
+  const pillClasses =
+    "max-sm:min-h-11 max-sm:rounded-full max-sm:px-3.5 max-sm:text-base max-sm:whitespace-nowrap";
 
   return done ? (
     <div
-      className={`flex flex-wrap items-center gap-3 ${isHub ? "max-sm:justify-between" : ""}`}
+      className={`flex flex-wrap items-center gap-x-3 sm:gap-3 ${isHub ? "" : "max-sm:contents"}`}
     >
-      <div>
-        <p
-          className={`flex items-center gap-2 text-lg font-bold text-ink ${isHub ? "sm:min-h-12" : "min-h-12"}`}
-        >
-          <CheckIcon
-            strokeWidth={3}
-            className="h-6 w-6 rounded-full bg-primary p-1 text-on-accent"
-          />
-          Done today
-        </p>
-        {note}
-      </div>
+      <p
+        className={`flex items-center gap-2 font-bold text-ink sm:min-h-12 sm:text-lg ${isHub ? "" : "max-sm:col-start-2 max-sm:row-start-3 max-sm:text-sm"}`}
+      >
+        <CheckIcon
+          strokeWidth={3}
+          className="h-5 w-5 rounded-full bg-primary p-1 text-on-accent sm:h-6 sm:w-6"
+        />
+        Done today
+      </p>
       <Link
         href="/daily"
         aria-label="See result of today's puzzle"
-        className={`${secondaryButtonClasses} static! translate-0! ${coverClasses}`}
+        className={`${secondaryButtonClasses} static! translate-0! ${coverClasses} ${pillClasses} ${placeClasses}`}
       >
         See result
       </Link>
     </div>
   ) : (
-    <div className="flex items-center gap-3">
-      {note}
-      <Link
-        href="/daily"
-        className={`${solidButtonClasses} flex-1 translate-0! ${coverClasses} ${isHub ? "whitespace-nowrap max-sm:px-4 sm:flex-none" : ""}`}
-      >
-        Play today&apos;s puzzle
-      </Link>
-    </div>
+    <Link
+      href="/daily"
+      className={`${solidButtonClasses} translate-0! ${coverClasses} ${pillClasses} ${placeClasses} ${isHub ? "w-fit" : "sm:w-full"}`}
+    >
+      <span>
+        Play{" "}
+        <span className={isHub ? "" : "max-sm:sr-only"}>
+          today&apos;s puzzle
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -141,33 +158,41 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
       <section
         aria-labelledby={titleId}
         data-tone="move"
-        className={`${ticketClasses} flex flex-col p-5`}
+        className={`${ticketClasses} grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5 sm:flex sm:flex-col sm:items-stretch sm:p-5`}
       >
-        <TicketLabel titleId={titleId} day={day} />
-        <div className="flex items-center justify-between gap-3 pt-2">
-          <p className="min-h-14 font-display text-3xl leading-7 font-extrabold tracking-tight text-ink">
+        <TicketLabel titleId={titleId} day={day} isHub={false} />
+        <div className="contents sm:flex sm:items-center sm:justify-between sm:gap-3 sm:pt-2">
+          <p className="col-start-2 row-start-2 font-display text-xl leading-5 font-extrabold tracking-tight text-ink sm:min-h-14 sm:text-3xl sm:leading-7">
             {puzzle ? gameByKey(puzzle.game).name : "A new one every day"}
           </p>
-          <div className="h-16 w-16 shrink-0">
+          <div className="col-start-1 row-span-3 row-start-1 h-14 w-14 shrink-0 sm:h-16 sm:w-16 tall:h-16 tall:w-16">
             {puzzle ? (
               <GamePreview game={puzzle.game} className="h-full w-full" />
             ) : null}
           </div>
         </div>
-        {/* The line to tear along, with half a hole punched at each end. */}
+        {/* The line to tear along, with half a hole punched at each end. On
+            phones there are only the holes. */}
         <div
           aria-hidden="true"
-          className="relative -mx-5 my-4 border-t-[2.5px] border-dashed border-outline"
+          className="absolute inset-x-0 top-1/2 sm:relative sm:top-auto sm:-mx-5 sm:my-4 sm:border-t-[2.5px] sm:border-dashed sm:border-outline"
         >
           <span className={`${holeClasses} -top-3 -left-3`} />
           <span className={`${holeClasses} -top-3 -right-3`} />
         </div>
-        <div className="flex flex-col gap-3">
-          <p className="flex min-h-6 flex-wrap justify-between gap-x-3 text-base font-semibold text-ink">
+        <div className="contents sm:flex sm:flex-col sm:gap-3">
+          <p
+            className={`col-start-2 flex min-h-5 flex-wrap gap-x-1 text-sm font-medium text-ink sm:min-h-6 sm:justify-between sm:gap-x-3 sm:text-base sm:font-semibold ${done ? "max-sm:hidden" : "row-start-3"}`}
+          >
             <span>{puzzle ? levelLabel(puzzle) : null}</span>
+            {streak > 0 ? (
+              <span aria-hidden="true" className="sm:hidden">
+                ·
+              </span>
+            ) : null}
             <PuzzleStreak days={streak} />
           </p>
-          <DailyAction done={done} />
+          <DailyAction done={done} isHub={false} />
         </div>
       </section>
     );
@@ -177,43 +202,47 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
     <section
       aria-labelledby={titleId}
       data-tone="move"
-      className={`${ticketClasses} grid sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_auto_12rem] sm:grid-rows-[1fr_auto] lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto_15rem]`}
+      className={`${ticketClasses} col-span-full grid grid-cols-[minmax(0,1fr)_auto_5.75rem] grid-rows-[1fr_auto] sm:grid-cols-[minmax(0,1fr)_auto_12rem] lg:grid-cols-[minmax(0,1fr)_auto_15rem]`}
     >
-      <div className="flex flex-col gap-1.5 px-4 pt-3 pb-3.5 sm:gap-2 sm:px-6 sm:pt-5 sm:pb-4">
-        <TicketLabel
-          titleId={titleId}
-          day={day}
-          level={puzzle ? levelLabel(puzzle) : ""}
-        />
-        <div className="flex items-center justify-between gap-3 sm:gap-6">
-          <div className="flex min-w-0 flex-col gap-2">
-            <p className="min-h-14 font-display text-3xl leading-7 font-extrabold tracking-tight text-ink sm:min-h-0 sm:text-4xl sm:leading-none lg:text-feature lg:leading-none">
+      <div className="flex flex-col gap-1 px-4 pt-2.5 sm:gap-2 sm:px-6 sm:pt-5 sm:pb-4">
+        <TicketLabel titleId={titleId} day={day} isHub />
+        <div className="flex items-center justify-between gap-6">
+          <div className="flex min-w-0 flex-col gap-0.5 sm:gap-2">
+            <p className="font-display text-xl leading-6 font-extrabold tracking-tight text-ink sm:text-4xl sm:leading-none lg:text-feature lg:leading-none">
               {puzzle ? gameByKey(puzzle.game).name : "A new one every day"}
             </p>
             <p className="hidden min-h-6 text-base text-muted sm:block">
               {puzzle ? gameByKey(puzzle.game).description : null}
             </p>
+            {/* From `sm` up the level is on the stub. */}
+            <p
+              className={`min-h-5 text-sm text-ink sm:hidden ${done ? "hidden" : ""}`}
+            >
+              {puzzle ? levelLabel(puzzle) : null}
+            </p>
           </div>
-          <div className="h-14 w-14 shrink-0 sm:h-28 sm:w-28">
+          <div className="hidden h-28 w-28 shrink-0 sm:block">
             {puzzle ? (
               <GamePreview game={puzzle.game} className="h-full w-full" />
             ) : null}
           </div>
         </div>
       </div>
-      {/* The line to tear along: across on phones, and down from `sm` up. */}
+      {/* The line to tear along. */}
       <div
         aria-hidden="true"
-        className="relative border-t-[2.5px] border-dashed border-outline sm:row-span-2 sm:border-t-0 sm:border-l-[2.5px]"
+        className="relative row-span-2 border-l-[2.5px] border-dashed border-outline"
       >
         <span className={`${holeClasses} -top-3 -left-3`} />
-        <span
-          className={`${holeClasses} -top-3 -right-3 sm:top-auto sm:right-auto sm:-bottom-3 sm:-left-3`}
-        />
+        <span className={`${holeClasses} -bottom-3 -left-3`} />
       </div>
-      <div className="hidden sm:row-span-2 sm:flex sm:flex-col sm:justify-center sm:p-6">
-        <dl className="flex flex-col gap-3">
-          <Stat label="Level" value={puzzle ? levelLabel(puzzle) : "–"} />
+      <div className="row-span-2 flex flex-col justify-center px-1.5 sm:p-6">
+        <dl className="flex flex-col gap-3 max-sm:text-center">
+          <Stat
+            label="Level"
+            value={puzzle ? levelLabel(puzzle) : "–"}
+            className="max-sm:hidden"
+          />
           <Stat
             label="Your streak"
             value={
@@ -223,6 +252,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
             }
           />
           <Stat
+            className="max-sm:hidden"
             label="Your time today"
             value={
               play
@@ -234,8 +264,8 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
           />
         </dl>
       </div>
-      <div className="px-4 pt-3 pb-4 sm:col-start-1 sm:row-start-2 sm:px-6 sm:pt-0 sm:pb-6">
-        <DailyAction done={done} streak={streak} />
+      <div className="col-start-1 row-start-2 px-4 pt-2 pb-2.5 sm:px-6 sm:pt-0 sm:pb-6 tall:pb-3.5">
+        <DailyAction done={done} isHub />
       </div>
     </section>
   );

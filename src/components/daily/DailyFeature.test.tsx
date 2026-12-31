@@ -54,8 +54,9 @@ it.each(LAYOUTS)(
     render(<DailyFeature layout={layout} />);
 
     expect(screen.getByText("Done today")).toBeInTheDocument();
-    expect(screen.getByText("1-day").parentElement).toHaveTextContent(
-      "1-day puzzle streak",
+    const card = screen.getByRole("region", { name: "Today's puzzle" });
+    expect(card).toHaveTextContent(
+      layout === "hub" ? /Your streak1\sday/ : /1-day puzzle streak/,
     );
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(1);

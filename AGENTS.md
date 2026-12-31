@@ -128,12 +128,23 @@ Do not add any other dependency without asking the developer first.
     progress they become a checklist; ticking them all outlines `I did it` but
     never finishes the activity. Outside and safety tips show before accepting;
     other tips wait for the in-progress view.
+  - Phones (below `sm`) follow a mockup of their own. On Home, Play and Pick everything
+    is above the tab bar at 360x740 (`e2e/smoke.spec.ts`); `tall:` is for phones with
+    height to spare. The current tab has its page's tone.
+    - Home: the logo with a gear for Settings, the day with the boredom meter in words,
+      `Surprise me` beside the deck with the links under it, the ticket as one row,
+      `PickUp` as a row to swipe with a bar for games that have `progress`, and the
+      streak card. An activity goes under the links.
+    - Pick: the title is "Help me pick". Feelings are white tiles with 40px faces, and
+      the other answers pills in 3 columns. The order and `Pick for me` are pinned.
+    - Games: the name is a label at the right, the numbers are small boxes, `Restart` and
+      `New` are words, and "6 by 6" is written 6×6 (read out in full).
   - Pick numbers its questions. Each is a solid tone panel (`.tone-card`) with radio
     chips; from `lg` up it is a plain panel (`.tone-below-lg`). `Any` comes first and is
     selected by default. A selected chip is sun, bold and tilted, with a check, and
     choosing it moves nothing. It is styled with `:checked`, so it never depends on
-    JavaScript. On mobile, `Pick for me` is a sticky full-width button on a solid canvas
-    strip, which does not cover the last question at the end of the page.
+    JavaScript. On mobile, `Pick for me` is beside the order on a sticky card, on a solid canvas
+    strip that does not cover the last question at the end of the page.
   - Desktop, from `lg` (1024px) up, is a design of its own, never the phone
     layout stretched. Phones do not change with it.
     - Containers are at most 1120px wide (`max-w-280`); Settings is 720px. Use real
@@ -206,7 +217,7 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
 
 `/settings` is a gear in the header from `sm` up, and at the end of the sidebar.
 On phones the tab bar stays at 5
-items, and History links to it. All its controls fit a 360x740 screen above the tabs.
+items, and Home and History link to it. All its controls fit a 360x740 screen above the tabs.
 
 - From `sm` up each group is a card and each setting a `SettingsRow`: title and
   description on the left, control on the right. Something that is on or off is a
@@ -299,10 +310,10 @@ interface Activity {
 `GameTable`, `GameFinish`, `useFirstGame` and `useGameSession` (clock, best results
 and finish).
 
-- On the hub each game is a box (a row on phones), covered by a single link, with a small
-  drawing of the game from `GamePreview`. The grid has 1, 2 (`sm`) or 3 (`lg`)
+- On the hub each game is a box, covered by a single link, with a small
+  drawing of the game from `GamePreview`. The grid has 2 or, from `lg`, 3
   columns and no empty places when it shows all games. Today's puzzle is a feature
-  card that fills the first row; with it and the filters, at least 3 games fit on a
+  card that fills the first row; with it and the filters, all 6 games fit on a
   360x740 screen.
 - The filters are in `src/lib/games/filters.ts` and find a game by its `kinds` and
   `minutes` in the catalog. `Under 5 min` goes by the longest usual time. They are

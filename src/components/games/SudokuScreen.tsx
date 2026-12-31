@@ -9,6 +9,7 @@ import {
   GameTable,
 } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
+import { hintClasses } from "@/components/games/pieces";
 import { LevelControl } from "@/components/games/LevelControl";
 import { SudokuBoard } from "@/components/games/SudokuBoard";
 import { ToggleBox } from "@/components/games/ToggleBox";
@@ -34,7 +35,7 @@ import {
 import type { SudokuLevel } from "@/types/games";
 
 /** Narrower on phones, where all three buttons share one row. */
-const controlClasses = `${secondaryButtonClasses} whitespace-nowrap max-sm:flex-auto max-sm:px-3 max-sm:text-sm short:min-h-11`;
+const controlClasses = `${secondaryButtonClasses} whitespace-nowrap max-sm:flex-auto max-sm:bg-surface max-sm:px-3 max-sm:text-sm short:min-h-11`;
 
 const NO_CONFLICTS: ReadonlySet<number> = new Set();
 
@@ -208,7 +209,12 @@ export function SudokuScreen() {
               >
                 Clear cell
               </button>
-              <button type="button" onClick={hint} className={controlClasses}>
+              <button
+                type="button"
+                data-tone="relax"
+                onClick={hint}
+                className={`${controlClasses} ${hintClasses}`}
+              >
                 Hint
               </button>
               <button

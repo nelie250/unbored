@@ -5,6 +5,7 @@ import { GameHeader } from "@/components/games/GameHeader";
 import { trayClasses } from "@/components/games/pieces";
 import { gameContainerClasses, mainProps } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
+import { GAMES, gameByKey } from "@/lib/games/catalog";
 import { formatResult } from "@/lib/games/records";
 import type { GameResult } from "@/types/games";
 
@@ -42,6 +43,12 @@ export function GameLayout({
   return (
     <main
       {...mainProps}
+      // For the hard shadow of the board on phones.
+      data-tone={
+        daily
+          ? gameByKey(daily.game).tone
+          : GAMES.find(({ name }) => name === title)?.tone
+      }
       className={`${gameContainerClasses} ${daily ? boardTopClasses.daily : boardTopClasses.game}`}
     >
       <GameHeader title={title}>{stats}</GameHeader>

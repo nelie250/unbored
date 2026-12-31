@@ -60,8 +60,13 @@ export function PlayHub() {
 
   return (
     <main {...mainProps} className={wideContainerClasses}>
-      <header className="flex flex-col gap-3">
-        <h1 className={pageTitleClasses}>
+      <header className="flex flex-col gap-1 sm:gap-3">
+        <p className="font-mono text-xs font-bold tracking-wider text-muted uppercase sm:hidden">
+          The arcade · No ads
+        </p>
+        <h1
+          className={`${pageTitleClasses} max-sm:text-3xl tall:text-[2.125rem]`}
+        >
           Pick a game, <Highlight tone="relax">any game.</Highlight>
         </h1>
         {/* On a phone the games need the room. */}
@@ -72,12 +77,12 @@ export function PlayHub() {
 
       {/* No empty places: today's puzzle takes a whole row, and the 6 games
           fill the rows below it in 2 and in 3 columns. */}
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-5 lg:grid-cols-3 lg:gap-6">
         <DailyFeature layout="hub" />
         {/* On touch phones the chips are one row to swipe, so that the games
             keep their room. The space around them is for the check, the shadow
             and the focus ring, which the row would cut off. */}
-        <fieldset ref={filtersRef} className="min-w-0 sm:col-span-full sm:pt-1">
+        <fieldset ref={filtersRef} className="col-span-full min-w-0 sm:pt-1">
           <legend className="sr-only">Show</legend>
           <div className="flex flex-wrap gap-x-2 gap-y-2.5 swipe:-mx-4 swipe:-my-2.5 swipe:[scrollbar-width:none] swipe:flex-nowrap swipe:overflow-x-auto swipe:px-4 swipe:py-2.5">
             {GAME_FILTERS.map(({ id, label }) => (
@@ -99,14 +104,14 @@ export function PlayHub() {
         </p>
         {shown.length === 0 ? (
           <p
-            className={`${panelClasses} p-5 text-base leading-relaxed text-muted sm:col-span-full sm:p-6`}
+            className={`${panelClasses} col-span-full p-5 text-base leading-relaxed text-muted sm:p-6`}
           >
             No favourites yet. Press the heart on a game to add it.
           </p>
         ) : null}
         <ul role="list" className="contents">
           {shown.map((game, index) => (
-            <li key={game.id} className="sm:max-lg:last:odd:col-span-2">
+            <li key={game.id} className="max-lg:last:odd:col-span-2">
               <GameBox
                 game={game}
                 isToday={game.key === todaysGame}
@@ -130,7 +135,7 @@ interface GameBoxProps {
   tilt: string;
 }
 
-/** A game as a box with its picture on top; on phones it is a row. */
+/** A game as a box with its picture on top. */
 function GameBox({
   game,
   isToday,
@@ -148,21 +153,21 @@ function GameBox({
   }
   return (
     <div className={`group relative h-full ${tilt}`}>
-      <div className="flex h-full items-center gap-3 rounded-[20px] border-[2.5px] border-outline bg-surface p-2 shadow-card transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:translate-y-0 sm:flex-col sm:items-stretch sm:gap-0 sm:overflow-hidden sm:p-0">
+      <div className="flex h-full flex-col overflow-hidden rounded-[20px] border-[2.5px] border-outline bg-surface shadow-card transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:translate-y-0">
         <div
           data-tone={game.tone}
-          className="tone-card flex shrink-0 items-center justify-center rounded-[10px] border-2 border-outline bg-tone p-1 sm:h-22 sm:rounded-none sm:border-0 sm:border-b-[2.5px] lg:h-35"
+          className="tone-card flex h-12 shrink-0 items-center justify-center border-b-[2.5px] border-outline bg-tone sm:h-22 lg:h-35 tall:h-16"
         >
           <GamePreview
             game={game.key}
-            className="h-14 w-14 sm:h-18 sm:w-18 lg:h-28 lg:w-28"
+            className="h-11 w-11 sm:h-18 sm:w-18 lg:h-28 lg:w-28 tall:h-14 tall:w-14"
           />
         </div>
         <GameText game={game} />
       </div>
       <p
         id={`badge-${game.id}`}
-        className="absolute -top-2.5 right-4 flex gap-1.5 sm:top-3 sm:right-3"
+        className="absolute top-1.5 left-2 flex gap-1.5 sm:top-3 sm:right-3 sm:left-auto"
       >
         {game.isNew ? (
           <Badge className="border-tone-ink bg-tone-ink text-art-paper">
@@ -191,7 +196,7 @@ function GameBox({
         aria-pressed={isFavourite}
         title="Favourite"
         onClick={onToggleFavourite}
-        className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none sm:top-24 sm:right-2.5 sm:translate-y-0 lg:top-38"
+        className="absolute top-0.5 right-0.5 flex h-11 w-11 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none max-sm:focus-visible:ring-tone-ink max-sm:focus-visible:ring-offset-2 max-sm:focus-visible:ring-offset-art-paper sm:top-24 sm:right-2.5 lg:top-38"
       >
         <span
           className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${isFavourite ? "border-outline bg-primary text-on-accent" : "border-edge bg-surface text-ink"}`}
@@ -219,7 +224,7 @@ function Badge({
   return (
     <span
       data-tone={tone}
-      className={`rounded-md border-2 px-1.5 font-mono text-badge font-bold tracking-wider uppercase ${className}`}
+      className={`rounded-md border-2 px-1 font-mono text-badge font-bold tracking-wider uppercase sm:px-1.5 ${className}`}
     >
       {children}
     </span>
@@ -228,18 +233,24 @@ function Badge({
 
 function GameText({ game }: { game: GameInfo }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5 pr-9 sm:gap-1.5 sm:p-4 lg:p-5">
-      <h2 className="text-lg leading-6 font-extrabold tracking-tight text-ink sm:pr-10 sm:text-section">
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-1.5 sm:gap-1.5 sm:p-4 lg:p-5 tall:py-2.5">
+      <h2 className="text-sm leading-5 font-extrabold tracking-tight text-ink sm:pr-10 sm:text-section sm:leading-6">
         {game.name}
       </h2>
       <div id={`about-${game.id}`} className="flex flex-col gap-0.5 sm:gap-1.5">
-        <p className="text-sm text-muted sm:text-base">{game.description}</p>
+        <p className="hidden text-base text-muted sm:block">
+          {game.description}
+        </p>
         <p className="flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase">
           <span className="whitespace-nowrap">
             {formatMinutes(game.minutes)}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>{formatDifficulty(game.difficulty)}</span>
+          <span aria-hidden="true" className="max-sm:hidden">
+            ·
+          </span>
+          <span className="max-sm:hidden">
+            {formatDifficulty(game.difficulty)}
+          </span>
         </p>
       </div>
     </div>

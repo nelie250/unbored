@@ -63,7 +63,7 @@ export function LevelControl<Key extends GameKey>({
       >
         {levelsOf(game).map((level) => {
           const label = levelLabel({ game, level });
-          // "4 by 4 Easy" goes on two lines on phones, before its last word.
+          // "4 by 4 Easy" is "4×4 Easy" on phones, to stay on one line.
           const lastWord = label.lastIndexOf(" ") + 1;
           return (
             <Segment
@@ -73,7 +73,10 @@ export function LevelControl<Key extends GameKey>({
             >
               {lastWord > 0 ? (
                 <>
-                  <span className="block whitespace-nowrap sm:inline">
+                  <span aria-hidden="true" className="sm:hidden">
+                    {label.slice(0, lastWord - 1).replace(" by ", "×")}
+                  </span>
+                  <span className="whitespace-nowrap max-sm:sr-only">
                     {label.slice(0, lastWord - 1)}
                   </span>{" "}
                 </>

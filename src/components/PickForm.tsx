@@ -112,25 +112,27 @@ function Question<T extends string | number>({
   return (
     <fieldset
       data-tone={tone}
-      className="tone-card tone-below-lg min-w-0 rounded-[20px] border-[2.5px] border-outline bg-tone p-4 shadow-card sm:max-lg:px-3 lg:bg-surface lg:p-5"
+      className="tone-card tone-below-lg min-w-0 rounded-[20px] border-[2.5px] border-outline bg-tone px-3 pt-1.5 pb-2 shadow-card max-sm:shadow-hard-sm sm:p-4 sm:max-lg:px-3 lg:bg-surface lg:p-5 tall:pt-2.5 tall:pb-3"
     >
       {/* Floating keeps the legend inside the panel instead of on its edge. */}
-      <legend className="float-left mb-3 flex w-full items-center gap-2.5 font-display text-lg leading-6 font-extrabold tracking-tight text-ink sm:text-xl">
+      <legend className="float-left mb-1 flex w-full items-center gap-1.5 font-display text-base leading-6 font-extrabold tracking-tight text-ink sm:mb-3 sm:gap-2.5 sm:text-xl">
         <span
           aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border-2 border-outline bg-art-paper font-mono text-base tracking-normal text-tone-ink lg:bg-tone"
+          className="shrink-0 sm:flex sm:h-8 sm:w-8 sm:items-center sm:justify-center sm:rounded-[10px] sm:border-2 sm:border-outline sm:bg-art-paper sm:font-mono sm:text-base sm:tracking-normal sm:text-tone-ink lg:bg-tone"
         >
           {number}
+          <span className="sm:hidden">.</span>
         </span>
         {legend}
       </legend>
-      <div className="clear-both flex flex-wrap gap-x-2 gap-y-2.5">
+      <div className="clear-both grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-x-2 sm:gap-y-2.5">
         {choices.map((choice) => (
           <ChoiceChip
             key={choice.label}
             name={name}
             value={choice.value ?? "any"}
             label={choice.label}
+            phone={anyFace ? "tile" : "pill"}
             checked={choice.value === value}
             onSelect={() => onSelect(choice.value)}
             // On phones, keeps the focused answer above the sticky button.
@@ -139,7 +141,7 @@ function Question<T extends string | number>({
             {choice.face ? (
               <MoodFace
                 face={choice.face}
-                className={`-ml-1 h-7 w-7 rounded-full ${choice.value === undefined ? "ring-2 ring-tone-ink" : ""}`}
+                className={`h-10 w-10 rounded-full max-sm:ring-2 max-sm:ring-tone-ink sm:-ml-1 sm:h-7 sm:w-7 ${choice.value === undefined ? "ring-2 ring-tone-ink" : ""}`}
               />
             ) : null}
           </ChoiceChip>
@@ -149,20 +151,40 @@ function Question<T extends string | number>({
   );
 }
 
-/** "Feeling: Any" and so on, on the receipt beside the questions on a desktop. */
-function AnswerSummary({ answers }: { answers: PickerFilters }) {
-  const { mood, time, social, budget } = answers;
-  const rows = [
+/** Each question in a word, with its answer if there is one. */
+function answerRows({ mood, time, social, budget }: PickerFilters) {
+  return [
     ["Feeling", mood && MOOD_LABELS[mood]],
     ["Time", time && `${time} min`],
     ["People", social && social !== "either" && SOCIAL_LABELS[social]],
     ["Budget", budget && BUDGET_LABELS[budget]],
   ] as const;
+}
+
+/** "Any · 15 min · Any · Free", beside the button on phones. */
+function OrderLine({ answers }: { answers: PickerFilters }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col font-mono text-xs leading-4 font-bold text-muted uppercase sm:hidden">
+      <p className="text-ink">Your order</p>
+      <p className="flex flex-wrap gap-x-1">
+        {answerRows(answers).map(([question, answer], index) => (
+          <span key={question} className="whitespace-nowrap">
+            {answer || "Any"}
+            {index < 3 ? " ·" : null}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/** "Feeling: Any" and so on, on the receipt beside the questions on a desktop. */
+function AnswerSummary({ answers }: { answers: PickerFilters }) {
   return (
     <div className="hidden font-mono text-sm font-bold uppercase lg:block">
       <p className="pb-1 tracking-widest text-ink">Your answers</p>
       <dl>
-        {rows.map(([question, answer]) => (
+        {answerRows(answers).map(([question, answer]) => (
           <div
             key={question}
             className="flex justify-between gap-4 border-t-2 border-dashed border-line py-1 last:border-b-2"
@@ -226,7 +248,7 @@ export function PickForm({
         action="/pick"
         method="get"
         onSubmit={handleSubmit}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-2 sm:gap-4 tall:gap-3"
       >
         <Question
           name="mood"
@@ -247,7 +269,7 @@ export function PickForm({
           value={answers.time}
           onSelect={(value) => selectAnswer("time", value)}
         />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2 tall:gap-3">
           <Question
             name="social"
             number={3}
@@ -272,15 +294,22 @@ export function PickForm({
       <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-5">
         <div className="contents lg:flex lg:rotate-1 lg:flex-col lg:gap-3 lg:rounded-lg lg:border-[2.5px] lg:border-outline lg:bg-surface lg:p-4 lg:shadow-lift">
           <AnswerSummary answers={answers} />
-          {/* On phones the questions scroll away under this strip. */}
-          <div className="sticky bottom-[calc(var(--tab-bar)-1px)] z-20 -mx-4 -mt-2 border-t-[2.5px] border-outline bg-canvas px-4 py-2 sm:static sm:mx-0 sm:-mt-3 sm:border-0 sm:bg-transparent sm:p-0 lg:mt-0">
-            <button
-              type="submit"
-              form={formId}
-              className={`${primaryActionClasses} w-full`}
-            >
-              Pick for me
-            </button>
+          {/* On phones the questions scroll away under this strip, which has
+              the order on it as well. */}
+          <div
+            data-strip
+            className="sticky bottom-[calc(var(--tab-bar)-1px)] z-20 -mx-4 bg-canvas px-4 pt-1.5 pb-2.5 sm:static sm:mx-0 sm:-mt-3 sm:bg-transparent sm:p-0 lg:mt-0"
+          >
+            <div className="flex items-center gap-3 rounded-2xl border-[2.5px] border-outline bg-surface py-1 pr-2 pl-3 shadow-card sm:contents">
+              <OrderLine answers={answers} />
+              <button
+                type="submit"
+                form={formId}
+                className={`${primaryActionClasses} max-sm:min-h-11 max-sm:shrink-0 max-sm:rounded-full max-sm:px-5 max-sm:whitespace-nowrap sm:w-full`}
+              >
+                Pick for me
+              </button>
+            </div>
           </div>
         </div>
         {children}

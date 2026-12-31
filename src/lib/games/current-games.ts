@@ -383,6 +383,35 @@ export interface GameInProgress {
   elapsedMs: number;
   /** It is today's puzzle. */
   daily: boolean;
+  /** Null for games where nothing on the board says how far it is. */
+  progress: { percent: number; text: string } | null;
+}
+
+/** "70%" of the pairs or empty cells, or "Word 6 of 10". */
+export function progressOf(
+  state: GameStates[GameKey],
+): GameInProgress["progress"] {
+  const share = (done: number, total: number) =>
+    Math.floor((100 * done) / total);
+  if ("cards" in state) {
+    const found = state.cards.filter(({ matched }) => matched).length;
+    const percent = share(found, state.cards.length);
+    return { percent, text: `${percent}%` };
+  }
+  if ("words" in state) {
+    return {
+      percent: share(state.index, state.words.length),
+      text: `Word ${state.index + 1} of ${state.words.length}`,
+    };
+  }
+  if ("start" in state && "solution" in state) {
+    // Says only how full it is, not whether the numbers are right.
+    const empty = state.start.filter((number) => number === EMPTY).length;
+    const left = state.cells.filter((number) => number === EMPTY).length;
+    const percent = share(empty - left, empty);
+    return { percent, text: `${percent}%` };
+  }
+  return null;
 }
 
 /** Every game with a move in it: today's puzzle first, then as listed. */
@@ -404,6 +433,7 @@ export function gamesInProgress(
             level: stateLevel(current.state),
             elapsedMs: current.elapsedMs,
             daily: day !== null,
+            progress: progressOf(current.state),
           },
         ]
       : [];

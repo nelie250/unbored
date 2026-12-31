@@ -212,6 +212,11 @@ test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", asy
     const { sideways, cut } = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
       const problems = new Set<string>();
+      /** Clipped to nothing at this width, as `max-sm:sr-only` does. */
+      const isForScreenReaders = (element: Element | null): boolean =>
+        element !== null &&
+        (getComputedStyle(element).clipPath === "inset(50%)" ||
+          isForScreenReaders(element.parentElement));
       const texts = document.createTreeWalker(
         document.body,
         NodeFilter.SHOW_TEXT,
@@ -223,7 +228,8 @@ test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", asy
           !text ||
           !parent?.checkVisibility() ||
           // Text for screen readers, and the skip link, are hidden on purpose.
-          parent.closest(".sr-only, [href='#main']")
+          parent.closest(".sr-only, [href='#main']") ||
+          isForScreenReaders(parent)
         ) {
           continue;
         }

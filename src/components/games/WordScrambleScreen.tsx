@@ -297,7 +297,7 @@ export function WordScrambleScreen() {
                 type="button"
                 onClick={reveal}
                 aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
-                className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
+                className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted max-sm:bg-surface`}
               >
                 <span>
                   Reveal next letter{" "}
@@ -309,14 +309,14 @@ export function WordScrambleScreen() {
               <button
                 type="button"
                 onClick={reshuffle}
-                className={secondaryButtonClasses}
+                className={`${secondaryButtonClasses} max-sm:bg-surface`}
               >
                 Shuffle again
               </button>
               <button
                 type="button"
                 onClick={skip}
-                className={secondaryButtonClasses}
+                className={`${secondaryButtonClasses} max-sm:bg-surface`}
               >
                 Skip
               </button>

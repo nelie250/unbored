@@ -9,6 +9,7 @@ import {
   GameTable,
 } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
+import { hintClasses } from "@/components/games/pieces";
 import { LevelControl } from "@/components/games/LevelControl";
 import { LightsBoard } from "@/components/games/LightsBoard";
 import { secondaryButtonClasses } from "@/components/ui";
@@ -176,8 +177,9 @@ export function LightsScreen() {
               </div>
               <button
                 type="button"
+                data-tone="relax"
                 onClick={hint}
-                className={secondaryButtonClasses}
+                className={`${secondaryButtonClasses} ${hintClasses}`}
               >
                 Hint
               </button>

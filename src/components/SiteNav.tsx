@@ -167,7 +167,7 @@ export function SiteNav() {
                     data-tone={tone}
                     className={`${tileClasses} sm:hidden lg:flex ${
                       current
-                        ? "border-outline bg-action text-on-action"
+                        ? "border-outline bg-tone text-tone-ink max-sm:shadow-hard-sm"
                         : "border-transparent"
                     }`}
                   >

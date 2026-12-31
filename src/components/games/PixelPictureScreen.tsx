@@ -10,6 +10,7 @@ import {
   GameTable,
 } from "@/components/games/GameLayout";
 import { GameStats } from "@/components/games/GameStats";
+import { hintClasses } from "@/components/games/pieces";
 import { LevelControl } from "@/components/games/LevelControl";
 import { PixelBoard } from "@/components/games/PixelBoard";
 import { PixelPictureArt } from "@/components/games/PixelPictureArt";
@@ -40,7 +41,7 @@ import type { PixelLevel } from "@/types/games";
 const NO_MISTAKES: ReadonlySet<number> = new Set();
 
 /** On phones the buttons fit above the tab bar in two rows. */
-const controlClasses = `${secondaryButtonClasses} max-sm:min-h-11 max-sm:flex-auto max-sm:px-3`;
+const controlClasses = `${secondaryButtonClasses} max-sm:min-h-11 max-sm:flex-auto max-sm:bg-surface max-sm:px-3`;
 
 export function PixelPictureScreen() {
   // Made once the page is ready, never while rendering, so that the server and
@@ -251,7 +252,12 @@ export function PixelPictureScreen() {
                 </Segment>
               </div>
               <div className="flex gap-2 sm:gap-3">
-                <button type="button" onClick={hint} className={controlClasses}>
+                <button
+                  type="button"
+                  data-tone="relax"
+                  onClick={hint}
+                  className={`${controlClasses} ${hintClasses}`}
+                >
                   Hint
                 </button>
                 <button

@@ -5,6 +5,7 @@ import { dailyPuzzleFor } from "@/lib/daily";
 import {
   currentGameIn,
   gamesInProgress,
+  progressOf,
   withCurrentGame,
   type GameStates,
 } from "@/lib/games/current-games";
@@ -300,8 +301,15 @@ describe("gamesInProgress", () => {
         level: "medium",
         elapsedMs: 9000,
         daily: true,
+        progress: null,
       },
-      { game: "tileSlide", level: "easy", elapsedMs: 5000, daily: false },
+      {
+        game: "tileSlide",
+        level: "easy",
+        elapsedMs: 5000,
+        daily: false,
+        progress: null,
+      },
     ]);
   });
 
@@ -310,5 +318,35 @@ describe("gamesInProgress", () => {
     expect(gamesInProgress(stored(saved), "2027-01-07")).toEqual([]);
     expect(gamesInProgress(null, today)).toEqual([]);
     expect(gamesInProgress({ memory: { state: "?" } }, today)).toEqual([]);
+  });
+});
+
+describe("progressOf", () => {
+  const random = () => 0;
+
+  it("is the share of found pairs, words behind you or filled cells", () => {
+    const memory = createMemoryGame("easy", random);
+    const cards = memory.cards.map((card, index) => ({
+      ...card,
+      matched: index < 6,
+    }));
+    expect(progressOf({ ...memory, cards })).toEqual({
+      percent: 50,
+      text: "50%",
+    });
+    const words = createWordScrambleGame("easy", random);
+    expect(progressOf({ ...words, index: 5 })).toEqual({
+      percent: 50,
+      text: "Word 6 of 10",
+    });
+    const sudoku = createSudokuGame("4-easy", random);
+    expect(progressOf(sudoku)?.percent).toBe(0);
+    expect(progressOf({ ...sudoku, cells: sudoku.solution })?.percent).toBe(
+      100,
+    );
+  });
+
+  it("is nothing where the board does not say how far it is", () => {
+    expect(progressOf(createLightsGame("easy", random))).toBeNull();
   });
 });
