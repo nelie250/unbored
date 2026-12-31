@@ -10,6 +10,7 @@ import { PIXEL_LEVELS, type PixelPicture } from "@/types/games";
 
 const SCREENS = [
   { width: 360, height: 740 },
+  { width: 640, height: 900 },
   { width: 768, height: 1024 },
   { width: 1440, height: 900 },
 ];
@@ -161,6 +162,12 @@ for (const { width, height } of SCREENS) {
           page.getByRole("button", { name: "Restart" }),
         );
         expect(restart.y, where).toBeLessThan(title.bottom);
+        if (path !== "/daily") {
+          const another = await boxOf(
+            page.getByRole("button", { name: "New puzzle" }),
+          );
+          expect(another.y, where).toBe(restart.y);
+        }
         for (const hint of await page
           .getByRole("button", { name: /^(Hint|Reveal next letter)/ })
           .all()) {
@@ -288,6 +295,7 @@ for (const badge of [false, true]) {
           ).toBeInViewport({ ratio: 1 });
           expect(await checkFit(`${where} with a hint`), where).toEqual(before);
           await main.getByRole("button", { name: "Restart" }).click();
+          await page.getByRole("button", { name: "Yes, start again" }).click();
           continue;
         }
 
@@ -318,6 +326,7 @@ for (const badge of [false, true]) {
           );
           expect(covered, where).toBe(0);
           await main.getByRole("button", { name: "Restart" }).click();
+          await page.getByRole("button", { name: "Yes, start again" }).click();
         }
       }
     }

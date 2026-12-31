@@ -200,6 +200,11 @@ export function createPixelGame(
   };
 }
 
+/** The same picture from the start. */
+export function restartPixelGame({ level, picture }: PixelGame): PixelGame {
+  return createPixelGame(level, picture);
+}
+
 /** Solved when the filled squares are the picture; marks do not matter. */
 export function isSolved({ solution, squares }: PixelGame): boolean {
   return solution.every(

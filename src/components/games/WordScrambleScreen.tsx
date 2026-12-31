@@ -21,6 +21,7 @@ import {
   answerText,
   checkAnswer,
   createWordScrambleGame,
+  restartWordScramble,
   placeLetter,
   revealLetter,
   shuffleAgain,
@@ -57,13 +58,28 @@ export function WordScrambleScreen() {
     setFeedback(({ id }) => ({ text, id: id + 1, untilEdit }));
   }
 
-  function deal(level: WordLevel, moveFocus: boolean) {
-    session.reset();
-    setGame(createWordScrambleGame(level, session.random));
+  /** Shows a puzzle that no move has been made in. */
+  function begin(next: WordScrambleGame, moveFocus: boolean) {
+    setGame(next);
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setFeedback(NO_FEEDBACK);
     setWrongCount(0);
+  }
+
+  /** Another puzzle. */
+  function deal(level: WordLevel, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
+    session.reset();
+    begin(createWordScrambleGame(level, session.random), moveFocus);
+  }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      session.reset();
+      begin(restartWordScramble(game), false);
+    }
   }
 
   useFirstGame("wordScramble", (level) => deal(level, false));
@@ -98,7 +114,7 @@ export function WordScrambleScreen() {
     if (game === null || game.done) {
       return;
     }
-    const { game: next, outcome } = checkAnswer(game, session.random);
+    const { game: next, outcome } = checkAnswer(game);
     if (outcome === "solved") {
       moveOn(next, `Correct! The word was “${answerText(game.puzzle)}”.`);
     } else if (outcome === "wrong") {
@@ -111,10 +127,7 @@ export function WordScrambleScreen() {
 
   function skip() {
     if (game !== null && !game.done) {
-      moveOn(
-        skipWord(game, session.random),
-        `Skipped. The word was “${game.puzzle.word}”.`,
-      );
+      moveOn(skipWord(game), `Skipped. The word was “${game.puzzle.word}”.`);
     }
   }
 
@@ -142,8 +155,7 @@ export function WordScrambleScreen() {
     if (game === null || game.done) {
       return;
     }
-    // Not from the session, so that a daily puzzle's next words come out in the
-    // same order for everyone, however often they shuffle.
+    // Not from the session: this is not part of the puzzle itself.
     const next = shuffleAgain(game, Math.random);
     session.startClock();
     setGame(next);
@@ -217,7 +229,9 @@ export function WordScrambleScreen() {
       stats={
         session.finish ? null : (
           <GameStats
-            onRestart={() => game && deal(game.level, false)}
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.level, false)}
             elapsedMs={session.elapsedMs}
             counts={[
               { label: "Solved", value: game?.solved ?? 0 },

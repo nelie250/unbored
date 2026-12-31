@@ -17,6 +17,7 @@ import {
   MEMORY_LAYOUTS,
   closeMismatch,
   createMemoryGame,
+  restartMemory,
   describeFlip,
   flipCard,
   hasMismatch,
@@ -48,12 +49,27 @@ export function MemoryMatchScreen() {
     return () => window.clearTimeout(timer);
   }, [game]);
 
-  function deal(size: MemorySize, moveFocus: boolean) {
-    session.reset();
-    setGame(createMemoryGame(size, session.random));
+  /** Shows a puzzle that no move has been made in. */
+  function begin(next: MemoryGame, moveFocus: boolean) {
+    setGame(next);
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setAnnouncement("New cards dealt.");
+  }
+
+  /** Another puzzle. */
+  function deal(size: MemorySize, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
+    session.reset();
+    begin(createMemoryGame(size, session.random), moveFocus);
+  }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      session.reset();
+      begin(restartMemory(game), false);
+    }
   }
 
   useFirstGame("memory", (level) => deal(level, false));
@@ -81,7 +97,9 @@ export function MemoryMatchScreen() {
       stats={
         session.finish ? null : (
           <GameStats
-            onRestart={() => game && deal(game.size, false)}
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.size, false)}
             elapsedMs={session.elapsedMs}
             counts={[{ label: "Moves", value: game?.moves ?? 0 }]}
           />

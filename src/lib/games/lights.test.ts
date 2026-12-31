@@ -70,7 +70,15 @@ function fewestPresses(columns: number): Map<number, number> {
 }
 
 function gameWith(lights: Lights): LightsGame {
-  return { size: "easy", lights, par: 1, moves: 0, hints: 0, hinted: null };
+  return {
+    size: "easy",
+    start: lights,
+    lights,
+    par: 1,
+    moves: 0,
+    hints: 0,
+    hinted: null,
+  };
 }
 
 describe("pressing", () => {

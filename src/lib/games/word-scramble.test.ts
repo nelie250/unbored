@@ -37,6 +37,7 @@ function gameWith(words: string[]): WordScrambleGame {
   return {
     level: "medium",
     words,
+    orders: words.map((word) => createPuzzle(word, seeded(1)).order),
     index: 0,
     puzzle: createPuzzle(words[0], seeded(1)),
     solved: 0,
@@ -159,18 +160,13 @@ describe("building the answer", () => {
 describe("checking", () => {
   it("wants every letter, then the right order", () => {
     const game = gameWith(["planet", "rabbit"]);
-    expect(checkAnswer(type(game, "plan"), seeded(1)).outcome).toBe(
-      "incomplete",
-    );
+    expect(checkAnswer(type(game, "plan")).outcome).toBe("incomplete");
     const wrong = type(game, "plante");
-    expect(checkAnswer(wrong, seeded(1))).toEqual({
+    expect(checkAnswer(wrong)).toEqual({
       game: wrong,
       outcome: "wrong",
     });
-    const { game: next, outcome } = checkAnswer(
-      type(game, "planet"),
-      seeded(1),
-    );
+    const { game: next, outcome } = checkAnswer(type(game, "planet"));
     expect(outcome).toBe("solved");
     expect(next).toMatchObject({ solved: 1, index: 1, done: false });
     expect(next.puzzle).toMatchObject({
@@ -189,16 +185,16 @@ describe("checking", () => {
       ["night", "thing"],
     ]) {
       const game = type(gameWith([word]), other);
-      expect(checkAnswer(game, seeded(1)).outcome).toBe("solved");
+      expect(checkAnswer(game).outcome).toBe("solved");
     }
   });
 
   it("skips without counting, and ends after the last word", () => {
-    const second = skipWord(gameWith(["planet", "rabbit"]), seeded(1));
+    const second = skipWord(gameWith(["planet", "rabbit"]));
     expect(second).toMatchObject({ index: 1, solved: 0, done: false });
-    const { game: done } = checkAnswer(type(second, "rabbit"), seeded(1));
+    const { game: done } = checkAnswer(type(second, "rabbit"));
     expect(done).toMatchObject({ index: 1, solved: 1, done: true });
-    expect(skipWord(done, seeded(1))).toBe(done);
+    expect(skipWord(done)).toBe(done);
     expect(takeBackLast(done)).toBe(done);
     expect(revealLetter(done)).toBe(done);
     expect(shuffleAgain(done, seeded(1))).toBe(done);
@@ -215,7 +211,7 @@ describe("revealing a letter", () => {
     expect(game.puzzle.hintsLeft).toBe(0);
     expect(revealLetter(game)).toBe(game);
 
-    const next = revealLetter(skipWord(game, seeded(1)));
+    const next = revealLetter(skipWord(game));
     expect(next.hints).toBe(3);
     expect(next.puzzle.hintsLeft).toBe(1);
   });

@@ -243,7 +243,7 @@ test("Tile Slide: solve a fixed board by tapping and with arrow keys", async ({
   await page.evaluate(() => {
     Math.random = () => 0;
   });
-  await page.getByRole("button", { name: "Restart" }).click();
+  await page.getByRole("button", { name: "New puzzle" }).click();
 
   const tiles = page.getByRole("group", { name: "Board, 3 by 3" });
   await expect(tiles.getByRole("button")).toHaveText([

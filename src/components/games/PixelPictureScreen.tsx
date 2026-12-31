@@ -22,6 +22,7 @@ import { useGameSession } from "@/hooks/useGameSession";
 import {
   PIXEL_LEVEL_INFO,
   createPixelGame,
+  restartPixelGame,
   findMistakes,
   giveHint,
   isSolved,
@@ -77,14 +78,29 @@ export function PixelPictureScreen() {
     return picture;
   }
 
-  function deal(level: PixelLevel, moveFocus: boolean) {
-    session.reset();
-    show(createPixelGame(level, pick(level)));
+  /** Shows a puzzle that no move has been made in. */
+  function begin(next: PixelGame, moveFocus: boolean) {
+    show(next);
     setSelected(0);
     setTool("fill");
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setStatus("");
+  }
+
+  /** Another puzzle. */
+  function deal(level: PixelLevel, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
+    session.reset();
+    begin(createPixelGame(level, pick(level)), moveFocus);
+  }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      session.reset();
+      begin(restartPixelGame(game), false);
+    }
   }
 
   useFirstGame("pixelPicture", (level) => deal(level, false));
@@ -145,7 +161,9 @@ export function PixelPictureScreen() {
       stats={
         session.finish ? null : (
           <GameStats
-            onRestart={() => game && deal(game.level, false)}
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.level, false)}
             elapsedMs={session.elapsedMs}
             counts={[
               {

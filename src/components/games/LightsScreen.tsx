@@ -18,6 +18,7 @@ import {
   LIGHTS_LAYOUTS,
   allOff,
   createLightsGame,
+  restartLights,
   giveHint,
   lightPlace,
   pressLight,
@@ -39,13 +40,28 @@ export function LightsScreen() {
   const session = useGameSession("goodnightWindows");
   const helpId = useId();
 
-  function deal(size: LightsSize, moveFocus: boolean) {
-    session.reset();
-    setGame(createLightsGame(size, session.random));
+  /** Shows a puzzle that no move has been made in. */
+  function begin(next: LightsGame, moveFocus: boolean) {
+    setGame(next);
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setMessage("");
     setProgress("");
+  }
+
+  /** Another puzzle. */
+  function deal(size: LightsSize, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
+    session.reset();
+    begin(createLightsGame(size, session.random), moveFocus);
+  }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      session.reset();
+      begin(restartLights(game), false);
+    }
   }
 
   useFirstGame("goodnightWindows", (level) => deal(level, false));
@@ -96,7 +112,9 @@ export function LightsScreen() {
       stats={
         session.finish ? null : (
           <GameStats
-            onRestart={() => game && deal(game.size, false)}
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.size, false)}
             elapsedMs={session.elapsedMs}
             counts={[
               { label: "Moves", value: game?.moves ?? 0 },

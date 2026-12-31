@@ -141,7 +141,10 @@ describe("DailyScreen", () => {
     const before = board();
     fireEvent.click(screen.getAllByRole("gridcell")[0].firstElementChild!);
     expect(board()).not.toEqual(before);
+    // There is one puzzle a day, so no other one to go to.
+    expect(screen.queryByRole("button", { name: "New puzzle" })).toBeNull();
     fireEvent.click(button("Restart"));
+    fireEvent.click(button("Yes, start again"));
     expect(board()).toEqual(before);
   });
 

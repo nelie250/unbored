@@ -21,6 +21,7 @@ import {
   cellLabel,
   cellPlace,
   createSudokuGame,
+  restartSudoku,
   findConflicts,
   giveHint,
   hintCell,
@@ -57,15 +58,29 @@ export function SudokuScreen() {
       ? findConflicts(next.cells, SUDOKU_LEVEL_INFO[next.level].layout)
       : NO_CONFLICTS;
 
-  function deal(level: SudokuLevel, moveFocus: boolean) {
-    session.reset();
-    const next = createSudokuGame(level, session.random);
+  /** Shows a puzzle that no move has been made in. */
+  function begin(next: SudokuGame, moveFocus: boolean) {
     setGame(next);
     setSelected(next.cells.indexOf(EMPTY));
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setMessage("");
     setEntry("");
+  }
+
+  /** Another puzzle. */
+  function deal(level: SudokuLevel, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
+    session.reset();
+    begin(createSudokuGame(level, session.random), moveFocus);
+  }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      session.reset();
+      begin(restartSudoku(game), false);
+    }
   }
 
   useFirstGame("miniSudoku", (level) => deal(level, false));
@@ -127,7 +142,9 @@ export function SudokuScreen() {
       stats={
         session.finish ? null : (
           <GameStats
-            onRestart={() => game && deal(game.level, false)}
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.level, false)}
             elapsedMs={session.elapsedMs}
             counts={[
               {

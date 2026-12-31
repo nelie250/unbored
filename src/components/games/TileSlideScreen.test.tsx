@@ -116,6 +116,7 @@ describe("TileSlideScreen", () => {
     const restart = button("Restart");
     restart.focus();
     fireEvent.click(restart);
+    fireEvent.click(button("Yes, start again"));
     expect(restart).toHaveFocus();
     expect(screen.getByText("0")).toBeInTheDocument();
   });

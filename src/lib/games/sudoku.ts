@@ -200,6 +200,11 @@ export function createSudokuGame(
   return { level, start, solution, cells: start, hinted: [] };
 }
 
+/** The same puzzle from the start. */
+export function restartSudoku(game: SudokuGame): SudokuGame {
+  return { ...game, cells: game.start, hinted: [] };
+}
+
 export function isFull(game: SudokuGame): boolean {
   return !game.cells.includes(EMPTY);
 }

@@ -209,6 +209,7 @@ describe("MemoryMatchScreen", () => {
     fireEvent.click(card(1));
     fireEvent.click(card(3));
     fireEvent.click(button("Restart"));
+    fireEvent.click(button("Yes, start again"));
     expect(screen.getAllByRole("button", { name: /face down$/ })).toHaveLength(
       12,
     );

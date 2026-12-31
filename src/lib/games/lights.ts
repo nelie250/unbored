@@ -22,6 +22,8 @@ export type Lights = readonly boolean[];
 
 export interface LightsGame {
   size: LightsSize;
+  /** The lights as they were dealt. */
+  start: Lights;
   lights: Lights;
   /** The fewest presses that solve the starting board. */
   par: number;
@@ -164,7 +166,20 @@ export function createLightsGame(
     lights = toggleLights(lights, columns, order[0]);
     par = 1;
   }
-  return { size, lights, par, moves: 0, hints: 0, hinted: null };
+  return {
+    size,
+    start: lights,
+    lights,
+    par,
+    moves: 0,
+    hints: 0,
+    hinted: null,
+  };
+}
+
+/** The same board from the start. */
+export function restartLights(game: LightsGame): LightsGame {
+  return { ...game, lights: game.start, moves: 0, hints: 0, hinted: null };
 }
 
 /** Presses one light. Nothing happens once the puzzle is solved. */

@@ -16,6 +16,7 @@ import { useGameSession } from "@/hooks/useGameSession";
 import {
   TILE_SLIDE_LAYOUTS,
   createTileSlideGame,
+  restartTileSlide,
   isSolved,
   moveInDirection,
   moveTile,
@@ -33,12 +34,27 @@ export function TileSlideScreen() {
   const session = useGameSession("tileSlide");
   const helpId = useId();
 
-  function deal(size: TileSlideSize, moveFocus: boolean) {
-    session.reset();
-    setGame(createTileSlideGame(size, session.random));
+  /** Shows a puzzle that no move has been made in. */
+  function begin(next: TileSlideGame, moveFocus: boolean) {
+    setGame(next);
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setAnnouncement("");
+  }
+
+  /** Another puzzle. */
+  function deal(size: TileSlideSize, moveFocus: boolean) {
+    // First, because it also starts the daily puzzle's random numbers again.
+    session.reset();
+    begin(createTileSlideGame(size, session.random), moveFocus);
+  }
+
+  /** The same puzzle from the start. */
+  function restart() {
+    if (game !== null) {
+      session.reset();
+      begin(restartTileSlide(game), false);
+    }
   }
 
   useFirstGame("tileSlide", (level) => deal(level, false));
@@ -77,7 +93,9 @@ export function TileSlideScreen() {
       stats={
         session.finish ? null : (
           <GameStats
-            onRestart={() => game && deal(game.size, false)}
+            inProgress={session.inProgress}
+            onRestart={restart}
+            onNew={() => game && deal(game.size, false)}
             elapsedMs={session.elapsedMs}
             counts={[{ label: "Moves", value: game?.moves ?? 0 }]}
           />
