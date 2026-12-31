@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ArrowLeftIcon, SparklesIcon } from "@/components/Icons";
+import { ArrowLeftIcon } from "@/components/Icons";
 import { secondaryButtonClasses } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatShortDay } from "@/lib/calendar";
@@ -51,7 +51,6 @@ export function GameHeader({ title, children }: GameHeaderProps) {
             onClick={daily.onNewDay}
             className={secondaryButtonClasses}
           >
-            <SparklesIcon className="h-4 w-4" />
             Go to today&apos;s puzzle
           </button>
         </div>

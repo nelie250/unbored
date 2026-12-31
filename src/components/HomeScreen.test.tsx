@@ -213,9 +213,7 @@ describe("HomeScreen", () => {
     render(<HomeScreen />);
 
     expect(
-      screen.getByText(
-        "Press Surprise me and we will hand you something to do.",
-      ),
+      screen.getByText("Press Surprise me to get an activity."),
     ).toBeInTheDocument();
   });
 

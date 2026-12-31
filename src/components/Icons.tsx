@@ -67,8 +67,8 @@ export function SlidersIcon(props: IconProps) {
 export function FlowerIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <circle cx="12" cy="12" r="2.500" />
-      <path d="M12 9.5c-4-3-2.500-6.500 0-6.500s4 3.500 0 6.500zM12 14.500c-4 3-2.500 6.500 0 6.500s4-3.500 0-6.500zM9.500 12c-3-4-6.500-2.500-6.500 0s3.500 4 6.500 0zM14.500 12c3-4 6.500-2.500 6.500 0s-3.500 4-6.500 0z" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M12 9.5c-4-3-2.5-6.5 0-6.500s4 3.5 0 6.500zM12 14.500c-4 3-2.5 6.5 0 6.500s4-3.5 0-6.500zM9.5 12c-3-4-6.5-2.5-6.5 0s3.5 4 6.5 0zM14.5 12c3-4 6.5-2.5 6.5 0s-3.5 4-6.5 0z" />
     </Icon>
   );
 }
@@ -125,7 +125,7 @@ export function FlameIcon(props: IconProps) {
 export function RestartIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.500" />
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" />
       <path d="M7 3v4h4" />
     </Icon>
   );
@@ -186,6 +186,51 @@ export function GearIcon(props: IconProps) {
       />
       <circle cx="12" cy="12" r="6.5" />
       <circle cx="12" cy="12" r="2.4" />
+    </Icon>
+  );
+}
+
+export function SunIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.300l1.4 1.400M17.3 17.300l1.4 1.400M5.3 18.700l1.4-1.400M17.3 6.700l1.4-1.4" />
+    </Icon>
+  );
+}
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z" />
+    </Icon>
+  );
+}
+
+export function DeviceIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M12 16v4M8 20h8" />
+    </Icon>
+  );
+}
+
+export function SoundIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500H4z" />
+      <path d="M15.5 9a4.5 4.5 0 0 1 0 6" />
+      <path d="M18 6.500a8 8 0 0 1 0 11" />
+    </Icon>
+  );
+}
+
+export function SoundOffIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />
+      <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
     </Icon>
   );
 }

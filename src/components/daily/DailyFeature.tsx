@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId } from "react";
 
-import { CheckIcon, FlameIcon } from "@/components/Icons";
+import { CheckIcon } from "@/components/Icons";
 import { GamePreview } from "@/components/games/GamePreview";
 import { secondaryButtonClasses, solidButtonClasses } from "@/components/ui";
 import { useDailyRecords } from "@/hooks/useDailyRecords";
@@ -76,7 +76,6 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
           </p>
           {streak > 0 ? (
             <p className="flex items-center gap-1 text-base font-semibold text-ink">
-              <FlameIcon className="h-5 w-5" />
               <span>
                 <span className="whitespace-nowrap">{streak}-day</span> puzzle
                 streak

@@ -26,7 +26,7 @@ describe("SettingsScreen", () => {
     render(<SettingsScreen />);
     const sound = screen.getByRole("switch", { name: "Play sound on Unwind" });
     expect(sound).toHaveAttribute("aria-checked", "false");
-    expect(sound).toHaveAccessibleDescription(/turn it on or off there/);
+    expect(sound).toHaveAccessibleDescription(/Games have no sound/);
     fireEvent.click(sound);
     expect(sound).toHaveAttribute("aria-checked", "true");
     expect(readSettings().unwindSound).toBe(true);

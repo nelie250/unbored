@@ -4,13 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import {
-  CheckIcon,
-  ClockIcon,
-  GearIcon,
-  SparklesIcon,
-  TrashIcon,
-} from "@/components/Icons";
+import { CheckIcon, GearIcon, TrashIcon } from "@/components/Icons";
 import {
   containerClasses,
   dangerButtonClasses,
@@ -64,26 +58,24 @@ export function HistoryScreen() {
           {/* From `sm` up there is a gear in the header. */}
           <Link
             href="/settings"
-            className={`${secondaryButtonClasses} px-4 sm:hidden`}
+            aria-label="Settings"
+            className={`${secondaryButtonClasses} min-w-12 px-0! sm:hidden`}
           >
-            <GearIcon className="h-5 w-5" />
-            Settings
+            <GearIcon className="h-6 w-6" />
           </Link>
         </div>
         <p className="text-base leading-relaxed text-muted">
-          Everything you have finished, newest first.
+          What you have finished.
         </p>
       </header>
 
       {entries.length === 0 ? (
         <div className="flex flex-col items-start gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-2">
-          <ClockIcon className="h-6 w-6 text-primary" />
           <p className="text-base leading-relaxed text-muted">
             Nothing here yet. Finish an activity or a game and it will show up
             here.
           </p>
           <Link href="/" className={primaryActionClasses}>
-            <SparklesIcon className="h-4 w-4" />
             Surprise me
           </Link>
         </div>
@@ -99,10 +91,11 @@ export function HistoryScreen() {
             <button
               type="button"
               onClick={() => setConfirmingClear(true)}
-              className={dangerButtonClasses}
+              aria-label="Clear history"
+              title="Clear history"
+              className={`${dangerButtonClasses} min-w-12 px-0! lg:min-w-11`}
             >
-              <TrashIcon className="h-4 w-4" />
-              Clear history
+              <TrashIcon className="h-5 w-5" />
             </button>
           </div>
 

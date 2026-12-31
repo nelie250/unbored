@@ -59,7 +59,7 @@ export function DataControls() {
         </h2>
         <SettingsRow
           title="Delete your data"
-          description="Everything on this device will be gone for good."
+          description="This cannot be undone."
         >
           <button
             type="button"
@@ -98,7 +98,7 @@ export function DataControls() {
       <ConfirmDialog
         open={isDeleting}
         title="Delete all your data?"
-        description="Your history, streaks, saved activities, best results, games in progress and settings will be gone from this device for good. Download a backup first if you may want them back."
+        description="Your history, streaks, saved activities, best results, games in progress and settings will be deleted from this device. Download a backup first if you want to keep them."
         confirmLabel="Delete everything"
         cancelLabel="Keep my data"
         onConfirm={() => {

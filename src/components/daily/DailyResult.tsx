@@ -66,7 +66,7 @@ export function DailyResult({
       ) : null}
       <p className="text-base leading-relaxed text-ink">
         {puzzle.dayKey === today
-          ? "The next puzzle arrives at midnight. The other games are always open."
+          ? "Next puzzle at midnight."
           : "A new puzzle is ready."}
       </p>
     </FinishCard>

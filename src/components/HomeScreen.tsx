@@ -5,12 +5,7 @@ import { useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
 import { ActivityDeck } from "@/components/ActivityDeck";
-import {
-  FlameIcon,
-  FlowerIcon,
-  SlidersIcon,
-  SparklesIcon,
-} from "@/components/Icons";
+import {} from "@/components/Icons";
 import { MoodFace } from "@/components/MoodFace";
 import { DailyFeature } from "@/components/daily/DailyFeature";
 import {
@@ -67,7 +62,6 @@ export function HomeScreen() {
         {streak.current > 0 ? (
           <div className="flex flex-wrap items-center gap-3 text-base">
             <span className="inline-flex items-center gap-2 font-semibold text-streak-ink">
-              <FlameIcon className="h-4 w-4 text-brand-amber" />
               <span className="whitespace-nowrap">
                 {streak.current}-day streak
               </span>
@@ -82,21 +76,18 @@ export function HomeScreen() {
             onClick={handleSurprise}
             className={`${primaryActionClasses} w-full sm:w-auto lg:col-span-2`}
           >
-            <SparklesIcon className="h-4 w-4" />
             Surprise me
           </button>
           <Link
             href="/pick"
             className={`${secondaryButtonClasses} min-h-16 w-full sm:w-auto`}
           >
-            <SlidersIcon className="h-4 w-4" />
             Help me pick
           </Link>
           <Link
             href="/unwind"
             className={`${secondaryButtonClasses} min-h-16 w-full sm:w-auto`}
           >
-            <FlowerIcon className="h-4 w-4" />
             Unwind
           </Link>
         </div>
@@ -118,7 +109,7 @@ export function HomeScreen() {
           <>
             <ActivityDeck />
             <p className="text-center text-base leading-relaxed text-muted">
-              Press Surprise me and we will hand you something to do.
+              Press Surprise me to get an activity.
             </p>
           </>
         )}

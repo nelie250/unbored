@@ -92,10 +92,11 @@ export function GameStats({
         <button
           type="button"
           onClick={() => press("restart")}
-          className={buttonClasses}
+          aria-label="Restart"
+          title="Restart"
+          className={`${buttonClasses} lg:px-0!`}
         >
-          <RestartIcon className="h-5 w-5 lg:h-4 lg:w-4" />
-          <span className="sr-only lg:not-sr-only">Restart</span>
+          <RestartIcon className="h-5 w-5" />
         </button>
         {daily ? null : (
           <button

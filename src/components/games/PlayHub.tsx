@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ChevronDownIcon, ClockIcon } from "@/components/Icons";
+import { ChevronDownIcon } from "@/components/Icons";
 import { DailyFeature } from "@/components/daily/DailyFeature";
 import { GamePreview } from "@/components/games/GamePreview";
 import {
@@ -20,10 +20,7 @@ export function PlayHub() {
     <main {...mainProps} className={wideContainerClasses}>
       <header className="flex flex-col gap-1 sm:gap-3">
         <h1 className={pageTitleClasses}>Play</h1>
-        <p className="text-base text-muted">
-          Small games for a short break. No ads, no scores to chase but your
-          own.
-        </p>
+        <p className="text-base text-muted">Small games for a short break.</p>
       </header>
 
       {/* No empty places: today's puzzle takes a whole row, and the 6 games
@@ -87,7 +84,6 @@ function GameText({ game }: { game: GameInfo }) {
         <p className="text-muted">{game.description}</p>
         <p className="flex flex-wrap items-center gap-x-2 font-medium text-ink">
           <span className="inline-flex items-center gap-1">
-            <ClockIcon className="h-4 w-4" />
             <span className="whitespace-nowrap">{game.time}</span>
           </span>
           <span>{formatDifficulty(game.difficulty)}</span>

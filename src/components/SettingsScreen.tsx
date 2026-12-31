@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 import { DataControls } from "@/components/DataControls";
-import { CheckIcon } from "@/components/Icons";
+import { CheckIcon, DeviceIcon, MoonIcon, SunIcon } from "@/components/Icons";
 import { SettingsDone } from "@/components/SettingsDone";
 import { SettingsRow, SettingsSection } from "@/components/SettingsSection";
 import { Segment, segmentBarClasses } from "@/components/games/Segment";
@@ -23,6 +23,8 @@ const THEME_LABELS: Record<Theme, string> = {
   dark: "Dark",
   device: "Match my device",
 };
+
+const THEME_ICONS = { light: SunIcon, dark: MoonIcon, device: DeviceIcon };
 
 const linkClasses =
   "inline-flex min-h-11 w-fit items-center rounded-lg text-base font-semibold text-accent-ink underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none";
@@ -46,23 +48,29 @@ export function SettingsScreen() {
         <SettingsRow
           title="Theme"
           titleId={themeId}
-          description="How Unbored looks."
+          // The buttons only have icons, so the choice is in words here.
+          description={THEME_LABELS[settings.theme]}
+          showsDescriptionOnPhones
         >
           <div
             role="group"
             aria-labelledby={themeId}
-            className={`${segmentBarClasses} p-1 sm:w-84 sm:grid-cols-[1fr_1fr_2fr] sm:rounded-xl`}
+            className={`${segmentBarClasses} p-1 sm:w-60 sm:rounded-xl`}
           >
-            {THEMES.map((theme) => (
-              <Segment
-                key={theme}
-                size="compact"
-                pressed={theme === settings.theme}
-                onPress={() => change({ theme })}
-              >
-                {THEME_LABELS[theme]}
-              </Segment>
-            ))}
+            {THEMES.map((theme) => {
+              const Icon = THEME_ICONS[theme];
+              return (
+                <Segment
+                  key={theme}
+                  size="compact"
+                  label={THEME_LABELS[theme]}
+                  pressed={theme === settings.theme}
+                  onPress={() => change({ theme })}
+                >
+                  <Icon className="h-5 w-5" />
+                </Segment>
+              );
+            })}
           </div>
         </SettingsRow>
       </SettingsSection>
@@ -70,7 +78,7 @@ export function SettingsScreen() {
       <SettingsSection title="Sound">
         <SettingsRow
           title="Play sound on Unwind"
-          description="You can still turn it on or off there. Games have no sound."
+          description="Games have no sound."
           descriptionId={soundHintId}
           showsDescriptionOnPhones
         >
@@ -104,12 +112,14 @@ export function SettingsScreen() {
             Everything stays on this device.
           </span>
         </p>
-        <div className="sm:flex sm:items-center sm:justify-between sm:gap-6 sm:border-t sm:border-line sm:pt-2">
-          <p className="hidden text-base font-semibold text-ink sm:block">
-            Source code
-          </p>
-          <a href={SOURCE_URL} className={linkClasses}>
-            See the source code on GitHub
+        <div className="flex items-center justify-between gap-6 sm:border-t sm:border-line sm:pt-2">
+          <p className="text-base text-ink sm:font-semibold">Source code</p>
+          <a
+            href={SOURCE_URL}
+            aria-label="See the source code on GitHub"
+            className={linkClasses}
+          >
+            GitHub
           </a>
         </div>
       </SettingsSection>

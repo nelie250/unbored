@@ -125,7 +125,7 @@ describe("UnwindScreen", () => {
       fireEvent.pointerUp(button);
       fireEvent.click(button);
       expect(started).toHaveBeenCalledOnce();
-      expect(button).toHaveTextContent("Turn sound off");
+      expect(button).toHaveAccessibleName("Turn sound off");
     });
   });
 });

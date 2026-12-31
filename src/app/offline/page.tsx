@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { SparklesIcon, WifiOffIcon } from "@/components/Icons";
+import { WifiOffIcon } from "@/components/Icons";
 import {
   containerClasses,
   mainProps,
@@ -24,7 +24,6 @@ export default function OfflinePage() {
           history and timer still work.
         </p>
         <Link href="/" className={solidButtonClasses}>
-          <SparklesIcon className="h-4 w-4" />
           Back to home
         </Link>
       </div>

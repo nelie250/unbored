@@ -19,7 +19,7 @@
 - **Private:** your saved activities, history and streak stay in your own browser. You can download a backup and restore it on another device, or delete everything at once.
 - **Easy on the eyes:** light and dark themes, chosen by you or your device, and less movement if your device asks for reduced motion.
 
-There are 136 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
+There are 138 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
 
 | A suggested activity                                                                                             | Help me pick                                                             |
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |

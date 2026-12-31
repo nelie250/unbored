@@ -23,11 +23,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Unbored — stop scrolling, start something",
-    template: "%s — Unbored",
+    default: "Unbored: stop scrolling, start something",
+    template: "%s | Unbored",
   },
   description:
-    "Unbored helps bored people stop scrolling and do something real. Get a random activity or let us help you pick one.",
+    "Unbored helps bored people stop scrolling and do something real. Get a random activity, or answer a few questions to find one.",
 };
 
 export const viewport: Viewport = {
@@ -60,13 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <OfflineNotice />
         {children}
         <footer className="site-footer mx-auto w-full max-w-2xl px-4 pt-4 pb-8 text-xs leading-relaxed text-muted sm:px-6 lg:max-w-280">
-          <p>
-            Free, no sign-up. Your activities, saves and streak stay on this
-            device.
-          </p>
-          <p className="mt-2">
-            Psst — click or tap anywhere to ripple the background.
-          </p>
+          <p>Free, no account. Your data stays on this device.</p>
         </footer>
         <ServiceWorkerRegistrar />
       </body>

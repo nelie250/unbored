@@ -4,12 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard, CATEGORY_LABELS } from "@/components/ActivityCard";
-import {
-  ArrowLeftIcon,
-  BookmarkIcon,
-  ClockIcon,
-  SparklesIcon,
-} from "@/components/Icons";
+import { ArrowLeftIcon } from "@/components/Icons";
 import {
   containerClasses,
   focusTargetClasses,
@@ -80,7 +75,7 @@ export function SavedScreen() {
           Saved
         </h1>
         <p className="text-base leading-relaxed text-muted">
-          Activities you kept for later, newest first.
+          Activities you kept for later.
         </p>
       </header>
 
@@ -97,21 +92,20 @@ export function SavedScreen() {
           />
           <button
             type="button"
+            aria-label="Back to saved"
             onClick={() => setActiveActivity(null)}
             className={`${secondaryButtonClasses} w-fit`}
           >
             <ArrowLeftIcon className="h-4 w-4" />
-            Back to saved
+            Saved
           </button>
         </section>
       ) : savedActivities.length === 0 ? (
         <div className="flex flex-col items-start gap-4">
-          <BookmarkIcon className="h-6 w-6 text-primary" />
           <p className="text-base leading-relaxed text-muted">
-            Nothing saved yet. Tap Save on any suggestion to keep it here.
+            Nothing saved yet. Press Save on an activity to keep it here.
           </p>
           <Link href="/" className={primaryActionClasses}>
-            <SparklesIcon className="h-4 w-4" />
             Surprise me
           </Link>
         </div>
@@ -136,7 +130,6 @@ export function SavedScreen() {
                       {CATEGORY_LABELS[activity.category]}
                     </span>
                     <span className="inline-flex items-center gap-2 text-muted">
-                      <ClockIcon className="h-4 w-4" />
                       {activity.minutes}&nbsp;min
                     </span>
                   </div>
@@ -156,7 +149,6 @@ export function SavedScreen() {
                       onClick={() => setActiveActivity(activity)}
                       className={solidButtonClasses}
                     >
-                      <SparklesIcon className="h-4 w-4" />
                       Do it now
                     </button>
                     <button

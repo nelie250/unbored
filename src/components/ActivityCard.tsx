@@ -10,12 +10,7 @@ import {
 } from "@/components/ActivitySteps";
 import { CategoryArt } from "@/components/CategoryArt";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
-import {
-  BookmarkIcon,
-  CheckIcon,
-  ClockIcon,
-  SparklesIcon,
-} from "@/components/Icons";
+import { CheckIcon } from "@/components/Icons";
 import {
   cardClasses,
   focusTargetClasses,
@@ -273,7 +268,6 @@ export function ActivityCard({
             {CATEGORY_LABELS[activity.category]}
           </span>
           <span className="inline-flex items-center gap-2 text-muted">
-            <ClockIcon className="h-4 w-4" />
             {activity.minutes}&nbsp;min
           </span>
         </div>
@@ -322,7 +316,6 @@ export function ActivityCard({
               href={gameHref({ id: activity.play })}
               className={solidButtonClasses}
             >
-              <SparklesIcon className="h-4 w-4" />
               Play now
             </Link>
           ) : (
@@ -332,7 +325,6 @@ export function ActivityCard({
               onClick={handleAccept}
               className={solidButtonClasses}
             >
-              <SparklesIcon className="h-4 w-4" />
               Let&apos;s do it
             </button>
           )}
@@ -347,13 +339,10 @@ export function ActivityCard({
             type="button"
             aria-pressed={saved}
             onClick={() => toggleSaved(activity.id)}
-            className={saved ? solidButtonClasses : secondaryButtonClasses}
+            // Wide enough for the check, so nothing moves.
+            className={`${saved ? solidButtonClasses : secondaryButtonClasses} min-w-28`}
           >
-            {saved ? (
-              <CheckIcon data-check className="h-4 w-4" />
-            ) : (
-              <BookmarkIcon className="h-4 w-4" />
-            )}
+            {saved ? <CheckIcon data-check className="h-4 w-4" /> : null}
             Save
           </button>
           {extraActions}

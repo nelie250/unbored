@@ -19,7 +19,7 @@ export function OfflineNotice() {
     >
       <span className="inline-flex items-center justify-center gap-2">
         <WifiOffIcon className="h-4 w-4 shrink-0" />
-        You&apos;re offline, everything still works.
+        You&apos;re offline. Everything still works.
       </span>
     </div>
   );

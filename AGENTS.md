@@ -93,6 +93,11 @@ Do not add any other dependency without asking the developer first.
   - Background: two big flat circles and two hills in `scene-near` and
     `scene-far`, close to the canvas so text stays readable. There are
     no floating stickers, and no decoration may ever overlap content. Grain and ripples stay faint.
+  - A control has an icon or words, not both. Use only an icon where everybody knows
+    it (sun, moon, gear, trash, restart, sound), with an `aria-label` and a `title`.
+    Everything else is in words. The tab bar on phones has both. Icons come from
+    `Icons.tsx`. No emojis: they look different on every device.
+  - Sparkles are only the logo, never on a button.
   - Illustrations come from `CategoryArt` (inline SVG, no image files), one per
     category, always decorative.
   - Unwind (`/unwind`) is a full-height night scene in both themes: a canvas
@@ -237,7 +242,9 @@ interface Activity {
 - Keep the set balanced (checked in `src/data/activities.test.ts`): at least 15
   activities per mood, 12 per category and 10 per time slot; every place and
   energy level used; lonely mostly `connect`; most activities free.
-- Write in plain, warm English.
+- Write in plain, warm English. Say it once and stop: no closing one-liners
+  ("Dignity is optional"), slogans, praise or dashes for effect. The same goes for
+  every text in the interface.
 
 ## Play section and game rules
 

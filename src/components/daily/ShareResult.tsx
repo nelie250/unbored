@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 
-import { ShareIcon } from "@/components/Icons";
 import { solidButtonClasses } from "@/components/ui";
 import { shareText, type ShareOutcome } from "@/lib/share";
 
 const MESSAGES: Record<ShareOutcome, string> = {
   shared: "",
   cancelled: "",
-  copied: "Copied. Paste it wherever you like.",
+  copied: "Copied.",
   failed: "That did not work. Select the text above to copy it.",
 };
 
@@ -34,7 +33,6 @@ export function ShareResult({ text }: { text: string }) {
         onClick={handleShare}
         className={solidButtonClasses}
       >
-        <ShareIcon className="h-4 w-4" />
         Share result
       </button>
       <p aria-live="polite" className="min-h-6 text-base text-ink">

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type RefObject } from "react";
 
-import { CheckIcon, SparklesIcon } from "@/components/Icons";
+import { CheckIcon } from "@/components/Icons";
 import { MoodFace, type Face } from "@/components/MoodFace";
 import { primaryActionClasses } from "@/components/ui";
 import type { PickerFilters } from "@/lib/picker";
@@ -243,7 +243,6 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
           type="submit"
           className={`${primaryActionClasses} w-full lg:w-auto lg:px-12`}
         >
-          <SparklesIcon className="h-4 w-4" />
           Pick for me
         </button>
       </div>

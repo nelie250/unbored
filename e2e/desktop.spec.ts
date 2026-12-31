@@ -76,12 +76,14 @@ for (const viewport of SIZES) {
 
     const theme = page.getByRole("group", { name: "Theme" });
     const bar = await boxOf(theme);
-    expect(bar.right - bar.left).toBeLessThanOrEqual(360);
+    expect(bar.right - bar.left).toBeLessThanOrEqual(320);
     for (const choice of ["Light", "Dark", "Match my device"]) {
       const button = theme.getByRole("button", { name: choice });
       await button.click();
       const segment = await boxOf(button);
-      const check = await boxOf(theme.locator("[data-check]"));
+      const check = await boxOf(
+        theme.locator("[data-check]").filter({ visible: true }),
+      );
       expect(check.left).toBeGreaterThan(segment.left);
       expect(check.right).toBeLessThan(segment.right);
       expect(check.top).toBeGreaterThan(segment.top);

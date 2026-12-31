@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { SoundIcon, SoundOffIcon } from "@/components/Icons";
 import { mainProps, secondaryButtonClasses } from "@/components/ui";
 import { useCalmSound } from "@/hooks/useCalmSound";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -216,8 +217,8 @@ export function UnwindScreen() {
         <h1 className="text-2xl font-extrabold tracking-tight">Unwind</h1>
         <p className="mt-1 text-base text-muted">
           {reducedMotion
-            ? "Rest your eyes here for a moment."
-            : "Move your mouse or finger to paint with light."}
+            ? "Rest your eyes for a moment."
+            : "Move your mouse or finger to draw."}
         </p>
       </header>
 
@@ -237,9 +238,15 @@ export function UnwindScreen() {
         type="button"
         onClick={toggle}
         onPointerDown={(event) => event.stopPropagation()}
-        className={`${secondaryButtonClasses} relative`}
+        aria-label={isOn ? "Turn sound off" : "Turn sound on"}
+        title={isOn ? "Turn sound off" : "Turn sound on"}
+        className={`${secondaryButtonClasses} relative min-h-12! min-w-12 rounded-full! px-0!`}
       >
-        {isOn ? "Turn sound off" : "Turn sound on"}
+        {isOn ? (
+          <SoundIcon className="h-6 w-6" />
+        ) : (
+          <SoundOffIcon className="h-6 w-6" />
+        )}
       </button>
     </main>
   );

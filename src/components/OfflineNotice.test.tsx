@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { OfflineNotice } from "@/components/OfflineNotice";
 
-const NOTICE_TEXT = "You're offline, everything still works.";
+const NOTICE_TEXT = "You're offline. Everything still works.";
 const originalOnLine = Object.getOwnPropertyDescriptor(
   window.navigator,
   "onLine",

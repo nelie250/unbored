@@ -80,7 +80,7 @@ export function PickScreen() {
       <header className="flex flex-col gap-4 lg:col-span-2 lg:gap-2">
         <h1 className={pageTitleClasses}>Help me pick</h1>
         <p className="text-base leading-relaxed text-muted">
-          Answer what you like. Every question is optional.
+          Skip any question you like.
         </p>
       </header>
 
@@ -100,7 +100,7 @@ export function PickScreen() {
           <>
             {result.relaxed ? (
               <p className="text-base text-muted">
-                Nothing matched exactly, so here&apos;s the closest idea.
+                Nothing matched exactly. This is the closest.
               </p>
             ) : null}
             <ActivityCard

@@ -7,7 +7,7 @@ import { CATEGORY_LABELS } from "@/components/ActivityCard";
 import { PickScreen } from "@/components/PickScreen";
 import { activities } from "@/data/activities";
 
-const RELAXED_NOTE = "Nothing matched exactly, so here's the closest idea.";
+const RELAXED_NOTE = "Nothing matched exactly. This is the closest.";
 
 const nav = vi.hoisted(() => {
   const listeners = new Set<() => void>();
