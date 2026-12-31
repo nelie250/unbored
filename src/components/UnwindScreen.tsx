@@ -206,7 +206,7 @@ export function UnwindScreen() {
   return (
     <main
       {...mainProps}
-      className="unwind-scene relative flex h-[calc(100svh-var(--tab-bar))] min-h-100 shrink-0 touch-none scroll-mt-20 flex-col items-center justify-between overflow-hidden bg-canvas px-4 py-6 text-ink outline-none select-none sm:-mb-(--tab-bar) sm:h-[calc(100svh-65px)]"
+      className="unwind-scene relative flex h-[calc(100svh-var(--tab-bar))] min-h-100 shrink-0 touch-none scroll-mt-20 flex-col items-center justify-between overflow-hidden bg-canvas px-4 py-6 text-ink outline-none select-none sm:-mb-(--tab-bar) sm:h-[calc(100svh-65px)] lg:h-svh"
     >
       <canvas
         ref={canvasRef}

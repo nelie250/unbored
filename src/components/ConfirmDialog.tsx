@@ -91,7 +91,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onCancel();
@@ -104,7 +104,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-lift backdrop-blur-md sm:p-8 lg:max-w-lg lg:p-6"
+        className="flex max-h-full w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-3xl border-[2.5px] border-outline bg-surface p-6 shadow-lift sm:p-8 lg:max-w-lg lg:p-6"
       >
         <h2
           id={titleId}

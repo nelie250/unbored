@@ -449,7 +449,10 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
       .getByText("Goodnight Windows · Hard · on par"),
   ).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
-  await expect(page.getByText("1-day streak")).toBeVisible();
+  // Beside the buttons, or in "This week" on a desktop.
+  await expect(
+    page.getByText(/^1-day streak$|^1\sday in a row/).filter({ visible: true }),
+  ).toHaveCount(1);
 });
 
 test("Pixel Picture: solve a fixed puzzle with the keyboard", async ({
@@ -828,7 +831,11 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     await page.goto("/play");
     const daily = page.getByRole("link", { name: "Play today's puzzle" });
     await expect(daily, where).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText("1-day puzzle streak"), where).toBeVisible();
+    const region = page.getByRole("region", { name: "Today's puzzle" });
+    await expect(
+      region.getByText(width < 1024 ? "1-day puzzle streak" : /^1\sday$/),
+      where,
+    ).toBeVisible();
     const cards = page.getByRole("main").getByRole("listitem");
     await expect(cards).toHaveCount(6);
 
@@ -850,6 +857,19 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     // Every part of a card belongs to its link.
     const [first] = await cards.all();
     expect(await first.getByRole("link").boundingBox()).toEqual(boxes[1]);
+
+    if (width >= 1024) {
+      // The daily card is as wide as the three columns of games below it.
+      const [feature, ...games] = boxes;
+      expect(new Set(games.map((box) => box.x)).size, where).toBe(3);
+      expect(new Set(games.map((box) => box.y)).size, where).toBe(2);
+      expect(games[0].x, where).toBe(feature.x);
+      expect(games[2].x + games[2].width, where).toBeCloseTo(
+        feature.x + feature.width,
+        0,
+      );
+      continue;
+    }
 
     // With the gaps between them, the cards fill the whole grid.
     const gap = width < 640 ? 12 : 16;
@@ -954,7 +974,8 @@ test("a reload goes on with the same game", async ({ page }) => {
     for (const name of presses) {
       await press(name);
     }
-    await expect(page.getByText("0:01", { exact: true }), path).toBeVisible();
+    // Not one exact second: a busy computer can miss it.
+    await expect(page.getByText(/^0:0[1-9]$/), path).toBeVisible();
     const before = await read();
     await page.reload();
     await expect(page.getByRole("button", { name: "Restart" })).toBeVisible();
@@ -1038,7 +1059,7 @@ test("questions scroll under a solid strip behind Pick for me", async ({
     const strip = await button.evaluate((element) => {
       const parent = element.parentElement!;
       const { left, right, top, bottom } = parent.getBoundingClientRect();
-      const nav = document.querySelector("nav")!.getBoundingClientRect();
+      const nav = document.querySelector("header")!.getBoundingClientRect();
       return {
         wide: left <= 0 && right >= document.documentElement.clientWidth,
         gap: Math.abs(nav.top - bottom),

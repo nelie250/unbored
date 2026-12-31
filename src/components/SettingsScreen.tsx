@@ -39,7 +39,7 @@ export function SettingsScreen() {
     // From `sm` up each group is a card, with a control at the end of each row.
     <main
       {...mainProps}
-      className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 py-4 outline-none sm:max-w-180 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-12"
+      className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 pt-3 pb-4 outline-none sm:max-w-180 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-12"
     >
       <h1 className={pageTitleClasses}>Settings</h1>
       <SettingsDone />

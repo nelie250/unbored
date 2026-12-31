@@ -15,6 +15,19 @@ export const MONTH_NAMES = [
   "December",
 ];
 
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+/** 1 January 1970, day 0, was a Thursday. */
+const WEEKDAY_OF_DAY_ZERO = 4;
+
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
@@ -52,6 +65,20 @@ export function dayNumberFromKey(dayKey: string): number | null {
   return new Date(time).toISOString().startsWith(dayKey) ? time / DAY_MS : null;
 }
 
+/** The other way around: "2026-12-18" for that day's number. */
+export function dayKeyFromNumber(day: number): string {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** 0 is Sunday, for a day number from any of these functions. */
+export function weekdayOf(day: number): number {
+  return (((day + WEEKDAY_OF_DAY_ZERO) % 7) + 7) % 7;
+}
+
+export function weekdayName(day: number): string {
+  return DAY_NAMES[weekdayOf(day)];
+}
+
 /** Milliseconds until the next local day starts; always above zero. */
 export function msUntilTomorrow(now: Date): number {
   const tomorrow = new Date(
@@ -67,6 +94,16 @@ export function formatShortDay(dayKey: string): string {
   const [, month, day] = dayKey.split("-").map(Number);
   const monthName = MONTH_NAMES[month - 1];
   return monthName && day ? `${day} ${monthName.slice(0, 3)}` : dayKey;
+}
+
+/** "Thursday, 31 December" for "2026-12-31" */
+export function formatLongDay(dayKey: string): string {
+  const number = dayNumberFromKey(dayKey);
+  if (number === null) {
+    return dayKey;
+  }
+  const [, month, day] = dayKey.split("-").map(Number);
+  return `${weekdayName(number)}, ${day} ${MONTH_NAMES[month - 1]}`;
 }
 
 /** Local calendar day number for an ISO timestamp, or null if it is invalid. */

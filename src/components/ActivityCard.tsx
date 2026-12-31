@@ -61,6 +61,8 @@ export interface ActivityCardProps {
   focusOnMount?: boolean;
   /** Extra buttons shown next to the suggested-state actions. */
   extraActions?: ReactNode;
+  /** For a narrow column on a desktop; other screens are not affected. */
+  compact?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export function ActivityCard({
   onAnother,
   focusOnMount = false,
   extraActions,
+  compact = false,
 }: ActivityCardProps) {
   const [status, dispatch] = useReducer(cardStatusReducer, "suggested");
   const [announcement, setAnnouncement] = useState("");
@@ -255,7 +258,7 @@ export function ActivityCard({
     <article
       data-status={status}
       data-tone={activity.category}
-      className={cardClasses}
+      className={`${cardClasses} ${compact ? "lg:gap-3! lg:p-5!" : ""}`}
     >
       {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
       <div className="flex items-start justify-between gap-4">
@@ -273,7 +276,7 @@ export function ActivityCard({
         </div>
         <CategoryArt
           category={activity.category}
-          className="h-14 w-14 shrink-0 sm:h-18 sm:w-18 lg:h-14 lg:w-14"
+          className={`h-14 w-14 shrink-0 sm:h-18 sm:w-18 ${compact ? "lg:h-10 lg:w-10" : "lg:h-14 lg:w-14"}`}
         />
       </div>
       <h2
@@ -294,7 +297,9 @@ export function ActivityCard({
         <li className={chipClasses}>{PLACE_LABELS[activity.place]}</li>
         <li className={chipClasses}>{ENERGY_LABELS[activity.energy]}</li>
       </ul>
-      {status === "suggested" ? <StepsPreview steps={activity.steps} /> : null}
+      {status === "suggested" ? (
+        <StepsPreview steps={activity.steps} compact={compact} />
+      ) : null}
       {status === "suggested" && earlyTip ? (
         <ActivityTip tip={earlyTip} />
       ) : null}
@@ -309,7 +314,9 @@ export function ActivityCard({
       </p>
 
       {status === "suggested" ? (
-        <div className="flex flex-wrap items-center gap-4 pt-2">
+        <div
+          className={`flex flex-wrap items-center gap-4 pt-2 ${compact ? "lg:gap-2 lg:pt-0" : ""}`}
+        >
           {activity.play ? (
             // A game keeps its own time and records itself when it is finished.
             <Link

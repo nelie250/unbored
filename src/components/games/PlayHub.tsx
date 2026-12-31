@@ -25,8 +25,11 @@ export function PlayHub() {
 
       {/* No empty places: today's puzzle takes a whole row, and the 6 games
           fill the rows below it in 2 and in 3 columns. */}
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:grid-rows-[auto_1fr_1fr]">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr_1fr]">
         <DailyFeature layout="hub" />
+        <h2 className="hidden pt-2 text-xl font-bold tracking-tight text-ink lg:col-span-3 lg:block">
+          All games
+        </h2>
         <ul role="list" className="contents">
           {GAMES.map((game) => (
             <li
@@ -37,14 +40,20 @@ export function PlayHub() {
                 <>
                   <div
                     data-tone={game.tone}
-                    className="tone-card flex h-full items-center gap-3 rounded-3xl border-2 border-transparent bg-tone p-3 shadow-card transition-transform duration-150 group-hover:-translate-y-1 group-hover:border-ink group-active:scale-98 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100 sm:flex-col sm:items-start sm:p-4 sm:max-lg:group-last:group-odd:flex-row sm:max-lg:group-last:group-odd:items-center"
+                    className="tone-card tone-below-lg flex h-full items-center gap-3 rounded-3xl border-2 border-transparent bg-tone p-3 shadow-card transition-transform duration-150 group-hover:-translate-y-1 group-hover:border-ink group-active:scale-98 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100 sm:flex-col sm:items-start sm:p-4 sm:max-lg:group-last:group-odd:flex-row sm:max-lg:group-last:group-odd:items-center lg:gap-0 lg:overflow-hidden lg:border-line lg:bg-surface lg:p-0 lg:group-hover:border-ink"
                   >
-                    <GamePreview
-                      game={game.key}
-                      className="h-16 w-16 shrink-0 sm:h-24 sm:w-24"
-                    />
+                    {/* On a desktop only this part of the card is coloured. */}
+                    <div
+                      data-tone={game.tone}
+                      className="tone-card contents lg:flex lg:w-full lg:justify-center lg:bg-tone lg:py-4"
+                    >
+                      <GamePreview
+                        game={game.key}
+                        className="h-16 w-16 shrink-0 sm:h-24 sm:w-24"
+                      />
+                    </div>
                     <GameText game={game} />
-                    <ChevronDownIcon className="h-5 w-5 shrink-0 -rotate-90 text-ink sm:absolute sm:top-4 sm:right-4" />
+                    <ChevronDownIcon className="h-5 w-5 shrink-0 -rotate-90 text-ink sm:absolute sm:top-4 sm:right-4 lg:hidden" />
                   </div>
                   {/* Covers the card, so all of it can be pressed, while the
                     link's name stays short. */}
@@ -73,7 +82,7 @@ export function PlayHub() {
 
 function GameText({ game }: { game: GameInfo }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:justify-end">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:justify-end lg:justify-start lg:p-5">
       <h2 className="text-lg leading-6 font-bold tracking-tight text-ink">
         {game.name}
       </h2>

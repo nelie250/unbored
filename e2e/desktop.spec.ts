@@ -24,38 +24,86 @@ async function boxOf(target: Locator) {
 for (const viewport of SIZES) {
   const name = `${viewport.width}px`;
 
-  test(`Home has two columns, all on the screen, at ${name}`, async ({
+  test(`the navigation is a sidebar beside every page at ${name}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
+    for (const path of [
+      "/",
+      "/pick",
+      "/play",
+      "/play/mini-sudoku",
+      "/unwind",
+    ]) {
+      await page.goto(path);
+      const sidebar = page.getByRole("banner");
+      const { left, top, right, bottom } = await boxOf(sidebar);
+      expect([left, top, bottom], path).toEqual([0, 0, viewport.height]);
+      expect(right, path).toBeLessThanOrEqual(240);
+      expect((await boxOf(page.getByRole("main"))).left).toBeGreaterThanOrEqual(
+        right,
+      );
+      // Every link is a row of its own, with Settings at the bottom.
+      const links = await sidebar.getByRole("link").all();
+      expect(links).toHaveLength(6);
+      let end = 0;
+      for (const link of links) {
+        const box = await boxOf(link);
+        expect(box.top, path).toBeGreaterThanOrEqual(end);
+        expect(box.bottom - box.top).toBeCloseTo(48, 0);
+        end = box.bottom;
+      }
+      expect(end).toBeGreaterThan(viewport.height - 48);
+    }
+  });
+
+  test(`Home is a dashboard at ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
     await page.goto("/");
-    const header = await boxOf(page.getByRole("banner"));
+    const main = page.getByRole("main");
     const surprise = page.getByRole("button", { name: "Surprise me" });
-    const pick = await boxOf(
-      page.getByRole("main").getByRole("link", { name: "Help me pick" }),
-    );
+    const pick = await boxOf(main.getByRole("link", { name: "Help me pick" }));
     const unwind = await boxOf(page.getByRole("link", { name: "Unwind" }));
-    const daily = page.getByRole("region", { name: "Today's puzzle" });
+    const daily = await boxOf(
+      page.getByRole("region", { name: "Today's puzzle" }),
+    );
+    const week = await boxOf(page.getByRole("region", { name: "This week" }));
+    const games = page.getByRole("region", { name: "Quick games" });
+    const gamesBox = await boxOf(games);
     const suggested = page.getByRole("region", { name: "Suggested activity" });
-    const title = await boxOf(page.getByRole("heading", { level: 1 }));
-    const dailyBox = await boxOf(daily);
     const deck = await boxOf(suggested);
 
-    expect(title.top).toBeGreaterThanOrEqual(header.bottom);
-    expect(dailyBox.top).toBeGreaterThanOrEqual(header.bottom);
-    expect(dailyBox.left).toBeGreaterThan(unwind.right);
-    expect(deck.top).toBeGreaterThanOrEqual(dailyBox.bottom);
-    expect(deck.bottom).toBeLessThanOrEqual(viewport.height);
+    await expect(
+      page.getByRole("heading", { name: "What do you feel like doing?" }),
+    ).toBeVisible();
     expect(pick.top).toBe(unwind.top);
     expect(pick.bottom - pick.top).toBe(44);
+    expect(daily.left).toBeGreaterThan(deck.right);
+    expect(week.left).toBe(daily.left);
+    expect(week.top).toBeGreaterThan(daily.bottom);
+    expect(gamesBox.top).toBeGreaterThan(Math.max(deck.bottom, week.bottom));
 
-    // An activity takes the first place, and nothing on the left moves.
+    // All six games are in one row.
+    const tiles = await Promise.all(
+      (await games.getByRole("listitem").all()).map(boxOf),
+    );
+    expect(tiles).toHaveLength(6);
+    expect(new Set(tiles.map((tile) => tile.top)).size).toBe(1);
+    if (viewport.height >= 900) {
+      expect(gamesBox.bottom).toBeLessThan(viewport.height);
+    }
+
+    // An activity takes the place of the examples, and nothing above it moves.
     const before = await boxOf(surprise);
     await surprise.click();
     await expect(suggested.getByRole("heading", { level: 2 })).toBeVisible();
     expect(await boxOf(surprise)).toEqual(before);
-    expect((await boxOf(suggested)).top).toBe(dailyBox.top);
-    expect((await boxOf(daily)).top).toBeGreaterThan(dailyBox.top);
+    const card = await boxOf(suggested);
+    expect([card.left, card.top, card.right]).toEqual([
+      deck.left,
+      deck.top,
+      deck.right,
+    ]);
   });
 
   test(`Settings are rows with the control at the end at ${name}`, async ({
@@ -108,7 +156,7 @@ for (const viewport of SIZES) {
   });
 }
 
-test("a page opened from further down starts under the header", async ({
+test("a page opened from further down starts at the top, beside the sidebar", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 500 });
@@ -126,8 +174,9 @@ test("a page opened from further down starts under the header", async ({
     await expect
       .poll(() => page.evaluate(() => window.scrollY), { message: path })
       .toBe(0);
-    const title = await boxOf(page.getByRole("heading", { level: 1 }));
-    expect(title.top).toBeGreaterThanOrEqual((await boxOf(header)).bottom);
+    const main = await boxOf(page.getByRole("main"));
+    expect(main.top).toBe(0);
+    expect(main.left).toBeGreaterThanOrEqual((await boxOf(header)).right);
   }
 });
 
@@ -135,7 +184,7 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1366, height: 768 },
 ]) {
-  test(`Pick for me stays in view at ${viewport.width}px, above the activity`, async ({
+  test(`Help me pick has a panel with the answers, the button and the activity at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -145,7 +194,21 @@ for (const viewport of [
     const question = await boxOf(page.getByRole("group").first());
     expect(before.bottom).toBeLessThan(viewport.height);
     expect(before.left).toBeGreaterThan(question.right);
-    expect(before.top).toBeCloseTo(question.top, 0);
+    const answers = page.getByRole("main").locator("dl");
+    const list = await boxOf(answers);
+    expect(list.top).toBeGreaterThan(question.top);
+    expect(list.bottom).toBeLessThan(before.top);
+
+    // It follows the answers at once.
+    await page.getByText("Motivated", { exact: true }).click();
+    await expect(answers).toContainText(/Feeling\s*Motivated/);
+
+    // However far down the questions are, it stays in view.
+    await page.setViewportSize({ width: viewport.width, height: 400 });
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.setViewportSize(viewport);
 
     await button.click();
     const card = page.getByRole("article");
@@ -154,13 +217,7 @@ for (const viewport of [
     const cardBox = await boxOf(card);
     expect(cardBox.top).toBeGreaterThan(before.bottom);
     expect(cardBox.left).toBe(before.left);
-
-    // However far down, it stays right under the header.
-    await page.setViewportSize({ width: viewport.width, height: 400 });
-    await page.evaluate(() => window.scrollTo(0, 300));
-    const header = await boxOf(page.getByRole("banner"));
-    await expect.poll(async () => (await boxOf(button)).top).toBe(80);
-    expect(header.bottom).toBeLessThan(80);
+    expect(cardBox.top).toBeLessThan(viewport.height / 2 + 50);
   });
 
   test(`Saved and History look the same when empty at ${viewport.width}px`, async ({

@@ -19,8 +19,7 @@ export interface Measured {
  * Measures what is really on the page. Colours are read from the browser, with
  * see-through ones mixed with what is under them. Surfaces are taken just
  * outside each control, so one that floats over a card is measured on that
- * card. Where a control sits on the page itself, the background's circles and
- * hills count too, and the worst one is reported.
+ * card. The worst one is reported.
  */
 export async function measureControls(
   page: Page,
@@ -60,9 +59,7 @@ export async function measureControls(
     }
 
     const root = getComputedStyle(document.documentElement);
-    const scene = ["--canvas", "--scene-near", "--scene-far"].map((token) =>
-      read(root.getPropertyValue(token)),
-    );
+    const page = read(root.getPropertyValue("--paper"));
 
     /** Every colour that can be under a point beside the control. */
     function surfacesAt(x: number, y: number, control: Element): Rgba[] {
@@ -83,7 +80,7 @@ export async function measureControls(
         }
       }
       const solid = layers.at(-1)?.[3] === 1;
-      const bases = solid ? [layers.pop()!] : scene;
+      const bases = solid ? [layers.pop()!] : [page];
       return bases.map((base) =>
         layers.reduceRight((under, top) => over(top, under), base),
       );

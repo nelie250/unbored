@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Browser bar colours: the canvas of each theme in globals.css. */
-export const THEME_COLORS = { light: "#d6f1e1", dark: "#0f3a2d" } as const;
+export const THEME_COLORS = { light: "#fff4e2", dark: "#0e2b22" } as const;
 
 /** Anything found in storage as valid settings; what is missing gets a default. */
 export function sanitizeSettings(value: unknown): Settings {

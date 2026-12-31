@@ -11,12 +11,12 @@ import type { GameResult } from "@/types/games";
 /**
  * The room above the board, which `.game-board` in globals.css takes off the
  * height of the screen. The daily puzzle has one more line in its header, but
- * no levels.
+ * no levels. From `lg` up the navigation is beside the page, not above it.
  */
 const boardTopClasses = {
-  game: "[--board-top:12.5rem] short:[--board-top:10.125rem] sm:[--board-top:13.25rem]",
+  game: "[--board-top:12.5rem] short:[--board-top:10.125rem] sm:[--board-top:13.25rem] lg:[--board-top:9.1875rem]",
   daily:
-    "[--board-top:9.75rem] short:[--board-top:8.5rem] sm:[--board-top:10.75rem]",
+    "[--board-top:9.75rem] short:[--board-top:8.5rem] sm:[--board-top:10.75rem] lg:[--board-top:6.6875rem]",
 };
 
 interface GameLayoutProps {

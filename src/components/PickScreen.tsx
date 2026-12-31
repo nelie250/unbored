@@ -25,8 +25,8 @@ export function PickScreen() {
   const filters = parsePickFilters(searchParams);
   const filterKey = filtersToQueryString(filters);
   const { result, pick, pickAnother, reset } = useActivityPicker();
-  // Any press here replaces the button (new answers also rebuild the form), so
-  // focus moves to the result. Opening a shared link leaves focus alone.
+  // Focus moves to the result, because Skip goes away with the old one.
+  // Opening a shared link leaves focus alone.
   const [focusResult, setFocusResult] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const handledKeyRef = useRef<string | null>(null);
@@ -73,8 +73,8 @@ export function PickScreen() {
   return (
     <main
       {...mainProps}
-      // From `lg` up the button and then the activity are beside the questions.
-      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_3.5rem_1fr] lg:items-start lg:gap-y-6`}
+      // From `lg` up the answers, the button and the activity are on the right.
+      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:content-start lg:items-start lg:gap-5 lg:py-8 xl:grid-cols-[minmax(0,1fr)_23rem]`}
     >
       <header className="flex flex-col gap-4 lg:col-span-2 lg:gap-2">
         <h1 className={pageTitleClasses}>Help me pick</h1>
@@ -84,42 +84,42 @@ export function PickScreen() {
       </header>
 
       <PickForm
-        key={filterKey}
         formRef={formRef}
         initialFilters={filters}
         onSubmit={handleSubmit}
-      />
-
-      <section
-        aria-label="Suggested activity"
-        aria-live="polite"
-        className="flex flex-col gap-4 lg:col-start-2 lg:row-start-3 lg:**:scroll-mt-40"
       >
-        {result ? (
-          <>
-            {result.relaxed ? (
-              <p className="text-base text-muted">
-                Nothing matched exactly. This is the closest.
-              </p>
-            ) : null}
-            <ActivityCard
-              key={`${filterKey}:${result.activity.id}`}
-              activity={result.activity}
-              onAnother={handleAnother}
-              focusOnMount={focusResult}
-              extraActions={
-                <button
-                  type="button"
-                  onClick={handleChangeAnswers}
-                  className={secondaryButtonClasses}
-                >
-                  Change answers
-                </button>
-              }
-            />
-          </>
-        ) : null}
-      </section>
+        <section
+          aria-label="Suggested activity"
+          aria-live="polite"
+          className="flex flex-col gap-4"
+        >
+          {result ? (
+            <>
+              {result.relaxed ? (
+                <p className="text-base text-muted">
+                  Nothing matched exactly. This is the closest.
+                </p>
+              ) : null}
+              <ActivityCard
+                key={`${filterKey}:${result.activity.id}`}
+                activity={result.activity}
+                onAnother={handleAnother}
+                focusOnMount={focusResult}
+                compact
+                extraActions={
+                  <button
+                    type="button"
+                    onClick={handleChangeAnswers}
+                    className={`${secondaryButtonClasses} lg:px-4!`}
+                  >
+                    Change answers
+                  </button>
+                }
+              />
+            </>
+          ) : null}
+        </section>
+      </PickForm>
     </main>
   );
 }

@@ -12,6 +12,8 @@ import { formatShortDay } from "@/lib/calendar";
 import { dailyPuzzleFor, dailyStreak, isDayDone } from "@/lib/daily";
 import { gameByKey } from "@/lib/games/catalog";
 import { levelLabel } from "@/lib/games/play";
+import { formatClock } from "@/lib/games/stopwatch";
+import { together } from "@/lib/text";
 
 /** Makes a link cover the card it is in, so that all of it can be pressed. */
 const coverClasses = "after:absolute after:inset-0 after:rounded-3xl";
@@ -21,9 +23,18 @@ const cardClasses =
 
 /** The hub gives it a whole row; Home's column has room for a small picture. */
 const layoutClasses = {
-  hub: "sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:col-span-3 lg:grid-cols-[8rem_minmax(0,1fr)_auto]",
-  home: "sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[8rem_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-3 lg:p-4",
+  hub: "sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:col-span-3 lg:grid-cols-[auto_minmax(0,1fr)_14rem] lg:gap-x-6 lg:gap-y-3",
+  home: "sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-[5rem_minmax(0,1fr)] lg:gap-4 xl:grid-cols-[6rem_minmax(0,1fr)] lg:p-5",
 };
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-1 flex-col justify-center rounded-2xl bg-chip px-4 py-3">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="text-xl font-bold tracking-tight text-ink">{value}</dd>
+    </div>
+  );
+}
 
 interface DailyFeatureProps {
   layout: keyof typeof layoutClasses;
@@ -39,6 +50,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
   const { records } = useDailyRecords();
   const puzzle = today === null ? null : dailyPuzzleFor(today);
   const done = today !== null && isDayDone(records, today);
+  const play = today === null ? null : records.completed[today];
   const streak = today === null ? 0 : dailyStreak(records, today).current;
 
   return (
@@ -49,14 +61,14 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
     >
       <div className="flex items-center gap-4 sm:contents">
         <div
-          className={`aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center ${onHub ? "lg:row-span-1" : ""}`}
+          className={`aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center ${onHub ? "lg:w-44" : "lg:row-span-1"}`}
         >
           {puzzle ? (
             <GamePreview game={puzzle.game} className="h-full w-full" />
           ) : null}
         </div>
         <div
-          className={`flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end lg:gap-0.5 ${onHub ? "lg:self-center" : ""}`}
+          className={`flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end lg:gap-0.5 ${onHub ? "" : "lg:self-center"}`}
         >
           <h2
             id={titleId}
@@ -65,7 +77,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
             Today&apos;s puzzle
           </h2>
           <p
-            className={`text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl ${onHub ? "lg:text-2xl" : "lg:text-xl"}`}
+            className={`text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl ${onHub ? "" : "lg:text-xl"}`}
           >
             {puzzle ? gameByKey(puzzle.game).name : "A new one every day"}
           </p>
@@ -73,9 +85,18 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
             {puzzle
               ? `${levelLabel(puzzle)} · ${formatShortDay(puzzle.dayKey)}`
               : null}
+            {puzzle && onHub ? (
+              <span className="hidden lg:inline">
+                {" "}
+                · {gameByKey(puzzle.game).description}
+              </span>
+            ) : null}
           </p>
           {streak > 0 ? (
-            <p className="flex items-center gap-1 text-base font-semibold text-ink">
+            // The hub has a place of its own for it from `lg` up.
+            <p
+              className={`flex items-center gap-1 text-base font-semibold text-ink ${onHub ? "lg:hidden" : ""}`}
+            >
               <span>
                 <span className="whitespace-nowrap">{streak}-day</span> puzzle
                 streak
@@ -85,7 +106,7 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
         </div>
       </div>
       <div
-        className={`flex flex-wrap items-center gap-3 sm:self-start ${onHub ? "lg:self-center" : ""}`}
+        className={`flex flex-wrap items-center gap-3 sm:self-start ${onHub ? "lg:col-start-2" : "lg:col-span-2"}`}
       >
         {done ? (
           <>
@@ -107,12 +128,34 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
         ) : (
           <Link
             href="/daily"
-            className={`${solidButtonClasses} w-full translate-0! sm:min-h-14 sm:w-auto sm:px-8 sm:text-lg lg:text-base ${coverClasses}`}
+            className={`${solidButtonClasses} w-full translate-0! sm:min-h-14 sm:w-auto sm:px-8 sm:text-lg lg:min-h-11 lg:text-base ${onHub ? "" : "lg:w-full"} ${coverClasses}`}
           >
             Play today&apos;s puzzle
           </Link>
         )}
       </div>
+      {onHub ? (
+        <dl className="hidden flex-col gap-3 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex">
+          <Stat
+            label="Your streak"
+            value={
+              streak === 0
+                ? "None yet"
+                : together(streak, streak === 1 ? "day" : "days")
+            }
+          />
+          <Stat
+            label="Your time today"
+            value={
+              play
+                ? formatClock(play.result.timeMs)
+                : done
+                  ? "Done"
+                  : "Not played"
+            }
+          />
+        </dl>
+      ) : null}
     </section>
   );
 }

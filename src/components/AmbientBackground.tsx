@@ -19,8 +19,6 @@ import {
   type Ripple,
 } from "@/lib/effects";
 
-const BLOBS = ["aurora-blob--start", "aurora-blob--end"] as const;
-
 function subscribeVisibility(onChange: () => void): () => void {
   document.addEventListener("visibilitychange", onChange);
   return () => document.removeEventListener("visibilitychange", onChange);
@@ -35,13 +33,13 @@ function getServerHiddenSnapshot(): boolean {
 }
 
 /**
- * Decorative scene: two big slow circles, flat hills and very subtle
- * inline-SVG grain. Clicking or tapping anywhere spawns thin, faint 3-ring ripples in the two glow colours.
+ * The page is plain paper with very subtle inline-SVG grain. Clicking or tapping
+ * anywhere spawns thin, faint 3-ring ripples in the two glow colours.
  *
  * - Purely decorative: `pointer-events-none`, hidden from assistive tech.
  * - Caps concurrent ripples and clears their timers on unmount.
  * - Pauses all loops while the tab is hidden.
- * - With `prefers-reduced-motion` nothing drifts and no ripples are created.
+ * - With `prefers-reduced-motion` no ripples are created.
  */
 export function AmbientBackground() {
   const reducedMotion = usePrefersReducedMotion();
@@ -128,23 +126,6 @@ export function AmbientBackground() {
       className="aurora pointer-events-none fixed inset-0 overflow-hidden"
       style={{ zIndex: -2 }}
     >
-      {BLOBS.map((blob) => (
-        <div key={blob} className={`aurora-blob ${blob}`} />
-      ))}
-      <svg
-        viewBox="0 0 1440 320"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 h-[30vh] w-full"
-      >
-        <path
-          className="fill-scene-far"
-          d="M0 150C220 40 420 60 660 150s480 90 780-40v210H0Z"
-        />
-        <path
-          className="fill-scene-near"
-          d="M0 230c260-90 470-30 720 20s480 10 720-70v140H0Z"
-        />
-      </svg>
       <div className="aurora-grain" />
 
       {!reducedMotion

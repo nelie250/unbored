@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Stop scrolling, start something. Get a random activity, or answer a few questions to find one.",
     start_url: "/",
     display: "standalone",
-    background_color: "#d6f1e1",
-    theme_color: "#0b6b4b",
+    background_color: "#fff4e2",
+    theme_color: "#1f5f4a",
     icons: [
       {
         src: "/icons/icon-192.png",

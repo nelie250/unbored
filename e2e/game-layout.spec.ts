@@ -148,9 +148,9 @@ for (const { width, height } of SCREENS) {
       expect(sideways, where).toBeLessThanOrEqual(0);
 
       // In the middle of the page, with everything else below it.
-      expect(Math.abs(box.x + box.width / 2 - width / 2), where).toBeLessThan(
-        10,
-      );
+      const main = await page.getByRole("main").boundingBox();
+      const middle = (main?.x ?? 0) + (main?.width ?? 0) / 2;
+      expect(Math.abs(box.x + box.width / 2 - middle), where).toBeLessThan(10);
       const about = page.getByRole("region", { name: "About this game" });
       const toggle = about.getByRole("button", { name: "How to play" });
       const help = about.getByText(/^With a keyboard/);

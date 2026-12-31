@@ -61,6 +61,22 @@ it.each(LAYOUTS)(
   },
 );
 
+it("gives the streak and today's time a place of their own on the hub", () => {
+  const { unmount } = render(<DailyFeature layout="hub" />);
+  const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
+  expect(valueOf("Your streak")).toHaveTextContent("None yet");
+  expect(valueOf("Your time today")).toHaveTextContent("Not played");
+  unmount();
+
+  localStorage.setItem(
+    "unbored:v1:daily",
+    JSON.stringify({ completed: { "2026-12-30": PLAY, "2026-12-31": PLAY } }),
+  );
+  render(<DailyFeature layout="hub" />);
+  expect(valueOf("Your streak")).toHaveTextContent("2 days");
+  expect(valueOf("Your time today")).toHaveTextContent("1:23");
+});
+
 it("does not guess the day on the server", () => {
   expect(renderToString(<DailyFeature layout="home" />)).toContain(
     "A new one every day",

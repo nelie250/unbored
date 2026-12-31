@@ -16,8 +16,10 @@
 @custom-variant short (@media (width < 40rem) and (height < 44rem));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
+  --font-mono: var(--font-space-mono), monospace;
+  --tracking-tight: -0.03em;
 
   /* Semantic colours — components use these tokens, never raw palette values. */
   --color-canvas: var(--canvas);
@@ -25,6 +27,14 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-outline: var(--outline);
+  --color-edge: var(--edge);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-forest: var(--forest);
+  --color-label: var(--label);
+  --color-sand: var(--sand);
+  --color-shelf: var(--shelf);
   --color-chip: var(--chip);
   --color-primary: var(--primary);
   --color-action: var(--action);
@@ -41,47 +51,56 @@
   --color-on-danger: var(--on-danger);
   --color-glow-start: var(--glow-start);
   --color-glow-end: var(--glow-end);
-  --color-scene-near: var(--scene-near);
-  --color-scene-far: var(--scene-far);
   --color-art-paper: var(--art-paper);
 
   --shadow-card: var(--card-shadow);
   --shadow-lift: var(--lift-shadow);
+  --shadow-hard-sm: 3px 3px 0 var(--outline);
 }
 
-/* "Morning": fresh mint with a deep green accent. */
+/* Light: a paper page, white cards and ink outlines. */
 :root {
   color-scheme: light;
 
-  --canvas: #d6f1e1;
+  --paper: #fff4e2;
+  --paper-ink: #142019;
+  --canvas: var(--paper);
   --surface: #ffffff;
-  --ink: #12241c;
-  --muted: #3d5347;
-  --line: rgb(18 36 28 / 0.14);
-  --chip: #bfe3cf;
+  --ink: #142019;
+  --muted: #4a5650;
+  --line: rgb(20 32 25 / 0.16);
+  --chip: #efe3cf;
+  /* The line around cards, and their hard shadow. */
+  --outline: #142019;
+  /* The line around buttons, which has to stand out from what they are on. */
+  --edge: var(--outline);
 
-  --primary: #0b6b4b;
+  --forest: #1f5f4a;
+  --label: #4a5650;
+  --sand: #efe3cf;
+  --shelf: #8a5a3b;
+
+  --primary: #1f5f4a;
   --on-accent: #ffffff;
-  --action: #ffc82e;
-  --on-action: #12241c;
-  --brand-amber: #e08a00;
-  --accent-ink: #0b6b4b;
+  --action: #ffc83d;
+  --on-action: #142019;
+  --brand-amber: #ffc83d;
+  --accent-ink: #1f5f4a;
   --streak-ink: #7a4300;
   --danger: #b3261e;
   --on-danger: #ffffff;
-  --scrim: rgb(18 36 28 / 0.45);
-  --focus: #0b6b4b;
+  --scrim: rgb(20 32 25 / 0.55);
+  --focus: #1f5f4a;
 
-  --tone: #8fe0cf;
-  --tone-ink: #12241c;
+  --tone: #95e1cf;
+  --tone-ink: #142019;
 
-  --glow-start: #3dae7f;
-  --glow-end: #e0a800;
+  --glow-start: #1f5f4a;
+  --glow-end: #8a5a3b;
 
-  --card-shadow: 0 24px 48px -24px rgb(18 36 28 / 0.35);
-  --lift-shadow: 0 24px 48px -24px rgb(18 36 28 / 0.45);
-  --scene-near: #b9e3ca;
-  --scene-far: #c8ead6;
+  /* Hard shadows, without any blur. */
+  --card-shadow: 5px 5px 0 var(--outline);
+  --lift-shadow: 7px 7px 0 var(--outline);
   --art-paper: #ffffff;
   --grain-opacity: 0.04;
 
@@ -89,6 +108,8 @@
      whatever the phone or Netlify puts under the tabs. */
   --below-tabs: env(safe-area-inset-bottom, 0px);
   --tab-bar: calc(4rem + 1px + var(--below-tabs));
+  /* The navigation takes this much of the left edge on a desktop. */
+  --sidebar: 0px;
   /* The space between the parts of a game's page. */
   --game-gap: 1rem;
 }
@@ -110,6 +131,13 @@
   }
 }
 
+/* From `lg` up the navigation is a sidebar. */
+@media (width >= 64rem) {
+  :root {
+    --sidebar: 15rem;
+  }
+}
+
 /* The badge's strip takes room from the games on phones, so they sit closer. */
 @media (width < 40rem) {
   :root:has(#nl-badge-frame) {
@@ -124,56 +152,55 @@
   }
 }
 
-/* "Night": rich forest green with a mint accent. */
+/* Dark: the same layout on a dark green page. Pastels stay as they are. */
 :root {
   @variant night {
     color-scheme: dark;
 
-    --canvas: #0f3a2d;
-    --surface: #174a3b;
-    --ink: #eff6f1;
+    --paper: #0e2b22;
+    --paper-ink: #f3f6f1;
+    --surface: #15392d;
+    --ink: #f3f6f1;
     --muted: #bdd6c9;
     --line: rgb(255 255 255 / 0.16);
-    --chip: #1c5444;
+    --chip: #1d4a3b;
+    --outline: #050f0b;
+    /* The outline would be lost on a dark page, and a button's edge may not. */
+    --edge: #bdd6c9;
+    --label: #bfe3d3;
 
-    --primary: #5fd8a4;
-    --on-accent: #06231a;
-    --brand-amber: #ffc82e;
-    --accent-ink: #5fd8a4;
-    --streak-ink: #ffdb7a;
+    --primary: #95e1cf;
+    --on-accent: #142019;
+    --accent-ink: #95e1cf;
+    --streak-ink: #ffd98a;
     --danger: #ffb4ab;
     --on-danger: #3b0906;
     --scrim: rgb(4 9 7 / 0.7);
-    --focus: #5fd8a4;
+    --focus: #95e1cf;
 
-    --glow-start: #2fa37a;
-    --glow-end: #2b8fa3;
-
-    --card-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
-    --lift-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.8);
-    --scene-near: #0a2c22;
-    --scene-far: #154838;
+    --glow-start: #95e1cf;
+    --glow-end: #ffc83d;
   }
 }
 
 /* One solid colour per activity category, shared by both themes. */
 [data-tone="create"] {
-  --tone: #ffb3a7;
+  --tone: #ffb4a2;
 }
 [data-tone="learn"] {
-  --tone: #b4ccff;
+  --tone: #b7cbff;
 }
 [data-tone="move"] {
-  --tone: #c5e86c;
+  --tone: #c8e86b;
 }
 [data-tone="connect"] {
-  --tone: #ffc2dd;
+  --tone: #ffc2dc;
 }
 [data-tone="explore"] {
-  --tone: #8fe0cf;
+  --tone: #95e1cf;
 }
 [data-tone="relax"] {
-  --tone: #cfc3ff;
+  --tone: #cfc4fa;
 }
 [data-tone="help"] {
   --tone: #ffd98a;
@@ -183,14 +210,46 @@
 .tone-card {
   --canvas: var(--tone);
   --surface: #ffffff;
-  --ink: #12241c;
+  --ink: #142019;
   --muted: #33443b;
-  --line: rgb(18 36 28 / 0.16);
+  --line: rgb(20 32 25 / 0.16);
   --chip: rgb(255 255 255 / 0.45);
-  --primary: #12241c;
+  --edge: #142019;
+  --label: #33443b;
+  --primary: #142019;
   --on-accent: #ffffff;
-  --accent-ink: #12241c;
-  --focus: #12241c;
+  --accent-ink: #142019;
+  --focus: #142019;
+}
+
+/* On the forest green of the sidebar and the hero, in both themes. */
+@utility forest {
+  --canvas: var(--forest);
+  --ink: #fff4e2;
+  --muted: #d9eadf;
+  --label: #bfe3d3;
+  --line: rgb(255 244 226 / 0.24);
+  --edge: #fff4e2;
+  --focus: #fff4e2;
+}
+
+/* A coloured card on phones that is a plain panel on a desktop: from `lg` up it
+   takes the tokens of what it is on again. */
+@media (width >= 64rem) {
+  .tone-below-lg {
+    --canvas: inherit;
+    --surface: inherit;
+    --ink: inherit;
+    --muted: inherit;
+    --line: inherit;
+    --chip: inherit;
+    --edge: inherit;
+    --label: inherit;
+    --primary: inherit;
+    --on-accent: inherit;
+    --accent-ink: inherit;
+    --focus: inherit;
+  }
 }
 
 /* Unwind is always a night scene, so the light can glow. */
@@ -201,7 +260,8 @@
   --line: rgb(255 255 255 / 0.2);
   --chip: #14372d;
   --surface: #1c5444;
-  --focus: #5fd8a4;
+  --edge: #bdd6c9;
+  --focus: #95e1cf;
 }
 
 /* A soft shade, so lines of light never cross the words sharply. */
@@ -215,11 +275,6 @@
    follows the nav, because Next.js keeps pages you have left in the DOM. */
 body:has(.site-nav[data-unwind]) :is(.aurora, .site-footer) {
   display: none;
-}
-
-.site-nav[data-unwind] {
-  background-color: var(--canvas);
-  backdrop-filter: none;
 }
 
 @media (width >= 40rem) {
@@ -239,12 +294,19 @@ html {
 
 body {
   /* The page reaches under a notch, so keep its content clear of that. */
-  padding: 0 env(safe-area-inset-right) var(--tab-bar) env(safe-area-inset-left);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  padding: 0 env(safe-area-inset-right) var(--tab-bar)
+    max(var(--sidebar), env(safe-area-inset-left));
+  font-family: var(--font-sans);
   color: var(--ink);
   background-color: var(--canvas);
   /* Keeps the fixed background layers behind the page content. */
   isolation: isolate;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 body::before {
@@ -254,52 +316,6 @@ body::before {
   z-index: -3;
   pointer-events: none;
   background-color: var(--canvas);
-}
-
-/* ---------------------------------------------------------------------------
- * Background scene: two big flat circles and hills.
- * Only transform and opacity are animated.
- * ------------------------------------------------------------------------- */
-
-.aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  background-color: var(--scene-far);
-  animation: 24s ease-in-out infinite alternate;
-}
-
-.aurora-blob--start {
-  width: 44vmax;
-  height: 44vmax;
-  top: -20vmax;
-  left: -18vmax;
-  animation-name: aurora-drift-a;
-}
-
-.aurora-blob--end {
-  width: 30vmax;
-  height: 30vmax;
-  top: 18vh;
-  right: -16vmax;
-  animation-name: aurora-drift-b;
-}
-
-@keyframes aurora-drift-a {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(4vw, 3vh, 0) scale(1.08);
-  }
-}
-
-@keyframes aurora-drift-b {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-4vw, -4vh, 0) scale(1.1);
-  }
 }
 
 /* Very subtle inline SVG grain: no image files or requests. */
@@ -314,7 +330,6 @@ body::before {
 }
 
 /* Pause every looping layer while the tab is hidden. */
-html[data-paused="true"] .aurora-blob,
 html[data-paused="true"] .aurora-ripple__ring,
 html[data-paused="true"] .confetti-piece {
   animation-play-state: paused;
@@ -606,7 +621,6 @@ html[data-paused="true"] .confetti-piece {
     scroll-behavior: auto;
   }
 
-  .aurora-blob,
   .activity-card,
   .page-enter,
   .deck-card,

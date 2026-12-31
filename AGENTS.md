@@ -72,30 +72,24 @@ Do not add any other dependency without asking the developer first.
 - When a pressed button disappears, move focus somewhere sensible. Every page's
   `<main>` spreads `mainProps`, which is where the skip link lands.
 - Mobile-first layout; looks good from 360px wide up.
-- Visual style: bright and playful. A green page with a flat, illustrated
-  scene, one yellow action, and solid-colour cards. Tokens live in
+- Visual style: see "Toy box style" below. Tokens live in
   `src/app/globals.css` (`@theme inline` + light/dark custom properties);
   components use only those tokens, never raw palette colours or hex values.
-  - Light "Morning" (default): canvas `#D6F1E1`, ink `#12241C`, muted
-    `#3D5347`, deep green `primary` `#0B6B4B`.
-  - Dark "Night" (the `night` variant: chosen in Settings, or the device's own): canvas `#0F3A2D`, ink
-    `#EFF6F1`, muted `#BDD6C9`, mint `primary` `#5FD8A4`.
-  - No gradients on controls or text. `action` yellow `#FFC82E` with dark text
-    is reserved for `Surprise me` / `Pick for me` and the logo mark; selected
-    chips and other solid controls use `primary`.
+  - No gradients and no blur. `action` (sun) with dark text is for `Surprise me`,
+    `Pick for me`, the current tab, selected answers and the logo mark; other solid
+    controls use `primary`.
   - Each category has one solid `tone`, set with `data-tone`. Coloured cards add
     `.tone-card`, which switches the text and button tokens to dark ink in both
     themes.
   - At most one activity card per screen. Before the first pick,
     Home shows the decorative `ActivityDeck` in its place. Saved and History are
     plain lists with hairline dividers; Saved uses small tone tags. No dashed
-    boxes or nested cards.
-  - Background: two big flat circles and two hills in `scene-near` and
-    `scene-far`, close to the canvas so text stays readable. There are
-    no floating stickers, and no decoration may ever overlap content. Grain and ripples stay faint.
+    boxes. Cards are not nested, except in the desktop panels described below.
+  - The background is plain paper with faint grain and ripples. There are no
+    floating stickers, and no decoration may ever overlap content.
   - A control has an icon or words, not both. Use only an icon where everybody knows
     it (gear, trash, restart, sound), with an `aria-label` and a `title`.
-    Everything else is in words. The tab bar on phones and the
+    Everything else is in words. The tab bar on phones, the desktop sidebar and the
     theme (Light, Dark, Auto) have both. Icons come from
     `Icons.tsx`. No emojis: they look different on every device.
   - Sparkles are only the logo, never on a button.
@@ -108,17 +102,19 @@ Do not add any other dependency without asking the developer first.
     picture.
   - Entrances: pages rise, the Home deck fans out, a new activity flips over and
     the Home face pops. They run once and fill backwards only.
-  - Borders are 1px. Panels and cards use `border-line`; secondary buttons use
-    `border-muted`, because a control's edge needs 3:1 against what is around it.
+  - Dividers are 1px `border-line`. Cards have an `outline`; buttons use
+    `border-edge`, because a control's edge needs 3:1 against what is around it.
   - Focus rings need 3:1 too. Where one ring cannot manage that, use two bands,
     one light and one dark. `e2e/accessibility.spec.ts` measures both in each
     theme, plus 320px reflow and 44px touch targets.
   - Spacing scale: 4/8/12/16/24/32/48/64px. Type scale: Tailwind `text-xs` to
     `text-8xl`; `text-xs` is for the footer, notices and
     tab labels only.
-  - Below `lg` content and footer are `max-w-2xl`. The nav is `max-w-280` on
-    every page, so it never moves. From `sm` up the nav is a row at
-    the top and the active link has a small underline. Below `sm` it is a tab bar
+  - Below `lg` content and footer are `max-w-2xl`. The nav never moves between
+    pages. From `lg` up it is a sidebar, `--sidebar` wide, with an icon and a word
+    for each page and Settings at the bottom; `body` keeps that space free. From `sm`
+    to `lg` it is a row at the top and the active link has a small underline.
+    Below `sm` it is a tab bar
     fixed to the bottom, with an icon and a short label for each page and no brand.
     Its height is `--tab-bar`, which the page, sticky buttons and full-height
     screens leave free. While Netlify's badge (`#nl-badge-frame`, bottom right) is
@@ -129,7 +125,8 @@ Do not add any other dependency without asking the developer first.
     never finishes the activity. Outside and safety tips show before accepting;
     other tips wait for the in-progress view.
   - Pick shows each question as a solid tone panel (`.tone-card`) holding one
-    compact bar of radio options. `Any` comes first and is selected by default,
+    compact bar of radio options; from `lg` up it is a plain panel with separate
+    options (`.tone-below-lg`). `Any` comes first and is selected by default,
     in white; a real answer uses `primary`. Selection is styled with `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
     sticky full-width button on a solid canvas strip with a short fade above it;
     at the end of the page neither covers the last question.
@@ -142,13 +139,19 @@ Do not add any other dependency without asking the developer first.
       12px 20px of padding. Only the main action (`primaryActionClasses`) may be a
       large pill. The classes in `src/components/ui.ts` do this.
     - Body text is 16-17px. Page titles are smaller than on phones (`text-3xl`).
-    - Home: title and actions on the left; today's puzzle and the deck on the right.
-      An activity takes the top of the right column, and the left never moves.
-    - Pick has `Pick for me` at the top of the right column, where it stays in view,
-      and the activity below it. Saved has two columns, and History has its list
+    - Parts of a page are plain panels (`panelClasses`), with coloured cards in them.
+    - Home is a dashboard: a panel with the actions and three example cards, today's
+      puzzle and `WeekPanel` beside it, and `QuickGames` below. An activity takes the
+      place of the examples, and the buttons above it never move. The h1 stays
+      "Unbored", for screen readers only.
+    - Play has a wide daily card with the streak and today's time, then the games in
+      3 columns, coloured only behind their drawing.
+    - Pick has a panel on the right with the answers, `Pick for me` and the activity
+      (`compact`, with its steps folded). It stays in view while it is shorter than
+      the questions. Saved has two columns, and History has its list
       beside the title. When empty, both use `EmptyState` beside the title.
     - In a bar of segments the check is inside the segment (`Segment`).
-    - Nothing is hidden under the header when a page opens (`e2e/desktop.spec.ts`).
+    - Nothing is hidden under the sidebar when a page opens (`e2e/desktop.spec.ts`).
   - Never show a selected or pressed state by fill alone. Add a check icon and an
     edge of at least 3:1: a 2px `border-ink` on Pick's answers, or the button's
     own solid fill where that is dark enough (Save).
@@ -159,9 +162,31 @@ Do not add any other dependency without asking the developer first.
   - Keep text at WCAG AA (4.5:1 normal, 3:1 large text) in both themes and on
     every category tone.
 
+## Toy box style
+
+Everything looks like a printed game box: paper, thick ink outlines, hard shadows.
+
+- Colours: page `paper` `#FFF4E2`, cards white, `ink` `#142019`, muted `#4A5650`,
+  `forest` `#1F5F4A` for the sidebar and hero, sun `#FFC83D`. Dark: paper `#0E2B22`,
+  cards `#15392D`, text `#F3F6F1`. Pastels and forest are the same in both.
+- `forest` is also a utility (`lg:forest`) that switches text, edges and focus rings to
+  cream. `paper` and `paper-ink` are the page's own colours, also inside it.
+- `outline` is the line around cards and every hard shadow. In the dark theme it is
+  almost black, so it cannot be a button's edge: that is `edge`, which is light there.
+- Outlines are 2.5px, 2px on icon tiles. Shadows have no blur: `shadow-hard-sm` (3px) on
+  buttons, `shadow-card` (5px) and `shadow-lift` (7px).
+- Radius: cards 20-28px, buttons 12px, icon tiles 10px, chips full. Every button is one of
+  the classes in `src/components/ui.ts`.
+- Fonts: headings Bricolage Grotesque (`font-display`), text Inter, and Space Mono
+  (`font-mono`, bold) for clocks and short uppercase labels.
+- Small tilts are fine on cards, tiles and one word of a heading, never on running text
+  or form inputs.
+- Buttons and cards lift 2px on hover and cover their shadow when pressed.
+
 ## Settings
 
-`/settings` is a gear in the header from `sm` up. On phones the tab bar stays at 5
+`/settings` is a gear in the header from `sm` up, and at the end of the sidebar.
+On phones the tab bar stays at 5
 items, and History links to it. All its controls fit a 360x740 screen above the tabs.
 
 - From `sm` up each group is a card and each setting a `SettingsRow`: title and

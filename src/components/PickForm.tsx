@@ -1,10 +1,17 @@
 "use client";
 
-import { useState, type FormEvent, type RefObject } from "react";
+import {
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { CheckIcon } from "@/components/Icons";
 import { MoodFace, type Face } from "@/components/MoodFace";
 import { primaryActionClasses } from "@/components/ui";
+import { filtersToQueryString } from "@/lib/pickParams";
 import type { PickerFilters } from "@/lib/picker";
 import {
   BUDGETS,
@@ -83,7 +90,10 @@ interface QuestionProps<T extends string | number> {
   anyFace?: Face;
 }
 
-/** One question as a coloured panel of radio options, starting with "Any". */
+/**
+ * One question as a panel of radio options, starting with "Any": a coloured one
+ * with a bar on phones, a plain one with separate options on a desktop.
+ */
 function Question<T extends string | number>({
   name,
   legend,
@@ -102,14 +112,14 @@ function Question<T extends string | number>({
   return (
     <fieldset
       data-tone={tone}
-      className="tone-card min-w-0 rounded-3xl bg-tone p-4"
+      className="tone-card tone-below-lg min-w-0 rounded-3xl bg-tone p-4 lg:border lg:border-line lg:bg-surface lg:p-5"
     >
       {/* Floating keeps the legend inside the panel instead of on its edge. */}
       <legend className="float-left mb-3 w-full px-1 text-base font-bold text-ink">
         {legend}
       </legend>
       <div
-        className={`clear-both grid rounded-3xl bg-chip p-1 ${columnsClass}`}
+        className={`clear-both grid rounded-3xl bg-chip p-1 lg:gap-2 lg:bg-transparent lg:p-0 ${columnsClass}`}
       >
         {choices.map((choice) => {
           // Styled with :checked, so a tap shows even before the page's
@@ -120,7 +130,7 @@ function Question<T extends string | number>({
           // show on both, and inset, because the options touch each other.
           const checkedClasses =
             choice.value === undefined
-              ? "peer-checked:bg-surface peer-checked:text-ink"
+              ? "peer-checked:bg-surface peer-checked:text-ink lg:peer-checked:bg-art-paper lg:peer-checked:text-tone-ink"
               : "peer-checked:bg-primary peer-checked:text-on-accent";
           return (
             <label key={choice.label} className="group block cursor-pointer">
@@ -134,7 +144,7 @@ function Question<T extends string | number>({
                 className="peer sr-only max-sm:scroll-mb-44"
               />
               <span
-                className={`relative flex min-h-11 w-full flex-col items-center justify-center gap-1 border-2 border-transparent px-0.5 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none max-[22rem]:tracking-tighter ${checkedClasses} ${choice.face ? "rounded-2xl py-1.5" : "rounded-full"}`}
+                className={`relative flex min-h-11 w-full flex-col items-center justify-center gap-1 border-2 border-transparent px-0.5 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none max-[22rem]:tracking-tighter lg:rounded-xl lg:text-ink lg:not-peer-checked:bg-chip ${checkedClasses} ${choice.face ? "rounded-2xl py-1.5" : "rounded-full"}`}
               >
                 {choice.face ? (
                   <MoodFace
@@ -166,15 +176,59 @@ function Question<T extends string | number>({
   );
 }
 
+/** "Feeling: Any" and so on, beside the questions on a desktop. */
+function AnswerSummary({ answers }: { answers: PickerFilters }) {
+  const { mood, time, social, budget } = answers;
+  const rows = [
+    ["Feeling", mood && MOOD_LABELS[mood]],
+    ["Time", time && `${time} min`],
+    ["People", social && social !== "either" && SOCIAL_LABELS[social]],
+    ["Budget", budget && BUDGET_LABELS[budget]],
+  ] as const;
+  return (
+    <div className="hidden flex-col gap-2 lg:flex">
+      <p className="text-lg font-bold tracking-tight text-ink">Your answers</p>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-base">
+        {rows.map(([question, answer]) => (
+          <div key={question} className="contents">
+            <dt className="text-muted">{question}</dt>
+            <dd className="font-semibold text-ink">{answer || "Any"}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export interface PickFormProps {
   /** Answers the form starts with (from the URL). */
   initialFilters: PickerFilters;
   onSubmit: (filters: PickerFilters) => void;
   formRef?: RefObject<HTMLFormElement | null>;
+  /** The suggested activity, under the button. */
+  children: ReactNode;
 }
 
-export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
+/**
+ * The questions, then the button and what it finds. From `lg` up those two are
+ * a panel beside the questions, which also lists the answers.
+ */
+export function PickForm({
+  initialFilters,
+  onSubmit,
+  formRef,
+  children,
+}: PickFormProps) {
+  const formId = useId();
   const [answers, setAnswers] = useState<PickerFilters>(initialFilters);
+
+  // A new address, such as with the back button, brings its own answers.
+  const urlKey = filtersToQueryString(initialFilters);
+  const [shownKey, setShownKey] = useState(urlKey);
+  if (urlKey !== shownKey) {
+    setShownKey(urlKey);
+    setAnswers(initialFilters);
+  }
 
   function selectAnswer<T extends keyof PickerFilters>(
     name: T,
@@ -189,15 +243,15 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
   }
 
   return (
-    <form
-      ref={formRef}
-      action="/pick"
-      method="get"
-      onSubmit={handleSubmit}
-      // From `lg` up its two parts are placed in the columns of the page.
-      className="flex flex-col gap-3 lg:contents"
-    >
-      <div className="contents lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-3">
+    <>
+      <form
+        id={formId}
+        ref={formRef}
+        action="/pick"
+        method="get"
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-3 lg:gap-4"
+      >
         <Question
           name="mood"
           tone="create"
@@ -206,7 +260,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
           options={MOOD_OPTIONS}
           value={answers.mood}
           onSelect={(value) => selectAnswer("mood", value)}
-          columnsClass="grid-cols-3 sm:grid-cols-6"
+          columnsClass="grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6"
         />
         <Question
           name="time"
@@ -217,7 +271,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
           onSelect={(value) => selectAnswer("time", value)}
           columnsClass="grid-cols-3 sm:grid-cols-6"
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
           <Question
             name="social"
             tone="move"
@@ -225,7 +279,7 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
             options={SOCIAL_OPTIONS}
             value={answers.social === "either" ? undefined : answers.social}
             onSelect={(value) => selectAnswer("social", value)}
-            columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
+            columnsClass="grid-cols-3"
           />
           <Question
             name="budget"
@@ -234,19 +288,26 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
             options={BUDGET_OPTIONS}
             value={answers.budget}
             onSelect={(value) => selectAnswer("budget", value)}
-            columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
+            columnsClass="grid-cols-3"
           />
         </div>
-      </div>
+      </form>
 
-      {/* On phones the questions scroll away under this strip. The fade above
-          it is as high as the space there, so at the end it covers nothing. From
-          `lg` up it stays at the top of the right column, over the activity. */}
-      <div className="sticky bottom-(--tab-bar) z-20 -mx-4 mt-3 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:m-0 sm:bg-transparent sm:p-0 sm:before:hidden lg:sticky lg:top-20 lg:bottom-auto lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-start">
-        <button type="submit" className={`${primaryActionClasses} w-full`}>
-          Pick for me
-        </button>
+      <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4 lg:rounded-3xl lg:border lg:border-line lg:bg-surface lg:p-5">
+        <AnswerSummary answers={answers} />
+        {/* On phones the questions scroll away under this strip. The fade above
+            it is as high as the space there, so at the end it covers nothing. */}
+        <div className="sticky bottom-(--tab-bar) z-20 -mx-4 -mt-2 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:mx-0 sm:-mt-5 sm:bg-transparent sm:p-0 sm:before:hidden lg:mt-0">
+          <button
+            type="submit"
+            form={formId}
+            className={`${primaryActionClasses} w-full`}
+          >
+            Pick for me
+          </button>
+        </div>
+        {children}
       </div>
-    </form>
+    </>
   );
 }

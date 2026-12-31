@@ -1,4 +1,4 @@
-import { dayNumberFromKey, formatShortDay } from "@/lib/calendar";
+import { dayNumberFromKey, formatShortDay, weekdayOf } from "@/lib/calendar";
 import { gameByKey } from "@/lib/games/catalog";
 import {
   formatHints,
@@ -25,14 +25,10 @@ export const DAILY_ROTATION: readonly AnySlot[] = [
   { game: "wordScramble", level: "hard" },
 ];
 
-/** 1 January 1970, day 0, was a Thursday. */
-const WEEKDAY_OF_DAY_ZERO = 4;
-
 /** The puzzle for a local day; the same for everyone with that date. */
 export function dailyPuzzleFor(dayKey: string): DailyPuzzle {
   const day = dayNumberFromKey(dayKey) ?? 0;
-  const weekday = (day + WEEKDAY_OF_DAY_ZERO) % DAILY_ROTATION.length;
-  return { dayKey, ...DAILY_ROTATION[weekday] };
+  return { dayKey, ...DAILY_ROTATION[weekdayOf(day)] };
 }
 
 export const EMPTY_DAILY_RECORDS: DailyRecords = { completed: {} };

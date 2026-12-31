@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-const CANVAS = { light: "rgb(214, 241, 225)", dark: "rgb(15, 58, 45)" };
+const CANVAS = { light: "rgb(255, 244, 226)", dark: "rgb(14, 43, 34)" };
 
 test("a chosen theme is there before the app starts, on every device", async ({
   page,
@@ -39,7 +39,7 @@ test("a chosen theme is there before the app starts, on every device", async ({
     await page.goto("/settings");
     await expect(
       page.locator(
-        `meta[name=theme-color]:not([content="${theme === "dark" ? "#0f3a2d" : "#d6f1e1"}"])`,
+        `meta[name=theme-color]:not([content="${theme === "dark" ? "#0e2b22" : "#fff4e2"}"])`,
       ),
     ).toHaveCount(0);
     expect(await canvas()).toBe(CANVAS[theme]);

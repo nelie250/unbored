@@ -21,24 +21,33 @@ export const gameContainerClasses =
 /** From `lg` up the title is on the left, and the rest beside it. */
 export const splitContainerClasses = `${containerClasses} lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6`;
 
+/** A plain panel, for the parts of a desktop page. */
+export const panelClasses =
+  "rounded-3xl border-[2.5px] border-outline bg-surface shadow-card";
+
 export const pageTitleClasses =
   "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-3xl";
 
-/** From `lg` up only this one is a large pill; the others are 44px high. */
-export const primaryActionClasses =
-  "inline-flex min-h-16 items-center justify-center gap-2 rounded-full lg:min-h-14 bg-action px-8 text-base font-bold text-on-action transition-transform duration-150 hover:-translate-y-1 active:scale-95 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+/**
+ * Every button: an outline and a hard shadow, which it covers when pressed. The
+ * tests look for `border`, so the real width has to win over it.
+ */
+const buttonClasses =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-[2.5px]! text-base shadow-hard-sm transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:translate-y-0";
 
-export const solidButtonClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full lg:min-h-11 lg:rounded-xl lg:px-5 lg:py-2.5 lg:leading-5 bg-primary px-6 text-base font-semibold text-on-accent transition-transform duration-150 hover:-translate-y-1 active:scale-95 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+const buttonSizeClasses =
+  "min-h-12 px-6 font-semibold lg:min-h-11 lg:px-5 lg:py-2 lg:leading-5";
 
-export const secondaryButtonClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full lg:min-h-11 lg:rounded-xl lg:px-5 lg:py-2.5 lg:leading-5 border border-muted bg-chip px-6 text-base font-semibold text-ink transition-transform duration-150 hover:-translate-y-1 active:scale-95 motion-reduce:active:scale-100 hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+/** From `lg` up only this one is large; the others are 44px high. */
+export const primaryActionClasses = `${buttonClasses} min-h-16 border-outline bg-action px-8 font-bold text-on-action lg:min-h-14`;
 
-export const dangerButtonClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full lg:min-h-11 lg:rounded-xl lg:px-5 lg:py-2.5 lg:leading-5 border border-muted bg-chip px-6 text-base font-semibold text-danger transition-transform duration-150 hover:-translate-y-1 active:scale-95 motion-reduce:active:scale-100 hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+export const solidButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-outline bg-primary text-on-accent`;
 
-export const dangerSolidButtonClasses =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full lg:min-h-11 lg:rounded-xl lg:px-5 lg:py-2.5 lg:leading-5 bg-danger px-6 text-base font-semibold text-on-danger transition-transform duration-150 hover:-translate-y-1 active:scale-95 motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+export const secondaryButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-edge bg-chip text-ink`;
+
+export const dangerButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-edge bg-chip text-danger`;
+
+export const dangerSolidButtonClasses = `${buttonClasses} ${buttonSizeClasses} border-outline bg-danger text-on-danger`;
 
 export const cardClasses =
-  "activity-card tone-card relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-tone p-6 shadow-card sm:p-8 lg:gap-4 lg:p-6";
+  "activity-card tone-card relative flex flex-col gap-6 overflow-hidden rounded-3xl border-[2.5px] border-outline bg-tone p-6 shadow-card sm:p-8 lg:gap-4 lg:p-6";
