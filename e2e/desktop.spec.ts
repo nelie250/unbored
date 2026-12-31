@@ -214,7 +214,7 @@ for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1366, height: 768 },
 ]) {
-  test(`Help me pick has a panel with the answers, the button and the activity at ${viewport.width}px`, async ({
+  test(`Help me pick has a receipt with the answers and the button, over the activity, at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -246,7 +246,8 @@ for (const viewport of [
     expect(await boxOf(button)).toEqual(before);
     const cardBox = await boxOf(card);
     expect(cardBox.top).toBeGreaterThan(before.bottom);
-    expect(cardBox.left).toBe(before.left);
+    // Both tilt a little, so they are only about as far to the left.
+    expect(Math.abs(cardBox.left - before.left)).toBeLessThan(32);
     expect(cardBox.top).toBeLessThan(viewport.height / 2 + 50);
   });
 

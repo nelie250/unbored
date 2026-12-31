@@ -1,8 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { PlayHub } from "@/components/games/PlayHub";
 import { GAMES } from "@/lib/games/catalog";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 it("lists every game, with a link only for the ones you can play", () => {
   render(<PlayHub />);
@@ -26,4 +30,17 @@ it("lists every game, with a link only for the ones you can play", () => {
       expect(item.getByText("Coming soon")).toBeInTheDocument();
     }
   });
+});
+
+it("marks the newest game, and the one in today's puzzle", () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  // A Thursday: Goodnight Windows.
+  vi.setSystemTime(new Date(2026, 11, 31, 12));
+  render(<PlayHub />);
+  const link = (name: string) => screen.getByRole("link", { name });
+
+  expect(link("Play Goodnight Windows")).toHaveAccessibleDescription(/^Today /);
+  expect(link("Play Pixel Picture")).toHaveAccessibleDescription(/^New /);
+  expect(screen.getAllByText("Today")).toHaveLength(1);
+  expect(screen.getAllByText("New")).toHaveLength(1);
 });

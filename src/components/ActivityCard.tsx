@@ -258,21 +258,15 @@ export function ActivityCard({
     <article
       data-status={status}
       data-tone={activity.category}
-      className={`${cardClasses} ${compact ? "lg:gap-3! lg:p-5!" : ""}`}
+      className={`${cardClasses} ${compact ? "lg:gap-3! lg:p-5!" : ""} ${compact && status === "suggested" ? "lg:-rotate-1" : ""}`}
     >
       {celebrating && !reducedMotion ? <ConfettiBurst /> : null}
       <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className="inline-flex items-center gap-2 font-semibold text-accent-ink">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-primary"
-            />
+        <div className="flex flex-wrap items-center gap-x-4 font-mono text-sm font-bold uppercase">
+          <span className="text-accent-ink">
             {CATEGORY_LABELS[activity.category]}
           </span>
-          <span className="inline-flex items-center gap-2 text-muted">
-            {activity.minutes}&nbsp;min
-          </span>
+          <span className="text-muted">{activity.minutes}&nbsp;min</span>
         </div>
         <CategoryArt
           category={activity.category}
@@ -315,7 +309,7 @@ export function ActivityCard({
 
       {status === "suggested" ? (
         <div
-          className={`flex flex-wrap items-center gap-4 pt-2 ${compact ? "lg:gap-2 lg:pt-0" : ""}`}
+          className={`flex flex-wrap items-center gap-4 pt-2 lg:gap-2 ${compact ? "lg:pt-0" : ""}`}
         >
           {activity.play ? (
             // A game keeps its own time and records itself when it is finished.

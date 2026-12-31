@@ -180,9 +180,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       const widths = await chosen
         .locator("input + span")
         .evaluateAll((chips) =>
-          chips.map((chip) => getComputedStyle(chip).borderTopWidth),
+          chips.map((chip) =>
+            parseFloat(getComputedStyle(chip).borderTopWidth),
+          ),
         );
-      expect(widths).toEqual(["2px", "2px", "2px", "2px"]);
+      // 2.5px, which browsers round down to whole pixels of the screen.
+      expect(Math.min(...widths)).toBeGreaterThanOrEqual(2);
     }
 
     // The check follows the choice.

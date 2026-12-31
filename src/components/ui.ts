@@ -31,6 +31,10 @@ export const sectionTitleClasses =
 export const textLinkClasses =
   "inline-flex min-h-11 items-center rounded-lg px-2 text-base font-semibold text-accent-ink underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none";
 
+/** A large title with a `Highlight` in it. */
+export const heroTitleClasses =
+  "text-title font-extrabold tracking-tight text-ink lg:text-title-lg";
+
 export const pageTitleClasses =
   "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-3xl";
 

@@ -16,6 +16,8 @@ export interface GameInfo {
   /** Card colour, borrowed from the activity categories. */
   tone: Category;
   playable: boolean;
+  /** The latest addition, which gets a badge on the hub. */
+  isNew?: true;
 }
 
 export const GAMES: readonly GameInfo[] = [
@@ -78,6 +80,7 @@ export const GAMES: readonly GameInfo[] = [
     difficulty: ["Easy", "Hard"],
     tone: "connect",
     playable: true,
+    isNew: true,
   },
 ];
 

@@ -4,11 +4,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
+import { Highlight } from "@/components/Highlight";
 import { PickForm } from "@/components/PickForm";
 import {
   containerClasses,
   mainProps,
-  pageTitleClasses,
+  heroTitleClasses,
   secondaryButtonClasses,
 } from "@/components/ui";
 import { useActivityPicker } from "@/hooks/useActivityPicker";
@@ -74,13 +75,16 @@ export function PickScreen() {
     <main
       {...mainProps}
       // From `lg` up the answers, the button and the activity are on the right.
-      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:content-start lg:items-start lg:gap-5 lg:py-8 xl:grid-cols-[minmax(0,1fr)_23rem]`}
+      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:content-start lg:items-start lg:gap-x-8 lg:gap-y-5 lg:py-8 xl:grid-cols-[minmax(0,1fr)_23rem]`}
     >
       <header className="flex flex-col gap-4 lg:col-span-2 lg:gap-2">
-        <h1 className={pageTitleClasses}>Help me pick</h1>
-        <p className="text-base leading-relaxed text-muted">
-          Skip any question you like.
-        </p>
+        {/* Smaller on phones, so that the highlight stays on one line. */}
+        <h1
+          className={`${heroTitleClasses} max-sm:text-4xl max-[22rem]:text-3xl`}
+        >
+          Order <Highlight tone="connect">something to do.</Highlight>
+        </h1>
+        <p className="text-base text-muted">Skip any question you like.</p>
       </header>
 
       <PickForm

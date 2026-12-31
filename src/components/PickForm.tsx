@@ -82,8 +82,8 @@ interface QuestionProps<T extends string | number> {
   /** The chosen value; undefined means "Any". */
   value: T | undefined;
   onSelect: (value: T | undefined) => void;
-  /** Grid columns for the bar, including the "Any" option. */
-  columnsClass: string;
+  /** Its place in the list, from 1. */
+  number: number;
   /** Panel colour, borrowed from the activity categories. */
   tone: Category;
   /** Shows a face for "Any" too, when the other options have one. */
@@ -91,8 +91,8 @@ interface QuestionProps<T extends string | number> {
 }
 
 /**
- * One question as a panel of radio options, starting with "Any": a coloured one
- * with a bar on phones, a plain one with separate options on a desktop.
+ * One question as a panel of radio chips, starting with "Any": a coloured panel
+ * on phones, a plain one on a desktop.
  */
 function Question<T extends string | number>({
   name,
@@ -100,7 +100,7 @@ function Question<T extends string | number>({
   options,
   value,
   onSelect,
-  columnsClass,
+  number,
   tone,
   anyFace,
 }: QuestionProps<T>) {
@@ -112,71 +112,63 @@ function Question<T extends string | number>({
   return (
     <fieldset
       data-tone={tone}
-      className="tone-card tone-below-lg min-w-0 rounded-3xl bg-tone p-4 lg:border lg:border-line lg:bg-surface lg:p-5"
+      className="tone-card tone-below-lg min-w-0 rounded-[20px] border-[2.5px] border-outline bg-tone p-4 shadow-card sm:max-lg:px-3 lg:bg-surface lg:p-5"
     >
       {/* Floating keeps the legend inside the panel instead of on its edge. */}
-      <legend className="float-left mb-3 w-full px-1 text-base font-bold text-ink">
+      <legend className="float-left mb-3 flex w-full items-center gap-2.5 font-display text-lg leading-6 font-extrabold tracking-tight text-ink sm:text-xl">
+        <span
+          aria-hidden="true"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border-2 border-outline bg-art-paper font-mono text-base tracking-normal text-tone-ink lg:bg-tone"
+        >
+          {number}
+        </span>
         {legend}
       </legend>
-      <div
-        className={`clear-both grid rounded-3xl bg-chip p-1 lg:gap-2 lg:bg-transparent lg:p-0 ${columnsClass}`}
-      >
-        {choices.map((choice) => {
-          // Styled with :checked, so a tap shows even before the page's
-          // JavaScript is ready. A real answer is solid and "Any" is white;
-          // both also get a dark border and a check, so that the choice never
-          // depends on the fill alone.
-          // The focus ring is light outside and dark inside, because it has to
-          // show on both, and inset, because the options touch each other.
-          const checkedClasses =
-            choice.value === undefined
-              ? "peer-checked:bg-surface peer-checked:text-ink lg:peer-checked:bg-art-paper lg:peer-checked:text-tone-ink"
-              : "peer-checked:bg-primary peer-checked:text-on-accent";
-          return (
-            <label key={choice.label} className="group block cursor-pointer">
-              <input
-                type="radio"
-                name={name}
-                value={choice.value ?? "any"}
-                checked={choice.value === value}
-                onChange={() => onSelect(choice.value)}
-                // On phones, keeps the focused answer above the sticky button.
-                className="peer sr-only max-sm:scroll-mb-44"
-              />
-              <span
-                className={`relative flex min-h-11 w-full flex-col items-center justify-center gap-1 border-2 border-transparent px-0.5 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none max-[22rem]:tracking-tighter lg:rounded-xl lg:text-ink lg:not-peer-checked:bg-chip ${checkedClasses} ${choice.face ? "rounded-2xl py-1.5" : "rounded-full"}`}
-              >
-                {choice.face ? (
-                  <MoodFace
-                    face={choice.face}
-                    className="h-10 w-10 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6 group-has-checked:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
-                  />
-                ) : null}
-                <span
-                  className={
-                    typeof choice.value === "number"
-                      ? "whitespace-nowrap"
-                      : undefined
-                  }
-                >
-                  {choice.label}
-                </span>
-                {/* On the corner, clear of the words, so nothing moves. */}
-                <CheckIcon
-                  data-check
-                  strokeWidth={4}
-                  className="absolute -top-2 -right-1.5 hidden h-5 w-5 rounded-full border-2 border-ink bg-surface p-0.5 text-ink group-has-checked:block"
+      <div className="clear-both flex flex-wrap gap-x-2 gap-y-2.5">
+        {choices.map((choice) => (
+          <label key={choice.label} className="group block cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={choice.value ?? "any"}
+              checked={choice.value === value}
+              onChange={() => onSelect(choice.value)}
+              // On phones, keeps the focused answer above the sticky button.
+              className="peer sr-only max-sm:scroll-mb-44"
+            />
+            {/* Styled with :checked, so a tap shows even before the page's
+                JavaScript is ready. The check, the shadow and the tilt keep
+                the choice from depending on the fill alone. */}
+            <span className="relative flex min-h-11 items-center gap-2 rounded-full border-[2.5px] border-edge bg-surface px-3 text-base font-medium whitespace-nowrap text-ink transition-transform duration-150 peer-checked:-rotate-2 peer-checked:bg-action peer-checked:font-extrabold peer-checked:text-on-action peer-checked:shadow-hard-sm peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas peer-focus-visible:outline-none peer-not-checked:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:peer-not-checked:hover:translate-y-0">
+              {choice.face ? (
+                <MoodFace
+                  face={choice.face}
+                  className={`-ml-1 h-7 w-7 rounded-full ${choice.value === undefined ? "ring-2 ring-tone-ink" : ""}`}
                 />
+              ) : null}
+              {/* The hidden copy is as wide as the bold text, so choosing an
+                  answer does not move the others. */}
+              <span
+                data-label={choice.label}
+                className="grid justify-items-center after:invisible after:h-0 after:overflow-hidden after:font-extrabold after:content-[attr(data-label)]"
+              >
+                {choice.label}
               </span>
-            </label>
-          );
-        })}
+              {/* On the corner, clear of the words. */}
+              <CheckIcon
+                data-check
+                strokeWidth={4}
+                className="absolute -top-2 -right-1.5 hidden h-5 w-5 rounded-full border-2 border-tone-ink bg-art-paper p-0.5 text-tone-ink group-has-checked:block"
+              />
+            </span>
+          </label>
+        ))}
       </div>
     </fieldset>
   );
 }
 
-/** "Feeling: Any" and so on, beside the questions on a desktop. */
+/** "Feeling: Any" and so on, on the receipt beside the questions on a desktop. */
 function AnswerSummary({ answers }: { answers: PickerFilters }) {
   const { mood, time, social, budget } = answers;
   const rows = [
@@ -186,13 +178,16 @@ function AnswerSummary({ answers }: { answers: PickerFilters }) {
     ["Budget", budget && BUDGET_LABELS[budget]],
   ] as const;
   return (
-    <div className="hidden flex-col gap-2 lg:flex">
-      <p className="text-lg font-bold tracking-tight text-ink">Your answers</p>
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-base">
+    <div className="hidden font-mono text-sm font-bold uppercase lg:block">
+      <p className="pb-1 tracking-widest text-ink">Your answers</p>
+      <dl>
         {rows.map(([question, answer]) => (
-          <div key={question} className="contents">
+          <div
+            key={question}
+            className="flex justify-between gap-4 border-t-2 border-dashed border-line py-1 last:border-b-2"
+          >
             <dt className="text-muted">{question}</dt>
-            <dd className="font-semibold text-ink">{answer || "Any"}</dd>
+            <dd className="text-ink">{answer || "Any"}</dd>
           </div>
         ))}
       </dl>
@@ -211,7 +206,7 @@ export interface PickFormProps {
 
 /**
  * The questions, then the button and what it finds. From `lg` up those two are
- * a panel beside the questions, which also lists the answers.
+ * beside the questions, with the button on a receipt that lists the answers.
  */
 export function PickForm({
   initialFilters,
@@ -250,61 +245,62 @@ export function PickForm({
         action="/pick"
         method="get"
         onSubmit={handleSubmit}
-        className="flex flex-col gap-3 lg:gap-4"
+        className="flex flex-col gap-4"
       >
         <Question
           name="mood"
+          number={1}
           tone="create"
           anyFace="any"
           legend="How are you feeling?"
           options={MOOD_OPTIONS}
           value={answers.mood}
           onSelect={(value) => selectAnswer("mood", value)}
-          columnsClass="grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6"
         />
         <Question
           name="time"
+          number={2}
           tone="learn"
           legend="How much time do you have?"
           options={TIME_OPTIONS}
           value={answers.time}
           onSelect={(value) => selectAnswer("time", value)}
-          columnsClass="grid-cols-3 sm:grid-cols-6"
         />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-4 xl:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <Question
             name="social"
+            number={3}
             tone="move"
             legend="Alone or with people?"
             options={SOCIAL_OPTIONS}
             value={answers.social === "either" ? undefined : answers.social}
             onSelect={(value) => selectAnswer("social", value)}
-            columnsClass="grid-cols-3"
           />
           <Question
             name="budget"
+            number={4}
             tone="relax"
             legend="What is your budget?"
             options={BUDGET_OPTIONS}
             value={answers.budget}
             onSelect={(value) => selectAnswer("budget", value)}
-            columnsClass="grid-cols-3"
           />
         </div>
       </form>
 
-      <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4 lg:rounded-3xl lg:border lg:border-line lg:bg-surface lg:p-5">
-        <AnswerSummary answers={answers} />
-        {/* On phones the questions scroll away under this strip. The fade above
-            it is as high as the space there, so at the end it covers nothing. */}
-        <div className="sticky bottom-(--tab-bar) z-20 -mx-4 -mt-2 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:mx-0 sm:-mt-5 sm:bg-transparent sm:p-0 sm:before:hidden lg:mt-0">
-          <button
-            type="submit"
-            form={formId}
-            className={`${primaryActionClasses} w-full`}
-          >
-            Pick for me
-          </button>
+      <div className="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-5">
+        <div className="contents lg:flex lg:rotate-1 lg:flex-col lg:gap-3 lg:rounded-lg lg:border-[2.5px] lg:border-outline lg:bg-surface lg:p-4 lg:shadow-lift">
+          <AnswerSummary answers={answers} />
+          {/* On phones the questions scroll away under this strip. */}
+          <div className="sticky bottom-[calc(var(--tab-bar)-1px)] z-20 -mx-4 -mt-2 border-t-[2.5px] border-outline bg-canvas px-4 py-2 sm:static sm:mx-0 sm:-mt-3 sm:border-0 sm:bg-transparent sm:p-0 lg:mt-0">
+            <button
+              type="submit"
+              form={formId}
+              className={`${primaryActionClasses} w-full`}
+            >
+              Pick for me
+            </button>
+          </div>
         </div>
         {children}
       </div>

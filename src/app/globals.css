@@ -46,6 +46,10 @@
   --text-section--line-height: 1.2;
   --text-section-lg: 1.6875rem;
   --text-section-lg--line-height: 1.2;
+  --text-feature: 2.625rem;
+  --text-feature--line-height: 1;
+  --text-badge: 0.6875rem;
+  --text-badge--line-height: 1rem;
   --color-chip: var(--chip);
   --color-primary: var(--primary);
   --color-action: var(--action);

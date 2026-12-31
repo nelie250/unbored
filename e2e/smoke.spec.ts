@@ -143,11 +143,11 @@ test("works offline after one visit", async ({ page, context }) => {
   await context.setOffline(true);
 
   for (const [path, heading] of [
-    ["/pick", "Help me pick"],
+    ["/pick", "Order something to do."],
     ["/saved", "Saved"],
     ["/history", "History"],
     ["/unwind", "Unwind"],
-    ["/play", "Play"],
+    ["/play", "Pick a game, any game."],
     ["/daily", "Daily puzzle"],
     ["/play/memory-match", "Memory Match"],
     ["/play/tile-slide", "Tile Slide"],
@@ -830,7 +830,7 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     await expect(daily, where).toBeInViewport({ ratio: 1 });
     const region = page.getByRole("region", { name: "Today's puzzle" });
     await expect(
-      region.getByText(width < 1024 ? "1-day puzzle streak" : /^1\sday$/),
+      region.getByText(width < 640 ? "1-day puzzle streak" : /^1\sday$/),
       where,
     ).toBeVisible();
     const cards = page.getByRole("main").getByRole("listitem");
@@ -851,9 +851,11 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     if ([360, 768, 1440].includes(width)) {
       expect(whole.length, where).toBeGreaterThanOrEqual(4);
     }
-    // Every part of a card belongs to its link.
-    const [first] = await cards.all();
-    expect(await first.getByRole("link").boundingBox()).toEqual(boxes[1]);
+    // Every part of a box belongs to its link, and tilts with it.
+    const link = cards.first().getByRole("link");
+    expect(await link.boundingBox()).toEqual(
+      await link.locator("..").boundingBox(),
+    );
 
     if (width >= 1024) {
       // The daily card is as wide as the three columns of games below it.
@@ -869,7 +871,7 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     }
 
     // With the gaps between them, the cards fill the whole grid.
-    const gap = width < 640 ? 12 : 16;
+    const gap = width < 640 ? 12 : 20;
     const right = Math.max(...boxes.map((box) => box.x + box.width));
     const bottom = Math.max(...boxes.map((box) => box.y + box.height));
     const grid = (right - boxes[0].x + gap) * (bottom - boxes[0].y + gap);
@@ -1074,7 +1076,7 @@ test("questions scroll under a solid strip behind Pick for me", async ({
     expect(strip).toMatchObject({ wide: true, solid: true, onTop: true });
     expect(strip.gap).toBeLessThanOrEqual(1);
 
-    // At the end, the last question is clear of the strip and of its fade.
+    // At the end, the last question is well clear of the strip.
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
     );

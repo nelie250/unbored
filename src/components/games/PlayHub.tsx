@@ -1,13 +1,18 @@
+"use client";
+
 import Link from "next/link";
 
-import { ChevronDownIcon } from "@/components/Icons";
+import { Highlight } from "@/components/Highlight";
 import { DailyFeature } from "@/components/daily/DailyFeature";
 import { GamePreview } from "@/components/games/GamePreview";
 import {
+  heroTitleClasses,
   mainProps,
-  pageTitleClasses,
+  sectionTitleClasses,
   wideContainerClasses,
 } from "@/components/ui";
+import { useToday } from "@/hooks/useToday";
+import { dailyPuzzleFor } from "@/lib/daily";
 import {
   GAMES,
   formatDifficulty,
@@ -15,63 +20,43 @@ import {
   type GameInfo,
 } from "@/lib/games/catalog";
 
+/** From `sm` up the boxes do not stand quite straight. */
+const TILTS = ["sm:-rotate-1", "", "sm:rotate-1", "sm:rotate-1", "", ""];
+
 export function PlayHub() {
+  // Null until the device has told us its date.
+  const today = useToday();
+  const todaysGame = today === null ? null : dailyPuzzleFor(today).game;
+
   return (
     <main {...mainProps} className={wideContainerClasses}>
-      <header className="flex flex-col gap-1 sm:gap-3">
-        <h1 className={pageTitleClasses}>Play</h1>
-        <p className="text-base text-muted">Small games for a short break.</p>
+      <header className="flex flex-col gap-3">
+        <h1 className={heroTitleClasses}>
+          Pick a game, <Highlight tone="relax">any game.</Highlight>
+        </h1>
+        {/* On a phone the games need the room. */}
+        <p className="hidden text-base text-muted sm:block">
+          Small games for a short break.
+        </p>
       </header>
 
       {/* No empty places: today's puzzle takes a whole row, and the 6 games
           fill the rows below it in 2 and in 3 columns. */}
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr_1fr]">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
         <DailyFeature layout="hub" />
-        <h2 className="hidden pt-2 text-xl font-bold tracking-tight text-ink lg:col-span-3 lg:block">
+        <h2
+          className={`${sectionTitleClasses} hidden pt-2 lg:col-span-3 lg:block`}
+        >
           All games
         </h2>
         <ul role="list" className="contents">
-          {GAMES.map((game) => (
-            <li
-              key={game.id}
-              className="group relative sm:max-lg:last:odd:col-span-2"
-            >
-              {game.playable ? (
-                <>
-                  <div
-                    data-tone={game.tone}
-                    className="tone-card tone-below-lg flex h-full items-center gap-3 rounded-3xl border-2 border-transparent bg-tone p-3 shadow-card transition-transform duration-150 group-hover:-translate-y-1 group-hover:border-ink group-active:scale-98 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:scale-100 sm:flex-col sm:items-start sm:p-4 sm:max-lg:group-last:group-odd:flex-row sm:max-lg:group-last:group-odd:items-center lg:gap-0 lg:overflow-hidden lg:border-line lg:bg-surface lg:p-0 lg:group-hover:border-ink"
-                  >
-                    {/* On a desktop only this part of the card is coloured. */}
-                    <div
-                      data-tone={game.tone}
-                      className="tone-card contents lg:flex lg:w-full lg:justify-center lg:bg-tone lg:py-4"
-                    >
-                      <GamePreview
-                        game={game.key}
-                        className="h-16 w-16 shrink-0 sm:h-24 sm:w-24"
-                      />
-                    </div>
-                    <GameText game={game} />
-                    <ChevronDownIcon className="h-5 w-5 shrink-0 -rotate-90 text-ink sm:absolute sm:top-4 sm:right-4 lg:hidden" />
-                  </div>
-                  {/* Covers the card, so all of it can be pressed, while the
-                    link's name stays short. */}
-                  <Link
-                    href={gameHref(game)}
-                    aria-label={`Play ${game.name}`}
-                    aria-describedby={`about-${game.id}`}
-                    className="absolute inset-0 rounded-3xl focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
-                  />
-                </>
-              ) : (
-                <div className="flex h-full items-center gap-3 rounded-3xl border border-line bg-chip p-3">
-                  <GameText game={game} />
-                  <span className="text-sm font-semibold text-ink">
-                    Coming soon
-                  </span>
-                </div>
-              )}
+          {GAMES.map((game, index) => (
+            <li key={game.id} className="sm:max-lg:last:odd:col-span-2">
+              <GameBox
+                game={game}
+                isToday={game.key === todaysGame}
+                tilt={TILTS[index % TILTS.length]}
+              />
             </li>
           ))}
         </ul>
@@ -80,21 +65,93 @@ export function PlayHub() {
   );
 }
 
+interface GameBoxProps {
+  game: GameInfo;
+  isToday: boolean;
+  tilt: string;
+}
+
+/** A game as a box with its picture on top; on phones it is a row. */
+function GameBox({ game, isToday, tilt }: GameBoxProps) {
+  if (!game.playable) {
+    return (
+      <div className="flex h-full items-center gap-3 rounded-[20px] border-[2.5px] border-outline bg-chip p-3">
+        <GameText game={game} />
+        <span className="text-sm font-semibold text-ink">Coming soon</span>
+      </div>
+    );
+  }
+  return (
+    <div className={`group relative h-full ${tilt}`}>
+      <div className="flex h-full items-center gap-3 rounded-[20px] border-[2.5px] border-outline bg-surface p-2.5 shadow-card transition-transform duration-150 group-hover:-translate-y-0.5 group-active:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-active:translate-y-0 sm:flex-col sm:items-stretch sm:gap-0 sm:overflow-hidden sm:p-0">
+        <div
+          data-tone={game.tone}
+          className="tone-card flex shrink-0 items-center justify-center rounded-[10px] border-2 border-outline bg-tone p-1 sm:h-30 sm:rounded-none sm:border-0 sm:border-b-[2.5px] lg:h-35"
+        >
+          <GamePreview
+            game={game.key}
+            className="h-14 w-14 sm:h-24 sm:w-24 lg:h-28 lg:w-28"
+          />
+        </div>
+        <GameText game={game} />
+      </div>
+      <p
+        id={`badge-${game.id}`}
+        className="absolute -top-2.5 right-4 flex gap-1.5 sm:top-3 sm:right-3"
+      >
+        {game.isNew ? (
+          <Badge className="border-tone-ink bg-tone-ink text-art-paper">
+            New
+          </Badge>
+        ) : null}
+        {isToday ? (
+          <Badge tone="move" className="border-tone-ink bg-tone text-tone-ink">
+            Today
+          </Badge>
+        ) : null}
+      </p>
+      {/* Covers the box, so all of it can be pressed, while the link's name
+          stays short. */}
+      <Link
+        href={gameHref(game)}
+        aria-label={`Play ${game.name}`}
+        aria-describedby={`badge-${game.id} about-${game.id}`}
+        className="absolute inset-0 rounded-[20px] focus-visible:ring-3 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+      />
+    </div>
+  );
+}
+
+function Badge({
+  tone,
+  className,
+  children,
+}: {
+  tone?: GameInfo["tone"];
+  className: string;
+  children: string;
+}) {
+  return (
+    <span
+      data-tone={tone}
+      className={`rounded-md border-2 px-1.5 font-mono text-badge font-bold tracking-wider uppercase ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
 function GameText({ game }: { game: GameInfo }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1 sm:justify-end lg:justify-start lg:p-5">
-      <h2 className="text-lg leading-6 font-bold tracking-tight text-ink">
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1.5 sm:p-4 lg:p-5">
+      <h2 className="text-lg leading-6 font-extrabold tracking-tight text-ink sm:text-section">
         {game.name}
       </h2>
-      <div
-        id={`about-${game.id}`}
-        className="flex flex-col gap-1 text-sm lg:text-base"
-      >
-        <p className="text-muted">{game.description}</p>
-        <p className="flex flex-wrap items-center gap-x-2 font-medium text-ink">
-          <span className="inline-flex items-center gap-1">
-            <span className="whitespace-nowrap">{game.time}</span>
-          </span>
+      <div id={`about-${game.id}`} className="flex flex-col gap-0.5 sm:gap-1.5">
+        <p className="text-sm text-muted sm:text-base">{game.description}</p>
+        <p className="flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase">
+          <span className="whitespace-nowrap">{game.time}</span>
+          <span aria-hidden="true">·</span>
           <span>{formatDifficulty(game.difficulty)}</span>
         </p>
       </div>

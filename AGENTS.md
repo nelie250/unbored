@@ -124,12 +124,12 @@ Do not add any other dependency without asking the developer first.
     progress they become a checklist; ticking them all outlines `I did it` but
     never finishes the activity. Outside and safety tips show before accepting;
     other tips wait for the in-progress view.
-  - Pick shows each question as a solid tone panel (`.tone-card`) holding one
-    compact bar of radio options; from `lg` up it is a plain panel with separate
-    options (`.tone-below-lg`). `Any` comes first and is selected by default,
-    in white; a real answer uses `primary`. Selection is styled with `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
-    sticky full-width button on a solid canvas strip with a short fade above it;
-    at the end of the page neither covers the last question.
+  - Pick numbers its questions. Each is a solid tone panel (`.tone-card`) with radio
+    chips; from `lg` up it is a plain panel (`.tone-below-lg`). `Any` comes first and is
+    selected by default. A selected chip is sun, bold and tilted, with a check, and
+    choosing it moves nothing. It is styled with `:checked`, so it never depends on
+    JavaScript. On mobile, `Pick for me` is a sticky full-width button on a solid canvas
+    strip, which does not cover the last question at the end of the page.
   - Desktop, from `lg` (1024px) up, is a design of its own, never the phone
     layout stretched. Phones do not change with it.
     - Containers are at most 1120px wide (`max-w-280`); Settings is 720px. Use real
@@ -138,22 +138,23 @@ Do not add any other dependency without asking the developer first.
     - Controls have a normal size: buttons are 44px high with a 12px radius and
       12px 20px of padding. Only the main action (`primaryActionClasses`) may be a
       large pill. The classes in `src/components/ui.ts` do this.
-    - Body text is 16-17px. Page titles are smaller than on phones (`text-3xl`).
+    - Body text is 16-17px. Home, Play and Pick have a large title
+      (`heroTitleClasses`); the others are `text-3xl`.
     - Parts of a page are plain panels (`panelClasses`), with coloured cards in them.
     - Home, from the top: the heading and `BoredomMeter`; the forest panel with
       `Surprise me`, the links and the deck, beside the ticket and `StampCard` (under it
       below `xl`); `PickUp`; `GameShelf`. An activity takes the place of the deck, and
       the buttons never move.
-    - Play has a wide daily card with the streak and today's time, then the games in
-      3 columns, coloured only behind their drawing.
-    - Pick has a panel on the right with the answers, `Pick for me` and the activity
-      (`compact`, with its steps folded). It stays in view while it is shorter than
-      the questions. Saved has two columns, and History has its list
+    - Play has a wide ticket, with the level, the streak and today's time on its stub,
+      then the games in 3 columns as boxes, coloured only behind their drawing.
+    - Pick has a receipt on the right with the answers and `Pick for me`, and the
+      activity (`compact`, with its steps folded) under it. They stay in view while they
+      are shorter than the questions. Saved has two columns, and History has its list
       beside the title. When empty, both use `EmptyState` beside the title.
     - In a bar of segments the check is inside the segment (`Segment`).
     - Nothing is hidden under the sidebar when a page opens (`e2e/desktop.spec.ts`).
   - Never show a selected or pressed state by fill alone. Add a check icon and an
-    edge of at least 3:1: a 2px `border-ink` on Pick's answers, or the button's
+    edge of at least 3:1: `border-edge` on Pick's answers, or the button's
     own solid fill where that is dark enough (Save).
   - Faces come from `MoodFace` and are always decorative: one per mood on Pick,
     and the one on Home's `BoredomMeter`, which is bored until an activity is shown.
@@ -184,7 +185,10 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
   or form inputs.
 - Headings: `text-title` and `text-section`, with `-lg` sizes from `lg` up. One part of a
   page title may be a `Highlight`.
-- The ticket (`DailyFeature` on Home) has a dashed line with a punched hole at each end.
+- The ticket (`DailyFeature`) has a dashed line with a punched hole at each end. On Play
+  the line goes down from `sm` up, with the stub on the right.
+- Badges are `text-badge` in Space Mono: New (`isNew` in the catalog, only the latest
+  game) and Today. They are part of the link's description.
   `StampCard` is this week from Monday to Sunday (`src/lib/week.ts`); days to come are dashed.
 - `PickUp` shows games with a move in them (`gamesInProgress`) and the activity saved
   last, at most 3. Without any it is not there, and neither is Continue in the sidebar.
@@ -287,7 +291,7 @@ interface Activity {
 `GameTable`, `GameFinish`, `useFirstGame` and `useGameSession` (clock, best results
 and finish).
 
-- On the hub each game is one compact card, covered by a single link, with a small
+- On the hub each game is a box (a row on phones), covered by a single link, with a small
   drawing of the game from `GamePreview`. The grid has 1, 2 (`sm`) or 3 (`lg`)
   columns and no empty places. Today's puzzle is a feature card that fills the
   first row; with it, at least 3 games fit on a 360x740 screen.
