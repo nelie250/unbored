@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones as short as 375 by 667, where games need every bit of height. */
+@custom-variant short (@media (width < 40rem) and (height < 44rem));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -98,6 +101,13 @@
 /* The badge's strip takes room from the games on phones, so they sit closer. */
 @media (width < 40rem) {
   :root:has(#nl-badge-frame) {
+    --game-gap: 0.5rem;
+  }
+}
+
+/* Games sit closer together on short phones too. */
+@media (width < 40rem) and (height < 44rem) {
+  :root {
     --game-gap: 0.5rem;
   }
 }
@@ -459,7 +469,7 @@ html[data-paused="true"] .confetti-piece {
       20rem,
       (
           100dvh - var(--tab-bar) - var(--board-top, 0rem) -
-            var(--board-extra, 0rem) - 1rem
+            var(--board-extra, 0rem) - var(--game-gap)
         ) *
         var(--board-ratio, 1)
     )

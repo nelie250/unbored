@@ -1,4 +1,4 @@
-export const GAME_DIFFICULTIES = ["Easy", "Normal", "Medium", "Hard"] as const;
+export const GAME_DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 
 export type GameDifficulty = (typeof GAME_DIFFICULTIES)[number];
 

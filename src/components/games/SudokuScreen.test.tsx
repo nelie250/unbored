@@ -47,7 +47,7 @@ afterEach(() => {
 
 describe("SudokuScreen", () => {
   it.each([
-    [/^4 by 4 Harder/, 4],
+    [/^4 by 4 Hard/, 4],
     [/^6 by 6 Easy/, 6],
   ])("shows a grid for %s with an empty cell selected", (level, size) => {
     render(<SudokuScreen />);
@@ -182,7 +182,7 @@ describe("SudokuScreen", () => {
     expect(solved).toHaveAttribute("aria-live", "polite");
     wait(800);
     expect(
-      screen.getByRole("heading", { name: "Nice! 1:01 with 1 hint" }),
+      screen.getByRole("heading", { name: "Nice! 1:01 with 1\u00a0hint" }),
     ).toHaveFocus();
     expect(readGameRecords()).toEqual({
       memory: { easy: { moves: 9, timeMs: 1000 } },

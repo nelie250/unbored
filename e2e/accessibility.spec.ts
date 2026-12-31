@@ -52,7 +52,7 @@ const VIEWS: readonly View[] = [
   ["/play/mini-sudoku", /^6 by 6 Easy/],
   ["/play/tile-slide"],
   // A game in progress, so another level asks first.
-  ["/play/tile-slide", /can move$/, /^Normal/],
+  ["/play/tile-slide", /can move$/, /^Medium/],
   ["/play/memory-match", /^Hard/],
   ["/play/goodnight-windows", /^Hard/],
   ["/play/word-scramble", /^Hard/],

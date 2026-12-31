@@ -146,7 +146,7 @@ describe("MemoryMatchScreen", () => {
 
     wait(800);
     expect(
-      screen.getByRole("heading", { name: "Nice! 6 moves in 1:02" }),
+      screen.getByRole("heading", { name: "Nice! 6\u00a0moves in 1:02" }),
     ).toHaveFocus();
     expect(
       screen.getByText("That is your best on Easy so far."),

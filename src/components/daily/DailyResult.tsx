@@ -13,6 +13,7 @@ import { dailyStreak, formatDailyShare } from "@/lib/daily";
 import { gameByKey } from "@/lib/games/catalog";
 import { pictureForDay } from "@/lib/games/pixel-picture";
 import { formatResult, levelOf } from "@/lib/games/records";
+import { together } from "@/lib/text";
 import type { DailyPuzzle } from "@/types/daily";
 import type { GamePlay } from "@/types/games";
 
@@ -56,7 +57,7 @@ export function DailyResult({
         {current > 0 ? (
           <p className="flex items-center gap-2 text-lg font-semibold text-ink">
             <FlameIcon className="h-5 w-5" />
-            Puzzle streak: {current} {current === 1 ? "day" : "days"}
+            Puzzle streak: {together(current, current === 1 ? "day" : "days")}
           </p>
         ) : null}
       </div>

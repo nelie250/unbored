@@ -112,7 +112,7 @@ export function HistoryScreen() {
                           {titleFor(entry)}
                         </p>
                         <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
-                          <span>{entry.minutesSpent} min</span>
+                          <span>{entry.minutesSpent}&nbsp;min</span>
                           {entry.finishedEarly ? (
                             <span>Finished early</span>
                           ) : null}

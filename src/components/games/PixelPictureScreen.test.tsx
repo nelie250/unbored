@@ -153,7 +153,7 @@ describe("PixelPictureScreen", () => {
     wait(1000);
 
     expect(
-      screen.getByRole("heading", { name: "Nice! 1:01 with 1 hint" }),
+      screen.getByRole("heading", { name: "Nice! 1:01 with 1\u00a0hint" }),
     ).toHaveFocus();
     expect(screen.getByRole("figure")).toHaveTextContent("Heart");
     const result = { hints: 1, timeMs: 61_000 };

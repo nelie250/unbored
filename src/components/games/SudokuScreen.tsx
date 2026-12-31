@@ -34,7 +34,7 @@ import {
 import type { SudokuLevel } from "@/types/games";
 
 /** Narrower on phones, where all three buttons share one row. */
-const controlClasses = `${secondaryButtonClasses} whitespace-nowrap max-sm:flex-auto max-sm:px-3 max-sm:text-sm`;
+const controlClasses = `${secondaryButtonClasses} whitespace-nowrap max-sm:flex-auto max-sm:px-3 max-sm:text-sm short:min-h-11`;
 
 const NO_CONFLICTS: ReadonlySet<number> = new Set();
 
@@ -226,7 +226,7 @@ export function SudokuScreen() {
             <>
               <p>
                 Choose a cell, then tap a number. Every row, column and box
-                needs each number once. Bold numbers cannot be changed. Harder
+                needs each number once. Bold numbers cannot be changed. Hard
                 grids start with fewer numbers.
               </p>
               <p>

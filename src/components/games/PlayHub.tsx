@@ -85,7 +85,7 @@ function GameText({ game }: { game: GameInfo }) {
         <p className="flex flex-wrap items-center gap-x-2 font-medium text-ink">
           <span className="inline-flex items-center gap-1">
             <ClockIcon className="h-4 w-4" />
-            <span>{game.time}</span>
+            <span className="whitespace-nowrap">{game.time}</span>
           </span>
           <span>{formatDifficulty(game.difficulty)}</span>
         </p>

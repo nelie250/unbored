@@ -54,7 +54,10 @@ export function DailyFeature() {
           {streak > 0 ? (
             <p className="flex items-center gap-1 text-base font-semibold text-ink">
               <FlameIcon className="h-5 w-5" />
-              {streak}-day puzzle streak
+              <span>
+                <span className="whitespace-nowrap">{streak}-day</span> puzzle
+                streak
+              </span>
             </p>
           ) : null}
         </div>

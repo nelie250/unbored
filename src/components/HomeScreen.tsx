@@ -64,7 +64,9 @@ export function HomeScreen() {
           <div className="flex flex-wrap items-center gap-3 text-base">
             <span className="inline-flex items-center gap-2 font-semibold text-streak-ink">
               <FlameIcon className="h-4 w-4 text-brand-amber" />
-              {streak.current}-day streak
+              <span className="whitespace-nowrap">
+                {streak.current}-day streak
+              </span>
             </span>
             <span className="text-muted">{streak.doneToday} done today</span>
           </div>

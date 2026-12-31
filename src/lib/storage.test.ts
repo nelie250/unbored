@@ -412,3 +412,25 @@ describe("games in progress storage", () => {
     }
   });
 });
+
+describe("results saved before the levels were renamed", () => {
+  it("keep their ids, so best results and last levels still load", () => {
+    localStorage.setItem(
+      GAMES_KEY,
+      '{"tileSlide":{"normal":{"moves":90,"timeMs":5000}},"miniSudoku":{"4-harder":{"hints":0,"timeMs":6000},"6-harder":{"hints":1,"timeMs":7000}}}',
+    );
+    localStorage.setItem(
+      GAME_LEVELS_KEY,
+      '{"tileSlide":"normal","miniSudoku":"6-harder"}',
+    );
+    expect(readGameRecords()).toMatchObject({
+      tileSlide: { normal: { moves: 90, timeMs: 5000 } },
+      miniSudoku: {
+        "4-harder": { hints: 0, timeMs: 6000 },
+        "6-harder": { hints: 1, timeMs: 7000 },
+      },
+    });
+    expect(readLastLevel("tileSlide")).toBe("normal");
+    expect(readLastLevel("miniSudoku")).toBe("6-harder");
+  });
+});

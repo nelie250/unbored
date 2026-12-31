@@ -137,9 +137,9 @@ describe("HistoryScreen", () => {
 
     const items = screen.getAllByRole("listitem");
     expect(items.map((item) => item.textContent)).toEqual([
-      `${activities[0].title}5 minFinished early`,
-      "Goodnight Windows · Hard · 2 over par3 min",
-      "Tile Slide2 min",
+      `${activities[0].title}5\u00a0minFinished early`,
+      "Goodnight Windows · Hard · 2\u00a0over\u00a0par3\u00a0min",
+      "Tile Slide2\u00a0min",
     ]);
     expect(screen.getByText("3 activities completed")).toBeInTheDocument();
   });

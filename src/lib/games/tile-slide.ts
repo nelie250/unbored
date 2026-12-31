@@ -17,7 +17,8 @@ export interface TileSlideLayout {
 
 export const TILE_SLIDE_LAYOUTS: Record<TileSlideSize, TileSlideLayout> = {
   easy: { label: "Easy", columns: 3, mixMoves: 80 },
-  normal: { label: "Normal", columns: 4, mixMoves: 240 },
+  // The id is older than the label. Saved results use it, so it stays.
+  normal: { label: "Medium", columns: 4, mixMoves: 240 },
 };
 
 export interface TileSlideGame {

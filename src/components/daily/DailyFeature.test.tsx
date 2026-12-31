@@ -44,7 +44,9 @@ it("says when it is done, with the streak and a link to the result", () => {
   render(<DailyFeature />);
 
   expect(screen.getByText("Done today")).toBeInTheDocument();
-  expect(screen.getByText("1-day puzzle streak")).toBeInTheDocument();
+  expect(screen.getByText("1-day").parentElement).toHaveTextContent(
+    "1-day puzzle streak",
+  );
   const links = screen.getAllByRole("link");
   expect(links).toHaveLength(1);
   expect(links[0]).toHaveAccessibleName("See result of today's puzzle");

@@ -141,7 +141,15 @@ function Question<T extends string | number>({
                     className="h-10 w-10 transition-transform duration-150 group-hover:scale-110 group-hover:-rotate-6 group-has-checked:scale-110 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
                   />
                 ) : null}
-                {choice.label}
+                <span
+                  className={
+                    typeof choice.value === "number"
+                      ? "whitespace-nowrap"
+                      : undefined
+                  }
+                >
+                  {choice.label}
+                </span>
                 {/* On the corner, clear of the words, so nothing moves. */}
                 <CheckIcon
                   data-check

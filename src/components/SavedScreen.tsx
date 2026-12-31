@@ -131,7 +131,7 @@ export function SavedScreen() {
                     </span>
                     <span className="inline-flex items-center gap-2 text-muted">
                       <ClockIcon className="h-4 w-4" />
-                      {activity.minutes} min
+                      {activity.minutes}&nbsp;min
                     </span>
                   </div>
                   <h2

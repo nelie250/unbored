@@ -353,7 +353,7 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
     "6-harder",
     await seedRandom(page),
   );
-  await page.getByRole("button", { name: /^6 by 6 Harder/ }).click();
+  await page.getByRole("button", { name: /^6 by 6 Hard/ }).click();
 
   const cells = page.getByRole("grid").getByRole("button");
   await expect(cells).toHaveText(start.map((number) => String(number || "")));
@@ -383,7 +383,7 @@ test("Mini Sudoku: solve a puzzle from a fixed seed", async ({ page }) => {
     page.getByRole("heading", { name: /^Nice! \d+:\d\d with 1 hint$/ }),
   ).toBeFocused();
   await page.getByRole("button", { name: "Play again" }).click();
-  await expect(page.getByText(/^Best on 6 by 6 Harder:/)).toContainText(
+  await expect(page.getByText(/^Best on 6 by 6 Hard:/)).toContainText(
     "with 1 hint",
   );
 });
@@ -682,7 +682,7 @@ test("the whole board is on a phone's screen as soon as it is dealt", async ({
   await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
   for (const [path, level, board] of [
     ["/play/tile-slide", "Restart", "Board, 3 by 3"],
-    ["/play/tile-slide", /^Normal/, "Board, 4 by 4"],
+    ["/play/tile-slide", /^Medium/, "Board, 4 by 4"],
     ["/play/mini-sudoku", "Restart", "Sudoku, 4 by 4"],
     ["/play/mini-sudoku", /^6 by 6 Easy/, "Sudoku, 6 by 6"],
     ["/play/memory-match", "Restart", "Memory cards"],
@@ -742,7 +742,7 @@ test("Netlify's badge never covers the tabs, a board or the end of a page", asyn
 
   await page.setViewportSize({ width: 360, height: 740 });
   for (const [path, level, lowest] of [
-    ["/play/tile-slide", /^Normal/, "Board, 4 by 4"],
+    ["/play/tile-slide", /^Medium/, "Board, 4 by 4"],
     ["/play/mini-sudoku", /^4 by 4 Easy/, "Numbers"],
     ["/play/mini-sudoku", /^6 by 6 Easy/, "Numbers"],
     ["/play/memory-match", /^Easy/, "Memory cards"],
@@ -1011,4 +1011,43 @@ test("a reload goes on with the same game", async ({ page }) => {
     expect(seconds, path).toBeGreaterThanOrEqual(before.seconds);
     expect(seconds, path).toBeLessThanOrEqual(before.seconds + 2);
   }
+});
+
+test("numbers and their words stay on one line", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "unbored:v1:games",
+      '{"goodnightWindows":{"easy":{"moves":15,"par":5,"hints":2,"timeMs":7000}}}',
+    );
+  });
+  await page.goto("/play/goodnight-windows");
+  const best = page.getByText(/^Best on Easy:/);
+  await expect(best).toHaveText(
+    "Best on Easy: 15 moves, par 5, in 0:07 with 2 hints",
+  );
+  // Whatever the width, no line may end inside one of these.
+  const broken = await best.evaluate((element) => {
+    const found = new Set<string>();
+    for (let width = 90; width <= 420; width += 2) {
+      element.style.width = `${width}px`;
+      const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      while (text.nextNode()) {
+        const node = text.currentNode as Text;
+        for (const { 0: pair, index } of node.data.matchAll(
+          /\d+\smoves|par\s\d+|\d:\d\d|\d+\shints/g,
+        )) {
+          const range = document.createRange();
+          range.setStart(node, index);
+          range.setEnd(node, index + pair.length);
+          if (
+            new Set([...range.getClientRects()].map(({ top }) => top)).size > 1
+          ) {
+            found.add(pair);
+          }
+        }
+      }
+    }
+    return [...found];
+  });
+  expect(broken).toEqual([]);
 });

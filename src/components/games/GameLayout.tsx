@@ -14,8 +14,9 @@ import type { GameResult } from "@/types/games";
  * no levels.
  */
 const boardTopClasses = {
-  game: "[--board-top:12.5rem] sm:[--board-top:13.25rem]",
-  daily: "[--board-top:9.75rem] sm:[--board-top:10.75rem]",
+  game: "[--board-top:12.5rem] short:[--board-top:10.125rem] sm:[--board-top:13.25rem]",
+  daily:
+    "[--board-top:9.75rem] short:[--board-top:8.5rem] sm:[--board-top:10.75rem]",
 };
 
 interface GameLayoutProps {

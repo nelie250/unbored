@@ -208,11 +208,12 @@ and finish).
 - Every generated puzzle must be solvable, with a test that proves it.
 - Every game works with a keyboard and with touch, from 360px wide.
 - The whole board is on the screen as soon as it is dealt, above the tab bar on
-  phones (`e2e/game-layout.spec.ts`: 360x740, 768x1024 and 1440x900). `GameTable`
+  phones (`e2e/game-layout.spec.ts`: 360x740, 375x667, 640x900, 768x1024 and 1440x900). `GameTable`
   is one centred column: the board, its buttons, the best result, and a folded
   "How to play".
-- At 360x740 every piece and button of a game is above the tab bar without
-  scrolling, also with Netlify's badge. Never keep an empty line for messages, and
+- At 360x740 and 375x667 every piece and button of a game is above the tab bar
+  without scrolling. At 360x740 that also holds with Netlify's badge; at 375x667
+  there is no room for the badge as well. The `short:` variant is for short phones. Never keep an empty line for messages, and
   never let one move the controls: it goes on the board's edge or beside text that
   is already there.
 - A game opens straight into play, at the level played last (`unbored:v1:game-levels`)
@@ -239,6 +240,10 @@ and finish).
   game's own buttons.
 - Pieces and trays share the radius, padding and focus ring in
   `src/components/games/pieces.ts`, and every game ends in a `FinishCard`.
+- Levels are called Easy, Medium and Hard. Some ids are older (`normal`,
+  `4-harder`, `6-harder`): never change an id, because saved results use it.
+- A number and its word never break across lines: use `together` from
+  `src/lib/text.ts` in text, or `whitespace-nowrap`. Shared text has plain spaces.
 - Original names and designs only. Draw with the app's own icons and colours.
 - No new dependencies.
 - Deal or generate after a press or in `useFirstGame`, never while rendering

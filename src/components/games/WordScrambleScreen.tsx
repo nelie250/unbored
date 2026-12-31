@@ -31,6 +31,7 @@ import {
   typeLetter,
   type WordScrambleGame,
 } from "@/lib/games/word-scramble";
+import { together } from "@/lib/text";
 import type { WordLevel } from "@/types/games";
 
 interface Feedback {
@@ -127,7 +128,10 @@ export function WordScrambleScreen() {
       setWrongCount((count) => count + 1);
       say("Not quite. Try another order.", true);
     } else {
-      say(`Use all ${game.puzzle.word.length} letters first.`, true);
+      say(
+        `Use all ${together(game.puzzle.word.length, "letters")} first.`,
+        true,
+      );
     }
   }
 
@@ -295,7 +299,12 @@ export function WordScrambleScreen() {
                 aria-disabled={game.puzzle.hintsLeft === 0 || undefined}
                 className={`${secondaryButtonClasses} aria-disabled:cursor-default aria-disabled:text-muted`}
               >
-                Reveal next letter ({game.puzzle.hintsLeft} left)
+                <span>
+                  Reveal next letter{" "}
+                  <span className="whitespace-nowrap">
+                    ({game.puzzle.hintsLeft} left)
+                  </span>
+                </span>
               </button>
               <button
                 type="button"

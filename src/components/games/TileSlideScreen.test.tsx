@@ -38,7 +38,7 @@ afterEach(() => {
 describe("TileSlideScreen", () => {
   it.each([
     [/^Easy/, 8, "Board, 3 by 3"],
-    [/^Normal/, 15, "Board, 4 by 4"],
+    [/^Medium/, 15, "Board, 4 by 4"],
   ])(
     "deals %s, and opening the page does not take focus",
     (size, count, name) => {
@@ -92,7 +92,7 @@ describe("TileSlideScreen", () => {
     expect(status()).toHaveTextContent("Solved in 10 moves");
     wait(800);
     expect(
-      screen.getByRole("heading", { name: "Nice! 10 moves in 1:01" }),
+      screen.getByRole("heading", { name: "Nice! 10\u00a0moves in 1:01" }),
     ).toHaveFocus();
     expect(readGameRecords()).toEqual({
       memory: { easy: { moves: 9, timeMs: 1000 } },

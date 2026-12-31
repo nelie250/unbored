@@ -10,6 +10,7 @@ import { PIXEL_LEVELS, type PixelPicture } from "@/types/games";
 
 const SCREENS = [
   { width: 360, height: 740 },
+  { width: 375, height: 667 },
   { width: 640, height: 900 },
   { width: 768, height: 1024 },
   { width: 1440, height: 900 },
@@ -34,7 +35,7 @@ const BOARDS = [
   },
   {
     path: "/play/tile-slide",
-    level: /^Normal/,
+    level: /^Medium/,
     board: "Board, 4 by 4",
     square: true,
   },
@@ -186,10 +187,10 @@ const PHONE_GAMES = [
   ...[
     { path: "/play/memory-match", levels: ["Easy", "Medium", "Hard"] },
     { path: "/play/word-scramble", levels: ["Easy", "Medium", "Hard"] },
-    { path: "/play/tile-slide", levels: ["Easy", "Normal"] },
+    { path: "/play/tile-slide", levels: ["Easy", "Medium"] },
     {
       path: "/play/mini-sudoku",
-      levels: ["4 by 4 Easy", "4 by 4 Harder", "6 by 6 Easy", "6 by 6 Harder"],
+      levels: ["4 by 4 Easy", "4 by 4 Hard", "6 by 6 Easy", "6 by 6 Hard"],
     },
     { path: "/play/goodnight-windows", levels: ["Easy", "Medium", "Hard"] },
     { path: "/play/pixel-picture", levels: ["Easy", "Medium", "Hard"] },
@@ -216,14 +217,19 @@ const PICTURES_WITH_SHORTER_CLUES = PIXEL_LEVELS.flatMap((level) => {
   return others.map(({ id }) => id);
 });
 
-for (const badge of [false, true]) {
-  test(`every control is above the tab bar at 360x740${badge ? " with Netlify's badge" : ""}`, async ({
+for (const { width, height, badge } of [
+  { width: 360, height: 740, badge: false },
+  { width: 360, height: 740, badge: true },
+  // With the badge too, there is no room for targets of 44px here.
+  { width: 375, height: 667, badge: false },
+]) {
+  test(`every control is above the tab bar at ${width}x${height}${badge ? " with Netlify's badge" : ""}`, async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, "only for phones");
     test.slow();
-    await page.setViewportSize({ width: 360, height: 740 });
+    await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     // Leaves only the pictures that need the most room as not seen yet.
     await page.addInitScript(
@@ -285,8 +291,11 @@ for (const badge of [false, true]) {
         // The squares of a picture are the one exception to 44px targets.
         const squares = main.locator("[data-square]");
         if ((await squares.count()) > 0) {
-          const { width, height } = await boxOf(squares.first());
-          expect(Math.min(width, height), where).toBeGreaterThanOrEqual(24);
+          const square = await boxOf(squares.first());
+          expect(
+            Math.min(square.width, square.height),
+            where,
+          ).toBeGreaterThanOrEqual(24);
           // A hint shows on the board itself, so there is no message.
           await main.getByRole("button", { name: "Hint", exact: true }).click();
           await expect(

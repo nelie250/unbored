@@ -176,7 +176,7 @@ describe("calculateStreak", () => {
 describe("formatStreakMessage", () => {
   it("celebrates a new streak differently from a longer one", () => {
     expect(formatStreakMessage(1)).toBe("Nice! Your streak has started.");
-    expect(formatStreakMessage(2)).toBe("Nice! That's 2 days in a row.");
-    expect(formatStreakMessage(4)).toBe("Nice! That's 4 days in a row.");
+    expect(formatStreakMessage(2)).toBe("Nice! That's 2\u00a0days in a row.");
+    expect(formatStreakMessage(4)).toBe("Nice! That's 4\u00a0days in a row.");
   });
 });

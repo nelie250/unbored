@@ -133,7 +133,9 @@ describe("LightsScreen", () => {
     );
     wait(800);
     expect(
-      screen.getByRole("heading", { name: `Nice! ${summary}` }),
+      screen.getByRole("heading", {
+        name: `Nice! Solved in ${par + 2}\u00a0moves, par\u00a0${par}`,
+      }),
     ).toHaveFocus();
     expect(screen.getByText("1:01 with no hints")).toBeInTheDocument();
     expect(readGameRecords()).toEqual({

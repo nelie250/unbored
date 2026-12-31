@@ -167,7 +167,9 @@ export function LightsScreen() {
               {/* On phones a message takes the place of par, so that the row
                   never gets higher. */}
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 text-base leading-tight font-semibold text-ink sm:text-lg">
-                <p className={message ? "max-sm:hidden" : undefined}>
+                <p
+                  className={`whitespace-nowrap ${message ? "max-sm:hidden" : ""}`}
+                >
                   Par: {game.par}
                 </p>
                 <p aria-live="polite">{message}</p>

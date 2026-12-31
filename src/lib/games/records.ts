@@ -1,5 +1,6 @@
 import { formatClock } from "@/lib/games/stopwatch";
 import { MIN_SOLVED_WORDS, WORDS_PER_ROUND } from "@/lib/games/word-scramble";
+import { together } from "@/lib/text";
 import {
   GAME_LEVELS,
   type GameKey,
@@ -255,12 +256,17 @@ export function withResult<Key extends GameKey>(
 
 export function formatHints(hints: number): string {
   return hints === 0
-    ? "no hints"
-    : `${hints} ${hints === 1 ? "hint" : "hints"}`;
+    ? together("no", "hints")
+    : together(hints, hints === 1 ? "hint" : "hints");
 }
 
 export function formatMoves(moves: number): string {
-  return `${moves} ${moves === 1 ? "move" : "moves"}`;
+  return together(moves, moves === 1 ? "move" : "moves");
+}
+
+/** "8 of 10 words" */
+export function formatWords(solved: number): string {
+  return together(solved, "of", WORDS_PER_ROUND, "words");
 }
 
 /** "Solved in 9 moves, par 7" */
@@ -268,7 +274,7 @@ export function formatPar({
   moves,
   par,
 }: Pick<ParResult, "moves" | "par">): string {
-  return `Solved in ${formatMoves(moves)}, par ${par}`;
+  return `Solved in ${formatMoves(moves)}, ${together("par", par)}`;
 }
 
 /** "3:05 with no hints" */
@@ -283,12 +289,12 @@ export function formatTimeAndHints({ hints, timeMs }: PuzzleResult): string {
 export function formatResult(result: GameResult): string {
   const time = formatClock(result.timeMs);
   if ("solved" in result) {
-    return `${result.solved} of ${WORDS_PER_ROUND} words in ${time}, ${formatHints(result.hints)}`;
+    return `${formatWords(result.solved)} in ${time}, ${formatHints(result.hints)}`;
   }
   if (!("moves" in result)) {
     return formatTimeAndHints(result);
   }
   return "par" in result
-    ? `${formatMoves(result.moves)}, par ${result.par}, in ${formatTimeAndHints(result)}`
+    ? `${formatMoves(result.moves)}, ${together("par", result.par)}, in ${formatTimeAndHints(result)}`
     : `${formatMoves(result.moves)} in ${time}`;
 }

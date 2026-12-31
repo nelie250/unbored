@@ -13,6 +13,7 @@ import { LevelControl } from "@/components/games/LevelControl";
 import { TileSlideBoard } from "@/components/games/TileSlideBoard";
 import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
+import { formatMoves } from "@/lib/games/records";
 import {
   TILE_SLIDE_LAYOUTS,
   createTileSlideGame,
@@ -72,9 +73,7 @@ export function TileSlideScreen() {
     session.move(next);
     setGame(next);
     if (isSolved(next.tiles)) {
-      setAnnouncement(
-        `Solved in ${next.moves} ${next.moves === 1 ? "move" : "moves"}`,
-      );
+      setAnnouncement(`Solved in ${formatMoves(next.moves)}`);
       session.complete(next.size, (timeMs) => ({ moves: next.moves, timeMs }));
     }
   }

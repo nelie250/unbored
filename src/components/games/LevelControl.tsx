@@ -59,7 +59,7 @@ export function LevelControl<Key extends GameKey>({
       <div
         role="group"
         aria-label="Level"
-        className={`${segmentBarClasses} p-1 sm:mx-auto`}
+        className={`${segmentBarClasses} p-1 sm:mx-auto short:p-0`}
       >
         {levelsOf(game).map((level) => {
           const label = levelLabel({ game, level });

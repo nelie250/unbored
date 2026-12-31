@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { together } from "@/lib/text";
 import type { ReactNode } from "react";
 
 import { DailyResult } from "@/components/daily/DailyResult";
@@ -90,7 +91,7 @@ function RoundFinish({
         ) : null}
         <p className="text-base leading-relaxed text-ink">
           {!finished
-            ? `Solve at least ${MIN_SOLVED_WORDS} words to finish`
+            ? `Solve at least ${together(MIN_SOLVED_WORDS, "words")} to finish`
             : isNewBest || !best
               ? `That is your best on ${level} so far.`
               : `Your best on ${level}: ${formatResult(best)}.`}

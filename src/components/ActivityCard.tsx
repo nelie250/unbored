@@ -274,7 +274,7 @@ export function ActivityCard({
           </span>
           <span className="inline-flex items-center gap-2 text-muted">
             <ClockIcon className="h-4 w-4" />
-            {activity.minutes} min
+            {activity.minutes}&nbsp;min
           </span>
         </div>
         <CategoryArt
@@ -453,7 +453,7 @@ export function ActivityCard({
                 onClick={handleAddFiveMinutes}
                 className={secondaryButtonClasses}
               >
-                Add 5 minutes
+                <span className="whitespace-nowrap">Add 5 minutes</span>
               </button>
             ) : null}
             <button

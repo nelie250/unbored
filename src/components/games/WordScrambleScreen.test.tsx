@@ -185,7 +185,9 @@ describe("WordScrambleScreen", () => {
     }
     expect(screen.getByText(/Round over\.$/)).toBeInTheDocument();
     wait(800);
-    expect(heading("Nice! 9 of 10 words in 1:01, no hints")).toHaveFocus();
+    expect(
+      heading("Nice! 9\u00a0of\u00a010\u00a0words in 1:01, no\u00a0hints"),
+    ).toHaveFocus();
     expect(readGameRecords()).toEqual({
       memory: { easy: { moves: 9, timeMs: 1000 } },
       tileSlide: {},
@@ -206,7 +208,9 @@ describe("WordScrambleScreen", () => {
     start();
     playRound(solved);
     expect(
-      heading(`Round over: ${solved} of 10 words in 0:00, no hints`),
+      heading(
+        `Round over: ${solved}\u00a0of\u00a010\u00a0words in 0:00, no\u00a0hints`,
+      ),
     ).toHaveFocus();
     expect(
       screen.getByText("Solve at least 3 words to finish"),
@@ -221,7 +225,9 @@ describe("WordScrambleScreen", () => {
   it("counts a round with 3 words solved", () => {
     start();
     playRound(3);
-    expect(heading("Nice! 3 of 10 words in 0:00, no hints")).toHaveFocus();
+    expect(
+      heading("Nice! 3\u00a0of\u00a010\u00a0words in 0:00, no\u00a0hints"),
+    ).toHaveFocus();
     expect(screen.queryByText(/^Solve at least/)).not.toBeInTheDocument();
     expect(readHistory()).toHaveLength(1);
     expect(readHistory()[0].play?.result).toMatchObject({ solved: 3 });

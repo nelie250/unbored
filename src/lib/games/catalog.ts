@@ -45,7 +45,7 @@ export const GAMES: readonly GameInfo[] = [
     name: "Tile Slide",
     description: "Slide the tiles into order.",
     time: "3-10 min",
-    difficulty: ["Easy", "Normal"],
+    difficulty: ["Easy", "Medium"],
     tone: "explore",
     playable: true,
   },

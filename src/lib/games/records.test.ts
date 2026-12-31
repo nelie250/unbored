@@ -198,27 +198,33 @@ describe("game records", () => {
 
   it("formats a result with a par", () => {
     const lights = { moves: 9, par: 7, hints: 1, timeMs: 80_000 };
-    expect(formatPar(lights)).toBe("Solved in 9 moves, par 7");
-    expect(formatResult(lights)).toBe("9 moves, par 7, in 1:20 with 1 hint");
+    expect(formatPar(lights)).toBe("Solved in 9\u00a0moves, par\u00a07");
+    expect(formatResult(lights)).toBe(
+      "9\u00a0moves, par\u00a07, in 1:20 with 1\u00a0hint",
+    );
   });
 
   it("formats a puzzle", () => {
     expect(formatResult({ hints: 0, timeMs: 185_000 })).toBe(
-      "3:05 with no hints",
+      "3:05 with no\u00a0hints",
     );
-    expect(formatResult({ hints: 2, timeMs: 5000 })).toBe("0:05 with 2 hints");
+    expect(formatResult({ hints: 2, timeMs: 5000 })).toBe(
+      "0:05 with 2\u00a0hints",
+    );
   });
 
   it("formats a round of words", () => {
     const words = { solved: 8, hints: 2, timeMs: 185_000 };
-    expect(formatResult(words)).toBe("8 of 10 words in 3:05, 2 hints");
-    expect(formatResult({ ...words, hints: 1 })).toMatch(/, 1 hint$/);
-    expect(formatResult({ ...words, hints: 0 })).toMatch(/, no hints$/);
+    expect(formatResult(words)).toBe(
+      "8\u00a0of\u00a010\u00a0words in 3:05, 2\u00a0hints",
+    );
+    expect(formatResult({ ...words, hints: 1 })).toMatch(/, 1\u00a0hint$/);
+    expect(formatResult({ ...words, hints: 0 })).toMatch(/, no\u00a0hints$/);
   });
 
   it("formats a result", () => {
     expect(formatResult({ moves: 18, timeMs: 102_000 })).toBe(
-      "18 moves in 1:42",
+      "18\u00a0moves in 1:42",
     );
   });
 });

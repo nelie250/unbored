@@ -73,7 +73,7 @@ export function SudokuBoard({
   return (
     <div
       onKeyDown={handleKeyDown}
-      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:8rem]"
+      className="game-board flex touch-manipulation flex-col gap-4 [--board-extra:8rem] short:[--board-extra:6.5rem]"
     >
       <div className="relative">
         <div
@@ -160,7 +160,7 @@ export function SudokuBoard({
             type="button"
             aria-label={`Write ${line + 1}`}
             onClick={() => onNumber(line + 1)}
-            className={`h-12 min-w-0 flex-1 cursor-pointer bg-primary text-2xl font-extrabold text-on-accent tabular-nums ${pieceClasses}`}
+            className={`h-12 min-w-0 flex-1 cursor-pointer bg-primary text-2xl font-extrabold text-on-accent tabular-nums short:h-11 ${pieceClasses}`}
           >
             {line + 1}
           </button>

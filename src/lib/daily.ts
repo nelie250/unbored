@@ -3,10 +3,11 @@ import { gameByKey } from "@/lib/games/catalog";
 import {
   formatHints,
   formatMoves,
+  formatWords,
   sanitizeGamePlay,
 } from "@/lib/games/records";
-import { WORDS_PER_ROUND } from "@/lib/games/word-scramble";
 import { streakFromDays, type StreakSummary } from "@/lib/streak";
+import { plainSpaces } from "@/lib/text";
 import type { DailyPuzzle, DailyRecords } from "@/types/daily";
 import type { GameKey, GameLevel, GamePlay, GameResult } from "@/types/games";
 
@@ -88,7 +89,7 @@ export function dailyStreak(
 /** "solved, par +1", "solved, 14 moves" or "8 of 10 words" */
 function shareScore(result: GameResult): string {
   if ("solved" in result) {
-    return `${result.solved} of ${WORDS_PER_ROUND} words`;
+    return formatWords(result.solved);
   }
   if ("par" in result) {
     const over = result.moves - result.par;
@@ -103,10 +104,11 @@ function shareScore(result: GameResult): string {
  * anything about the answer or the player.
  */
 export function formatDailyShare(dayKey: string, play: GamePlay): string {
-  return [
+  const parts = [
     "Unbored Daily",
     formatShortDay(dayKey),
     gameByKey(play.game).name,
     shareScore(play.result),
-  ].join(" · ");
+  ];
+  return plainSpaces(parts.join(" · "));
 }
