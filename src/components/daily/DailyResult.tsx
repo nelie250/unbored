@@ -5,12 +5,14 @@ import Link from "next/link";
 import { FlameIcon } from "@/components/Icons";
 import { ShareResult } from "@/components/daily/ShareResult";
 import { FinishCard } from "@/components/games/FinishCard";
+import { PixelPictureArt } from "@/components/games/PixelPictureArt";
 import { secondaryButtonClasses } from "@/components/ui";
 import { useDailyRecords } from "@/hooks/useDailyRecords";
 import { useToday } from "@/hooks/useToday";
 import { dailyStreak, formatDailyShare } from "@/lib/daily";
 import { gameByKey } from "@/lib/games/catalog";
-import { formatResult } from "@/lib/games/records";
+import { pictureForDay } from "@/lib/games/pixel-picture";
+import { formatResult, levelOf } from "@/lib/games/records";
 import type { DailyPuzzle } from "@/types/daily";
 import type { GamePlay } from "@/types/games";
 
@@ -44,6 +46,7 @@ export function DailyResult({
         </Link>
       }
     >
+      {puzzle.game === "pixelPicture" ? <DayPicture puzzle={puzzle} /> : null}
       <div className="flex flex-col gap-2">
         {play ? (
           <p className="text-lg font-semibold text-ink">
@@ -66,5 +69,16 @@ export function DailyResult({
           : "A new puzzle is ready."}
       </p>
     </FinishCard>
+  );
+}
+
+/** The picture that a finished Pixel Picture day was hiding. */
+function DayPicture({ puzzle }: { puzzle: DailyPuzzle }) {
+  const level = levelOf("pixelPicture", puzzle.level);
+  return (
+    <PixelPictureArt
+      level={level}
+      picture={pictureForDay(level, puzzle.dayKey)}
+    />
   );
 }

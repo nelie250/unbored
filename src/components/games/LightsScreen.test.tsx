@@ -144,6 +144,7 @@ describe("LightsScreen", () => {
       goodnightWindows: {
         easy: { moves: par + 2, par, hints: 0, timeMs: 61_000 },
       },
+      pixelPicture: {},
     });
     expect(readHistory()).toEqual([
       expect.objectContaining({

@@ -12,6 +12,7 @@ import { DailyResult } from "@/components/daily/DailyResult";
 import { GameHeader } from "@/components/games/GameHeader";
 import { LightsScreen } from "@/components/games/LightsScreen";
 import { MemoryMatchScreen } from "@/components/games/MemoryMatchScreen";
+import { PixelPictureScreen } from "@/components/games/PixelPictureScreen";
 import { SudokuScreen } from "@/components/games/SudokuScreen";
 import { TileSlideScreen } from "@/components/games/TileSlideScreen";
 import { WordScrambleScreen } from "@/components/games/WordScrambleScreen";
@@ -28,6 +29,7 @@ const SCREENS: Record<GameKey, ComponentType> = {
   wordScramble: WordScrambleScreen,
   miniSudoku: SudokuScreen,
   goodnightWindows: LightsScreen,
+  pixelPicture: PixelPictureScreen,
 };
 
 /** Today's puzzle, played on the normal game screens, or how it went. */

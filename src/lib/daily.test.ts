@@ -12,6 +12,7 @@ import {
 } from "@/lib/daily";
 import { createLightsGame } from "@/lib/games/lights";
 import { createMemoryGame } from "@/lib/games/memory";
+import { createPixelGame, pictureForDay } from "@/lib/games/pixel-picture";
 import { seededRandom } from "@/lib/games/random";
 import { createSudokuGame } from "@/lib/games/sudoku";
 import { createTileSlideGame } from "@/lib/games/tile-slide";
@@ -45,6 +46,8 @@ function makePuzzle(dayKey: string): unknown {
       return createWordScrambleGame(slot.level, random);
     case "miniSudoku":
       return createSudokuGame(slot.level, random);
+    case "pixelPicture":
+      return createPixelGame(slot.level, pictureForDay(slot.level, dayKey));
     case "goodnightWindows":
       return createLightsGame(slot.level, random);
     default:
@@ -84,7 +87,7 @@ describe("the puzzle of a day", () => {
     expect(at(2027, 0, 1, 0, 0, 0)).not.toEqual(lastNight);
   });
 
-  it("goes through all five games every week, by day of the week", () => {
+  it("goes through all six games every week, by day of the week", () => {
     for (let start = 0; start < 28; start += 1) {
       const week = month.slice(start, start + 7).map(dailyPuzzleFor);
       expect(new Set(week.map(({ game }) => game))).toEqual(
@@ -199,6 +202,14 @@ describe("formatDailyShare", () => {
         game: "miniSudoku",
         level: "6-easy",
         result: { hints: 0, timeMs: 1 },
+      },
+    ],
+    [
+      "Pixel Picture · solved, 1 hint",
+      {
+        game: "pixelPicture",
+        level: "medium",
+        result: { hints: 1, timeMs: 1 },
       },
     ],
   ])("ends with %s", (ending, play) => {

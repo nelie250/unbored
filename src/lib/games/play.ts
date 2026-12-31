@@ -1,6 +1,7 @@
 import { gameByKey } from "@/lib/games/catalog";
 import { LIGHTS_LAYOUTS } from "@/lib/games/lights";
 import { MEMORY_LAYOUTS } from "@/lib/games/memory";
+import { PIXEL_LEVEL_INFO } from "@/lib/games/pixel-picture";
 import { formatHints, formatMoves } from "@/lib/games/records";
 import { SUDOKU_LEVEL_INFO } from "@/lib/games/sudoku";
 import { TILE_SLIDE_LAYOUTS } from "@/lib/games/tile-slide";
@@ -15,6 +16,7 @@ const LEVEL_LABELS: Record<GameKey, LevelLabels> = {
   wordScramble: WORD_LEVEL_INFO,
   miniSudoku: SUDOKU_LEVEL_INFO,
   goodnightWindows: LIGHTS_LAYOUTS,
+  pixelPicture: PIXEL_LEVEL_INFO,
 };
 
 /** "Hard" or "6 by 6 Harder" */

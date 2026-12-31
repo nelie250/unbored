@@ -56,6 +56,7 @@ const VIEWS: readonly View[] = [
   ["/play/memory-match", /^Hard/],
   ["/play/goodnight-windows", /^Hard/],
   ["/play/word-scramble", /^Hard/],
+  ["/play/pixel-picture", /^Hard/, /^Show mistakes/, /^Row 1, column 1,/],
   ["/daily"],
   ["/saved"],
   ["/history"],
@@ -283,6 +284,11 @@ test("buttons and links are big enough to tap on a phone", async ({ page }) => {
   // stay 48px tall and well above the 24px that WCAG 2.2 AA asks for.
   const isLetter = (name: string) => /^Letter [A-Z]/.test(name);
   const minLetterWidth = 34;
+  // Nor do 10 squares and their clues. Dragging fills several at once, and
+  // every square can be reached with the arrow keys.
+  const isSquare = (name: string) =>
+    /, (blank|filled|marked empty)(, hint)?(, mistake)?$/.test(name);
+  const minSquare = 24;
 
   const small: string[] = [];
   for (const view of VIEWS) {
@@ -303,8 +309,13 @@ test("buttons and links are big enough to tap on a phone", async ({ page }) => {
       ...found
         .filter(
           ({ name, width, height }) =>
-            height < MIN_TARGET ||
-            width < (isLetter(name) ? minLetterWidth : MIN_TARGET),
+            height < (isSquare(name) ? minSquare : MIN_TARGET) ||
+            width <
+              (isSquare(name)
+                ? minSquare
+                : isLetter(name)
+                  ? minLetterWidth
+                  : MIN_TARGET),
         )
         .map(
           ({ name, width, height }) =>

@@ -17,6 +17,9 @@ import {
   GAME_LEVELS_KEY,
   readLastLevel,
   writeLastLevel,
+  PIXEL_PICTURES_KEY,
+  readSeenPictures,
+  writeSeenPictures,
 } from "@/lib/storage";
 import type { HistoryEntry } from "@/types/history";
 
@@ -289,6 +292,7 @@ describe("game records storage", () => {
     wordScramble: { hard: { solved: 7, hints: 3, timeMs: 240_000 } },
     miniSudoku: { "6-harder": { hints: 0, timeMs: 400_000 } },
     goodnightWindows: { easy: { moves: 9, par: 7, hints: 1, timeMs: 80_000 } },
+    pixelPicture: { hard: { hints: 2, timeMs: 95_000 } },
   };
 
   it("uses a versioned key and round-trips", () => {
@@ -299,6 +303,7 @@ describe("game records storage", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(writeGameRecords(records)).toBe(true);
     expect(readGameRecords()).toEqual(records);
@@ -319,6 +324,7 @@ describe("game records storage", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
   });
 
@@ -335,8 +341,20 @@ describe("game records storage", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(writeGameRecords(records)).toBe(false);
+  });
+});
+
+describe("seen pictures storage", () => {
+  it("round-trips, and reads anything else as none", () => {
+    localStorage.clear();
+    expect(readSeenPictures()).toEqual([]);
+    expect(writeSeenPictures(["heart", "key"])).toBe(true);
+    expect(readSeenPictures()).toEqual(["heart", "key"]);
+    localStorage.setItem(PIXEL_PICTURES_KEY, '{"heart":1}');
+    expect(readSeenPictures()).toEqual([]);
   });
 });
 

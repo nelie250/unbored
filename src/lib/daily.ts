@@ -15,7 +15,7 @@ type AnySlot = { [Key in GameKey]: Slot<Key> }[GameKey];
 
 /** One puzzle for each day of the week, starting on Sunday. */
 export const DAILY_ROTATION: readonly AnySlot[] = [
-  { game: "goodnightWindows", level: "hard" },
+  { game: "pixelPicture", level: "medium" },
   { game: "memory", level: "medium" },
   { game: "wordScramble", level: "medium" },
   { game: "tileSlide", level: "easy" },

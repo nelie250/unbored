@@ -69,6 +69,16 @@ export const GAMES: readonly GameInfo[] = [
     tone: "help",
     playable: true,
   },
+  {
+    id: "pixel-picture",
+    key: "pixelPicture",
+    name: "Pixel Picture",
+    description: "Reveal a hidden picture.",
+    time: "1-15 min",
+    difficulty: ["Easy", "Hard"],
+    tone: "connect",
+    playable: true,
+  },
 ];
 
 /** The game with this page id, if there is one. */

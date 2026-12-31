@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { DailyResult } from "@/components/daily/DailyResult";
 import { FinishCard } from "@/components/games/FinishCard";
@@ -15,6 +16,8 @@ interface GameFinishProps {
   headline?: string;
   /** A line under the headline, for what it leaves out. */
   details?: string;
+  /** What the game was hiding. */
+  picture?: ReactNode;
   /** Left out when nothing has been good enough to keep yet. */
   best: GameResult | undefined;
   isNewBest: boolean;
@@ -46,6 +49,7 @@ function RoundFinish({
   result,
   headline = formatResult(result),
   details,
+  picture,
   best,
   isNewBest,
   level,
@@ -79,6 +83,7 @@ function RoundFinish({
         </>
       }
     >
+      {picture}
       <div className="flex flex-col gap-2">
         {details ? (
           <p className="text-lg font-semibold text-ink">{details}</p>

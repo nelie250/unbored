@@ -28,6 +28,7 @@ describe("game records", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(EMPTY_GAME_RECORDS).toEqual({
       memory: {},
@@ -35,6 +36,7 @@ describe("game records", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(
       withResult(records, "memory", "easy", { moves: 12, timeMs: 1 }),
@@ -56,6 +58,7 @@ describe("game records", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(sanitizeGameRecords(both)).toEqual(both);
   });
@@ -67,6 +70,7 @@ describe("game records", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
   });
 
@@ -94,6 +98,7 @@ describe("game records", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
     expect(
       sanitizeGameRecords({
@@ -137,6 +142,7 @@ describe("game records", () => {
       wordScramble: { easy },
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
   });
 

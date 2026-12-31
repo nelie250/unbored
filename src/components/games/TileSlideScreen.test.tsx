@@ -100,6 +100,7 @@ describe("TileSlideScreen", () => {
       wordScramble: {},
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
 
     fireEvent.click(button("Play again"));

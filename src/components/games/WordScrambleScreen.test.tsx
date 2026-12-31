@@ -192,6 +192,7 @@ describe("WordScrambleScreen", () => {
       wordScramble: { easy: { solved: 9, hints: 0, timeMs: 61_000 } },
       miniSudoku: {},
       goodnightWindows: {},
+      pixelPicture: {},
     });
 
     fireEvent.click(button("Play again"));

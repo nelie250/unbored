@@ -190,6 +190,7 @@ describe("SudokuScreen", () => {
       wordScramble: {},
       miniSudoku: { "4-easy": { hints: 1, timeMs: 61_000 } },
       goodnightWindows: {},
+      pixelPicture: {},
     });
 
     fireEvent.click(button("Play again"));

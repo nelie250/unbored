@@ -29,6 +29,9 @@ export const GAMES_KEY = "unbored:v1:games";
 /** Versioned key for the level each game was last played at. */
 export const GAME_LEVELS_KEY = "unbored:v1:game-levels";
 
+/** Versioned key for the Pixel Picture puzzles that have been shown. */
+export const PIXEL_PICTURES_KEY = "unbored:v1:pixel-pictures";
+
 /** Versioned key for finished daily puzzles. New fields only need defaults. */
 export const DAILY_KEY = "unbored:v1:daily";
 
@@ -98,12 +101,9 @@ export function writeStoredJson(key: string, value: unknown): boolean {
   }
 }
 
-/**
- * Reads saved activity ids from localStorage.
- * Anything other than a list of strings is treated as empty; duplicates are dropped.
- */
-export function readSavedActivityIds(): string[] {
-  const value = readStoredJson<unknown>(SAVED_ACTIVITY_IDS_KEY);
+/** Anything other than a list of strings is treated as empty; duplicates are dropped. */
+function readStoredIds(key: string): string[] {
+  const value = readStoredJson<unknown>(key);
   if (!Array.isArray(value)) {
     return [];
   }
@@ -114,6 +114,11 @@ export function readSavedActivityIds(): string[] {
     }
   }
   return ids;
+}
+
+/** Reads saved activity ids from localStorage. */
+export function readSavedActivityIds(): string[] {
+  return readStoredIds(SAVED_ACTIVITY_IDS_KEY);
 }
 
 /** Saves the given activity ids to localStorage. */
@@ -151,6 +156,16 @@ export function writeLastLevel<Key extends GameKey>(
 ): boolean {
   const saved = readStoredJson<unknown>(GAME_LEVELS_KEY);
   return writeStoredJson(GAME_LEVELS_KEY, withLastLevel(saved, game, level));
+}
+
+/** Reads the ids of the Pixel Picture puzzles that have been shown. */
+export function readSeenPictures(): string[] {
+  return readStoredIds(PIXEL_PICTURES_KEY);
+}
+
+/** Remembers them. Returns false when the write fails. */
+export function writeSeenPictures(ids: readonly string[]): boolean {
+  return writeStoredJson(PIXEL_PICTURES_KEY, ids);
 }
 
 /** Reads best game results; missing or invalid parts count as "no best yet". */

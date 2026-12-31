@@ -200,8 +200,8 @@ and finish).
 
 - On the hub each game is one compact card, covered by a single link, with a small
   drawing of the game from `GamePreview`. The grid has 1, 2 (`sm`) or 3 (`lg`)
-  columns and no empty places. Today's puzzle is a feature card that fills 2 by 2
-  places from `lg` up; with it, at least 3 games fit on a 360x740 screen.
+  columns and no empty places. Today's puzzle is a feature card that fills the
+  first row; with it, at least 3 games fit on a 360x740 screen.
 - Game logic is pure, in `src/lib/games/`, with tests for every rule. Randomness
   is passed in, so tests can repeat a game.
 - Every generated puzzle must be solvable, with a test that proves it.
@@ -245,6 +245,12 @@ and finish).
 - Word Scramble words are in `src/data/words.ts`: everyday, spelled the same in
   British and American English, no names, slang or upsetting words. If a word's
   letters spell another common word, list both or neither.
+- Pixel Picture's drawings are in `src/data/pixel-pictures.ts`. Never type clues:
+  they are worked out from the drawing. Every picture must pass the tests for
+  solving by logic alone and having one solution, with at most 4 numbers in a clue.
+  Never call the game by another name for this kind of puzzle in the UI.
+- Touch targets are at least 44px, except for long Word Scramble words and for
+  Pixel Picture's squares, which are at least 24px on phones.
 - Add each playable game's page to `APP_SHELL_URLS`, so it works offline.
 
 ### Daily puzzle
@@ -258,7 +264,9 @@ and finish).
   changing the seed or the rotation. Avoid it without a reason, and note it in the
   commit message.
 - Game screens take random numbers from `session.random`, never `Math.random`,
-  for everything that makes the puzzle.
+  for everything that makes the puzzle. Pixel Picture is the exception: its daily
+  picture goes through the library in order, week by week (`pictureForDay`), so
+  the same one does not come back too soon.
 - Read the date only through `useToday`, never while rendering on the server.
 - It opens straight into play, at the day's level. An untouched puzzle makes way for
   the next day's at midnight; after the first move it stays.

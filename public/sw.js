@@ -19,6 +19,7 @@ const APP_SHELL_URLS = [
   "/play/word-scramble",
   "/play/mini-sudoku",
   "/play/goodnight-windows",
+  "/play/pixel-picture",
   OFFLINE_URL,
 ];
 const ICON_URLS = [

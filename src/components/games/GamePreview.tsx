@@ -60,6 +60,9 @@ const SUDOKU = [
 ];
 const cell = (index: number) => 8 + index * 20 + (index > 1 ? 4 : 0);
 
+/** A half-finished smile: "#" is filled and "x" marked empty. */
+const PIXELS = ["x#x#x", "x#x#x", "xxxxx", "#   #", " ### "];
+
 const LIT = new Set([0, 4, 5, 7]);
 
 /** A face-down card shows the same sparkle as in the game. */
@@ -154,6 +157,27 @@ const PREVIEWS: Record<GameKey, ReactNode> = {
         )),
       )}
     </>
+  ),
+  pixelPicture: PIXELS.flatMap((row, y) =>
+    [...row].map((square, x) => {
+      const [left, top] = [9 + x * 16, 9 + y * 16];
+      return (
+        <g key={`${y}${x}`}>
+          <Piece
+            x={left}
+            y={top}
+            size={14}
+            className={square === "#" ? "fill-primary" : "fill-art-paper"}
+          />
+          {square === "x" ? (
+            <path
+              d={`M${left + 4} ${top + 4}l6 6m0-6l-6 6`}
+              strokeLinecap="round"
+            />
+          ) : null}
+        </g>
+      );
+    }),
   ),
 };
 

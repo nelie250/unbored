@@ -2,7 +2,6 @@
 
 import { useId, useState } from "react";
 
-import { CheckIcon } from "@/components/Icons";
 import { GameFinish } from "@/components/games/GameFinish";
 import {
   BoardPlaceholder,
@@ -12,6 +11,7 @@ import {
 import { GameStats } from "@/components/games/GameStats";
 import { LevelControl } from "@/components/games/LevelControl";
 import { SudokuBoard } from "@/components/games/SudokuBoard";
+import { ToggleBox } from "@/components/games/ToggleBox";
 import { secondaryButtonClasses } from "@/components/ui";
 import { useFirstGame } from "@/hooks/useFirstGame";
 import { useGameSession } from "@/hooks/useGameSession";
@@ -193,12 +193,7 @@ export function SudokuScreen() {
                 onClick={() => setShowConflicts((shown) => !shown)}
                 className={controlClasses}
               >
-                <span
-                  aria-hidden="true"
-                  className="flex h-5 w-5 items-center justify-center rounded-md border-2 border-current"
-                >
-                  {showConflicts ? <CheckIcon className="h-4 w-4" /> : null}
-                </span>
+                <ToggleBox on={showConflicts} />
                 Show conflicts
               </button>
             </div>

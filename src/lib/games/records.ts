@@ -20,6 +20,7 @@ export const EMPTY_GAME_RECORDS: GameRecords = {
   wordScramble: {},
   miniSudoku: {},
   goodnightWindows: {},
+  pixelPicture: {},
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -115,6 +116,11 @@ export function sanitizeGameRecords(value: unknown): GameRecords {
       GAME_LEVELS.goodnightWindows,
       sanitizePar,
     ),
+    pixelPicture: sanitizeLevels(
+      saved.pixelPicture,
+      GAME_LEVELS.pixelPicture,
+      sanitizePuzzle,
+    ),
   };
 }
 
@@ -129,6 +135,7 @@ function sanitizeResult(
     case "wordScramble":
       return sanitizeWords(value, 0);
     case "miniSudoku":
+    case "pixelPicture":
       return sanitizePuzzle(value);
     case "goodnightWindows":
       return sanitizePar(value);

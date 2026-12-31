@@ -28,15 +28,15 @@ export function DailyFeature() {
     <section
       aria-labelledby="daily-feature"
       data-tone="move"
-      className="tone-card group relative flex flex-col justify-center gap-4 rounded-3xl border-2 border-transparent bg-tone p-4 shadow-card transition-transform duration-150 hover:-translate-y-1 hover:border-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-span-2 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:p-6 lg:row-span-2 lg:p-8"
+      className="tone-card group relative flex flex-col justify-center gap-4 rounded-3xl border-2 border-transparent bg-tone p-4 shadow-card transition-transform duration-150 hover:-translate-y-1 hover:border-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-span-2 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:p-6 lg:col-span-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto]"
     >
       <div className="flex items-center gap-4 sm:contents">
-        <div className="aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center">
+        <div className="aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center lg:row-span-1">
           {puzzle ? (
             <GamePreview game={puzzle.game} className="h-full w-full" />
           ) : null}
         </div>
-        <div className="flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end">
+        <div className="flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end lg:self-center">
           <h2
             id="daily-feature"
             className="text-base font-semibold text-ink sm:text-lg"
@@ -59,7 +59,7 @@ export function DailyFeature() {
           ) : null}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 sm:self-start">
+      <div className="flex flex-wrap items-center gap-3 sm:self-start lg:self-center">
         {done ? (
           <>
             <p className="flex min-h-12 items-center gap-2 text-lg font-bold text-ink">

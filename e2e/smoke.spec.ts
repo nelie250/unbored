@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { activities } from "@/data/activities";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
 import { seededRandom } from "@/lib/games/random";
+import { nextPicture, pictureSquares } from "@/lib/games/pixel-picture";
 import { createSudokuGame } from "@/lib/games/sudoku";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
 import type { Activity } from "@/types/activity";
@@ -444,6 +445,123 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
   await expect(page.getByText("1-day streak")).toBeVisible();
 });
 
+test("Pixel Picture: solve a fixed puzzle with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/play");
+  await page.getByRole("link", { name: "Play Pixel Picture" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Pixel Picture",
+  );
+  const { picture } = nextPicture("medium", [], await seedRandom(page));
+  await page.getByRole("button", { name: "Medium", exact: true }).click();
+
+  const squares = page.getByRole("grid").getByRole("button");
+  await expect(squares).toHaveCount(64);
+  await squares.first().focus();
+  await page.keyboard.press("x");
+  await expect(squares.first()).toHaveAccessibleName(
+    "Row 1, column 1, marked empty",
+  );
+  await page.keyboard.press("x");
+
+  let [row, column] = [0, 0];
+  const go = async (steps: number, forward: string, back: string) => {
+    for (let step = 0; step < Math.abs(steps); step += 1) {
+      await page.keyboard.press(steps > 0 ? forward : back);
+    }
+  };
+  for (const [index, filled] of pictureSquares(picture).entries()) {
+    if (filled) {
+      await go(Math.floor(index / 8) - row, "ArrowDown", "ArrowUp");
+      await go((index % 8) - column, "ArrowRight", "ArrowLeft");
+      [row, column] = [Math.floor(index / 8), index % 8];
+      await page.keyboard.press("Space");
+    }
+  }
+
+  await expect(
+    page.getByRole("heading", { name: /^Nice! \d+:\d\d with no hints$/ }),
+  ).toBeFocused();
+  await expect(page.getByRole("figure")).toContainText(picture.title);
+});
+
+test("Pixel Picture: drag to fill and to mark", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/play/pixel-picture");
+  await page.getByRole("button", { name: "Hard", exact: true }).click();
+  const squares = page.getByRole("grid").getByRole("button");
+  await expect(squares).toHaveCount(100);
+  const states = async (row: number) =>
+    (
+      await squares.evaluateAll((all) =>
+        all.map((one) => one.getAttribute("aria-label")?.split(", ")[2]),
+      )
+    ).slice(row * 10, row * 10 + 6);
+  const middle = async (index: number) => {
+    const box = await squares.nth(index).boundingBox();
+    return {
+      x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    };
+  };
+  /** One quick jump, so the squares in between get no event of their own. */
+  const dragMouse = async (from: number, to: number) => {
+    const [start, end] = [await middle(from), await middle(to)];
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y);
+    await page.mouse.up();
+  };
+  const filled = Array(5).fill("filled");
+
+  await dragMouse(0, 4);
+  expect(await states(0)).toEqual([...filled, "blank"]);
+  // Starting on a filled square clears.
+  await dragMouse(0, 1);
+  expect(await states(0)).toEqual([
+    "blank",
+    "blank",
+    ...filled.slice(2),
+    "blank",
+  ]);
+  // Marking leaves the filled squares alone.
+  await page.getByRole("button", { name: "Mark empty" }).click();
+  await dragMouse(0, 5);
+  expect(await states(0)).toEqual([
+    "marked empty",
+    "marked empty",
+    ...filled.slice(2),
+    "marked empty",
+  ]);
+
+  if (test.info().project.use.hasTouch) {
+    // A real finger: it fills down a column, and must not scroll the page.
+    await page.getByRole("button", { name: "Fill", exact: true }).click();
+    const touch = await page.context().newCDPSession(page);
+    const [start, end] = [await middle(20), await middle(60)];
+    for (const [type, points] of [
+      ["touchStart", [start]],
+      ["touchMove", [{ x: start.x, y: (start.y + end.y) / 2 }]],
+      ["touchMove", [end]],
+      ["touchEnd", []],
+    ] as const) {
+      await touch.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: [...points],
+      });
+    }
+    for (const row of [2, 3, 4, 5, 6]) {
+      await expect(squares.nth(row * 10)).toHaveAccessibleName(/, filled$/);
+    }
+    await expect(squares.nth(70)).toHaveAccessibleName(/, blank$/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // A tap after it changes one square once.
+    await squares.nth(75).tap();
+    await expect(squares.nth(75)).toHaveAccessibleName(/, filled$/);
+  }
+});
+
 test("Daily puzzle: solve 31 December, share it and find it done", async ({
   page,
 }) => {
@@ -699,7 +817,7 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     await expect(daily, where).toBeInViewport({ ratio: 1 });
     await expect(page.getByText("1-day puzzle streak"), where).toBeVisible();
     const cards = page.getByRole("main").getByRole("listitem");
-    await expect(cards).toHaveCount(5);
+    await expect(cards).toHaveCount(6);
 
     const nav = page.getByRole("navigation", { name: "Main" });
     const end = width < 640 ? ((await nav.boundingBox())?.y ?? 0) : height;
@@ -795,6 +913,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/play/word-scramble",
     "/play/mini-sudoku",
     "/play/goodnight-windows",
+    "/play/pixel-picture",
   ]) {
     await page.goto(path);
     const overflow = await page.evaluate(

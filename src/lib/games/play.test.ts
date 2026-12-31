@@ -45,6 +45,14 @@ const PLAYS: [string, GamePlay][] = [
       result: { moves: 4, par: 4, hints: 1, timeMs: 1000 },
     },
   ],
+  [
+    "Pixel Picture · Medium · no hints",
+    {
+      game: "pixelPicture",
+      level: "medium",
+      result: { hints: 0, timeMs: 1000 },
+    },
+  ],
 ];
 
 describe("formatPlay", () => {

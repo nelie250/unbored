@@ -1,5 +1,13 @@
 import { expect, test, type Locator } from "@playwright/test";
 
+import { PIXEL_PICTURES } from "@/data/pixel-pictures";
+import {
+  PIXEL_LEVEL_INFO,
+  cluesOf,
+  pictureSquares,
+} from "@/lib/games/pixel-picture";
+import { PIXEL_LEVELS, type PixelPicture } from "@/types/games";
+
 const SCREENS = [
   { width: 360, height: 740 },
   { width: 768, height: 1024 },
@@ -47,6 +55,8 @@ const BOARDS = [
     board: "Windows, 5 by 5",
     square: true,
   },
+  { path: "/play/pixel-picture", level: /^Easy/, board: "Picture, 5 by 5" },
+  { path: "/play/pixel-picture", level: /^Hard/, board: "Picture, 10 by 10" },
   // A Thursday, so the daily puzzle is Goodnight Windows.
   {
     path: "/daily",
@@ -172,6 +182,7 @@ const PHONE_GAMES = [
       levels: ["4 by 4 Easy", "4 by 4 Harder", "6 by 6 Easy", "6 by 6 Harder"],
     },
     { path: "/play/goodnight-windows", levels: ["Easy", "Medium", "Hard"] },
+    { path: "/play/pixel-picture", levels: ["Easy", "Medium", "Hard"] },
   ].map((game) => ({ ...game, day: 31 })),
   ...[25, 26, 27, 28, 29, 30, 31].map((day) => ({
     path: "/daily",
@@ -180,6 +191,21 @@ const PHONE_GAMES = [
   })),
 ];
 
+/** Every picture but the one with the longest column clue at each level. */
+const PICTURES_WITH_SHORTER_CLUES = PIXEL_LEVELS.flatMap((level) => {
+  const longest = (picture: PixelPicture) =>
+    Math.max(
+      ...cluesOf(
+        pictureSquares(picture),
+        PIXEL_LEVEL_INFO[level].size,
+      ).columns.map((clue) => clue.length),
+    );
+  const [, ...others] = PIXEL_PICTURES[level].toSorted(
+    (a, b) => longest(b) - longest(a),
+  );
+  return others.map(({ id }) => id);
+});
+
 for (const badge of [false, true]) {
   test(`every control is above the tab bar at 360x740${badge ? " with Netlify's badge" : ""}`, async ({
     page,
@@ -187,6 +213,11 @@ for (const badge of [false, true]) {
     test.slow();
     await page.setViewportSize({ width: 360, height: 740 });
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Leaves only the pictures that need the most room as not seen yet.
+    await page.addInitScript(
+      (seen) => localStorage.setItem("unbored:v1:pixel-pictures", seen),
+      JSON.stringify(PICTURES_WITH_SHORTER_CLUES),
+    );
 
     for (const { path, levels, day } of PHONE_GAMES) {
       await page.clock.setFixedTime(new Date(2026, 11, day, 12));
@@ -238,6 +269,22 @@ for (const badge of [false, true]) {
           return boxes;
         };
         const before = await checkFit(where);
+
+        // The squares of a picture are the one exception to 44px targets.
+        const squares = main.locator("[data-square]");
+        if ((await squares.count()) > 0) {
+          const { width, height } = await boxOf(squares.first());
+          expect(Math.min(width, height), where).toBeGreaterThanOrEqual(24);
+          // A hint shows on the board itself, so there is no message.
+          await main.getByRole("button", { name: "Hint", exact: true }).click();
+          await expect(
+            main.getByRole("button", { name: /, filled, hint$/ }),
+            where,
+          ).toBeInViewport({ ratio: 1 });
+          expect(await checkFit(`${where} with a hint`), where).toEqual(before);
+          await main.getByRole("button", { name: "Restart" }).click();
+          continue;
+        }
 
         // A message is on the screen too, and moves or covers no control.
         const hint = main.getByRole("button", {
