@@ -10,4 +10,5 @@ export const pieceFocusClasses =
 export const pieceClasses = `flex items-center justify-center ${pieceRadiusClasses} ${pieceFocusClasses}`;
 
 /** The tray that pieces lie on. */
-export const trayClasses = "border border-line bg-chip p-2 sm:p-3";
+export const trayClasses =
+  "border-[2.5px] border-outline bg-chip p-2 shadow-card sm:p-3";

@@ -226,7 +226,7 @@ export function PixelPictureScreen() {
               <div
                 role="group"
                 aria-label="Tap or drag to"
-                className={segmentBarClasses}
+                className={`${segmentBarClasses} whitespace-nowrap sm:shrink-0`}
               >
                 <Segment
                   pressed={tool === "fill"}

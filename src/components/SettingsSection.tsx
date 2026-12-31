@@ -2,14 +2,14 @@ import type { ReactNode } from "react";
 
 /** A card from `sm` up; on phones its parts belong to the section around it. */
 export const settingsCardClasses =
-  "sm:flex sm:flex-col sm:rounded-2xl sm:border sm:bg-surface sm:px-5 sm:py-4";
+  "sm:flex sm:flex-col sm:rounded-[20px] sm:border-[2.5px] sm:border-outline sm:bg-surface sm:shadow-card sm:px-5 sm:py-4";
 
 /** On phones the groups are only divided by lines. */
 export const settingsGroupClasses =
   "flex flex-col gap-2 border-t border-line pt-3";
 
 export const settingsTitleClasses =
-  "text-lg font-bold tracking-tight text-ink sm:pb-2";
+  "text-lg font-extrabold tracking-tight text-ink sm:pb-2";
 
 interface SettingsSectionProps {
   title: string;

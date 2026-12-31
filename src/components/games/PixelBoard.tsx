@@ -237,7 +237,7 @@ export function PixelBoard({
               drag.current.last = null;
             }
           }}
-          className="flex aspect-square touch-none flex-col"
+          className="flex aspect-square touch-none flex-col rounded-sm outline-[2.5px] outline-edge sm:rounded-lg"
         >
           {lines.map((row) => (
             <div key={row} role="row" className="flex min-h-0 flex-1">

@@ -26,8 +26,8 @@ export function DataControls() {
   const keepAll = useCallback(() => setIsDeleting(false), []);
 
   return (
-    <section className={`${settingsGroupClasses} sm:gap-4 sm:border-0 sm:p-0`}>
-      <div className={`${settingsCardClasses} max-sm:contents sm:border-line`}>
+    <section className={`${settingsGroupClasses} sm:gap-5 sm:border-0 sm:p-0`}>
+      <div className={`${settingsCardClasses} max-sm:contents`}>
         <h2 className={settingsTitleClasses}>Your data</h2>
         <SettingsRow title="Backup" description="Everything in one file.">
           <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
@@ -52,7 +52,7 @@ export function DataControls() {
         )}
       </div>
       <div
-        className={`${settingsCardClasses} max-sm:contents sm:border-danger`}
+        className={`${settingsCardClasses} max-sm:contents sm:border-danger!`}
       >
         <h2 className={`${settingsTitleClasses} hidden sm:block`}>
           Danger zone

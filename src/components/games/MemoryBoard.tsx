@@ -72,19 +72,19 @@ export function MemoryBoard({ game, onFlip, focusOnMount }: MemoryBoardProps) {
                   onClick={() => onFlip(index)}
                   onFocus={() => setActiveIndex(index)}
                   onKeyDown={(event) => handleKeyDown(event, index)}
-                  className={`memory-card block aspect-square w-full cursor-pointer aria-disabled:cursor-default ${pieceRadiusClasses} ${pieceFocusClasses}`}
+                  className={`memory-card block aspect-square w-full cursor-pointer shadow-hard-sm aria-disabled:cursor-default ${pieceRadiusClasses} ${pieceFocusClasses}`}
                 >
                   <span
                     aria-hidden="true"
                     data-face-up={faceUp}
                     className="memory-card__inner rounded-[inherit]"
                   >
-                    <span className="memory-card__side bg-primary text-on-accent">
+                    <span className="memory-card__side border-2 border-outline bg-primary text-on-accent">
                       <SparklesIcon className="h-1/3 w-1/3" />
                     </span>
                     <span
                       data-tone={memoryFaceTone(card.face)}
-                      className="memory-card__side memory-card__side--face border border-line bg-tone"
+                      className="memory-card__side memory-card__side--face border-2 border-outline bg-tone"
                     >
                       <MemoryFace face={card.face} />
                       {card.matched ? (

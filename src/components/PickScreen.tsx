@@ -9,7 +9,7 @@ import { PickForm } from "@/components/PickForm";
 import {
   containerClasses,
   mainProps,
-  heroTitleClasses,
+  pageTitleClasses,
   secondaryButtonClasses,
 } from "@/components/ui";
 import { useActivityPicker } from "@/hooks/useActivityPicker";
@@ -80,7 +80,7 @@ export function PickScreen() {
       <header className="flex flex-col gap-4 lg:col-span-2 lg:gap-2">
         {/* Smaller on phones, so that the highlight stays on one line. */}
         <h1
-          className={`${heroTitleClasses} max-sm:text-4xl max-[22rem]:text-3xl`}
+          className={`${pageTitleClasses} max-sm:text-4xl max-[22rem]:text-3xl`}
         >
           Order <Highlight tone="connect">something to do.</Highlight>
         </h1>

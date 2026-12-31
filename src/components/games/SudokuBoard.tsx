@@ -116,7 +116,7 @@ export function SudokuBoard({
                         onSelect(index);
                       }}
                       onFocus={() => onSelect(index)}
-                      className={`relative h-full w-full cursor-pointer scroll-mt-20 border border-muted text-2xl tabular-nums @md:text-4xl ${pieceClasses} ${
+                      className={`relative h-full w-full cursor-pointer scroll-mt-20 border-2 border-edge text-2xl tabular-nums @md:text-4xl ${pieceClasses} ${
                         lockReason(game, index) === null
                           ? "font-medium"
                           : "font-extrabold"
@@ -148,7 +148,7 @@ export function SudokuBoard({
             neither and moves nothing. If it needs two lines, it grows up. */}
         <p
           aria-live="polite"
-          className="pointer-events-none absolute -bottom-3.5 left-1/2 w-max max-w-full -translate-x-1/2 rounded-xl bg-ink px-3 py-0.5 text-center text-sm leading-5 font-semibold text-canvas empty:opacity-0 sm:text-base sm:leading-6"
+          className="pointer-events-none absolute -bottom-3.5 left-1/2 w-max max-w-full -translate-x-1/2 rounded-[10px] bg-ink px-3 py-0.5 text-center text-sm leading-5 font-semibold text-canvas empty:opacity-0 sm:text-base sm:leading-6"
         >
           {message}
         </p>
@@ -160,7 +160,7 @@ export function SudokuBoard({
             type="button"
             aria-label={`Write ${line + 1}`}
             onClick={() => onNumber(line + 1)}
-            className={`h-12 min-w-0 flex-1 cursor-pointer bg-primary text-2xl font-extrabold text-on-accent tabular-nums short:h-11 ${pieceClasses}`}
+            className={`h-12 min-w-0 flex-1 cursor-pointer border-2 border-outline bg-primary text-2xl font-extrabold text-on-accent tabular-nums shadow-hard-sm short:h-11 ${pieceClasses}`}
           >
             {line + 1}
           </button>

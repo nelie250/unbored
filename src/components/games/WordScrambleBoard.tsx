@@ -5,9 +5,12 @@ import { focusTargetClasses } from "@/components/ui";
 import type { WordScrambleGame } from "@/lib/games/word-scramble";
 
 /** As wide as the word allows; square from `sm` up, where there is room. */
-const tileClasses = `h-12 max-w-16 min-w-0 flex-1 border border-line text-2xl font-extrabold uppercase sm:aspect-square sm:h-auto sm:max-w-20 sm:text-4xl ${pieceClasses}`;
+const tileClasses = `h-12 max-w-16 min-w-0 flex-1 border-2 text-2xl font-extrabold uppercase sm:aspect-square sm:h-auto sm:max-w-20 sm:text-4xl ${pieceClasses}`;
 
-const tileButtonClasses = `${tileClasses} cursor-pointer bg-tone text-tone-ink`;
+const tileButtonClasses = `${tileClasses} cursor-pointer border-outline bg-tone text-tone-ink sm:shadow-hard-sm`;
+
+/** A place without a letter. */
+const emptyClasses = "border-dashed border-muted!";
 
 interface WordScrambleBoardProps {
   game: WordScrambleGame;
@@ -97,7 +100,11 @@ export function WordScrambleBoard({
           {order.map((_, slot) => {
             const id = placed.at(slot);
             return id === undefined ? (
-              <span key={slot} aria-hidden="true" className={tileClasses} />
+              <span
+                key={slot}
+                aria-hidden="true"
+                className={`${tileClasses} ${emptyClasses}`}
+              />
             ) : (
               <button
                 key={slot}
@@ -128,7 +135,7 @@ export function WordScrambleBoard({
                 aria-disabled={used || undefined}
                 tabIndex={used ? -1 : 0}
                 onClick={() => onPlace(id)}
-                className={`${tileButtonClasses} aria-disabled:cursor-default aria-disabled:bg-transparent`}
+                className={`${tileButtonClasses} aria-disabled:cursor-default ${used ? `${emptyClasses} bg-transparent! shadow-none!` : ""}`}
               >
                 {used ? null : word[id]}
               </button>

@@ -82,9 +82,9 @@ Do not add any other dependency without asking the developer first.
     `.tone-card`, which switches the text and button tokens to dark ink in both
     themes.
   - At most one activity card per screen. Before the first pick,
-    Home shows the decorative `ActivityDeck` in its place. Saved and History are
-    plain lists with hairline dividers; Saved uses small tone tags. No dashed
-    boxes. Cards are not nested, except in the desktop panels described below.
+    Home shows the decorative `ActivityDeck` in its place. Saved has a plain
+    panel (`panelClasses`) for each activity, with a tone tag, and History one for each
+    day. Cards are not nested, except in the desktop panels described below.
   - The background is plain paper with faint grain and ripples. There are no
     floating stickers, and no decoration may ever overlap content.
   - A control has an icon or words, not both. Use only an icon where everybody knows
@@ -138,8 +138,8 @@ Do not add any other dependency without asking the developer first.
     - Controls have a normal size: buttons are 44px high with a 12px radius and
       12px 20px of padding. Only the main action (`primaryActionClasses`) may be a
       large pill. The classes in `src/components/ui.ts` do this.
-    - Body text is 16-17px. Home, Play and Pick have a large title
-      (`heroTitleClasses`); the others are `text-3xl`.
+    - Body text is 16-17px. Every page but the games and Unwind has the
+      large title in `pageTitleClasses`.
     - Parts of a page are plain panels (`panelClasses`), with coloured cards in them.
     - Home, from the top: the heading and `BoredomMeter`; the forest panel with
       `Surprise me`, the links and the deck, beside the ticket and `StampCard` (under it
@@ -151,7 +151,8 @@ Do not add any other dependency without asking the developer first.
       activity (`compact`, with its steps folded) under it. They stay in view while they
       are shorter than the questions. Saved has two columns, and History has its list
       beside the title. When empty, both use `EmptyState` beside the title.
-    - In a bar of segments the check is inside the segment (`Segment`).
+    - In a bar of segments the check is inside the segment (`Segment`). The chosen one is
+      sun and bold, like an answer on Pick.
     - Nothing is hidden under the sidebar when a page opens (`e2e/desktop.spec.ts`).
   - Never show a selected or pressed state by fill alone. Add a check icon and an
     edge of at least 3:1: `border-edge` on Pick's answers, or the button's
@@ -187,6 +188,9 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
   page title may be a `Highlight`.
 - The ticket (`DailyFeature`) has a dashed line with a punched hole at each end. On Play
   the line goes down from `sm` up, with the stub on the right.
+- Trays, tiles, cards and number keys in games have outlines, and larger ones a hard
+  shadow. What can be empty or off has an `edge` border, which shows in the dark theme.
+- On Unwind the title is on a solid plate, so that lines of light never cross the words.
 - Badges are `text-badge` in Space Mono: New (`isNew` in the catalog, only the latest
   game) and Today. They are part of the link's description.
   `StampCard` is this week from Monday to Sunday (`src/lib/week.ts`); days to come are dashed.

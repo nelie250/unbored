@@ -5,11 +5,13 @@ import { useCallback, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
+import { Highlight } from "@/components/Highlight";
 import { CheckIcon, GearIcon, TrashIcon } from "@/components/Icons";
 import {
   dangerButtonClasses,
   mainProps,
   pageTitleClasses,
+  panelClasses,
   secondaryButtonClasses,
   splitContainerClasses,
 } from "@/components/ui";
@@ -50,7 +52,9 @@ export function HistoryScreen() {
     <main {...mainProps} className={`${splitContainerClasses} gap-8`}>
       <header className="flex flex-col gap-4 lg:gap-2">
         <div className="flex items-center justify-between gap-4">
-          <h1 className={pageTitleClasses}>History</h1>
+          <h1 className={pageTitleClasses}>
+            <Highlight tone="relax">History</Highlight>
+          </h1>
           {/* From `sm` up there is a gear in the header. */}
           <Link
             href="/settings"
@@ -87,28 +91,33 @@ export function HistoryScreen() {
             </button>
           </div>
 
-          <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-2">
+          <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             {groups.map((group) => (
               <section
                 key={group.dayKey}
                 aria-labelledby={`history-day-${group.dayKey}`}
-                className="flex flex-col gap-4"
+                className="flex flex-col gap-3"
               >
                 <h2
                   id={`history-day-${group.dayKey}`}
-                  className="text-base font-semibold text-muted"
+                  className="font-mono text-sm font-bold tracking-wider text-muted uppercase"
                 >
                   {group.label}
                 </h2>
-                <ul className="flex flex-col gap-4">
+                <ul
+                  className={`${panelClasses} flex flex-col divide-y divide-line px-4 sm:px-5`}
+                >
                   {group.entries.map((entry) => (
-                    <li key={entry.id} className="flex items-start gap-4">
-                      <CheckIcon className="mt-1 h-6 w-6 shrink-0 text-primary" />
-                      <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <li key={entry.id} className="flex items-start gap-3 py-4">
+                      <CheckIcon
+                        strokeWidth={3}
+                        className="h-7 w-7 shrink-0 rounded-full border-2 border-outline bg-action p-1 text-on-action"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <p className="text-base font-semibold text-ink">
                           {titleFor(entry)}
                         </p>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
+                        <div className="flex flex-wrap items-center gap-x-4 font-mono text-xs font-bold text-muted uppercase">
                           <span>{entry.minutesSpent}&nbsp;min</span>
                           {entry.finishedEarly ? (
                             <span>Finished early</span>

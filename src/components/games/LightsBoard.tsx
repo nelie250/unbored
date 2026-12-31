@@ -83,9 +83,13 @@ export function LightsBoard({
         preserveAspectRatio="none"
         aria-hidden="true"
         focusable="false"
-        className="block h-10 w-full fill-primary"
+        className="block h-10 w-full overflow-visible fill-primary stroke-outline stroke-[2.5px]"
       >
-        <path d="M0 12 12 0H88L100 12z" />
+        <path
+          d="M0 12 12 0H88L100 12z"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
       <div
         role="grid"
@@ -112,15 +116,10 @@ export function LightsBoard({
                     onClick={() => onPress(index)}
                     onFocus={() => setActiveIndex(index)}
                     onKeyDown={(event) => handleKeyDown(event, index)}
-                    className={`relative aspect-square w-full cursor-pointer scroll-mt-20 border border-muted ${pieceClasses} ${
+                    className={`relative aspect-square w-full cursor-pointer scroll-mt-20 border-2 border-edge ${pieceClasses} ${
                       on ? "bg-tone text-tone-ink" : "bg-canvas text-muted"
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      data-on={on}
-                      className="window-glow rounded-[inherit]"
-                    />
                     <WindowPicture on={on} />
                     {game.hinted === index ? (
                       <span

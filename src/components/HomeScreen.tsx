@@ -14,6 +14,7 @@ import { GameShelf } from "@/components/games/GameShelf";
 import {
   containerClasses,
   mainProps,
+  pageTitleClasses,
   paleButtonClasses,
   roundActionClasses,
 } from "@/components/ui";
@@ -48,7 +49,7 @@ export function HomeScreen() {
           <p className="min-h-5 font-mono text-sm font-bold tracking-wider text-muted uppercase">
             {today === null ? null : formatLongDay(today)}
           </p>
-          <h1 className="text-title font-extrabold tracking-tight text-ink lg:text-title-lg">
+          <h1 className={pageTitleClasses}>
             Bored? <Highlight>Draw a card.</Highlight>
           </h1>
         </header>

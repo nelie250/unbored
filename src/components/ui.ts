@@ -16,7 +16,7 @@ export const containerClasses = `${containerBaseClasses} py-8`;
 
 /** Compact, so that the whole board fits on the screen. */
 export const gameContainerClasses =
-  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-280 flex-1 flex-col gap-(--game-gap) px-4 py-(--game-gap) sm:px-6";
+  "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-280 flex-1 flex-col gap-(--game-gap) px-4 py-(--game-gap) sm:px-6 short:pt-1";
 
 /** From `lg` up the title is on the left, and the rest beside it. */
 export const splitContainerClasses = `${containerClasses} lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6`;
@@ -31,12 +31,9 @@ export const sectionTitleClasses =
 export const textLinkClasses =
   "inline-flex min-h-11 items-center rounded-lg px-2 text-base font-semibold text-accent-ink underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none";
 
-/** A large title with a `Highlight` in it. */
-export const heroTitleClasses =
-  "text-title font-extrabold tracking-tight text-ink lg:text-title-lg";
-
+/** On Home, Play, Pick, Saved and History a part of it is a `Highlight`. */
 export const pageTitleClasses =
-  "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-3xl";
+  "text-title font-extrabold tracking-tight text-ink lg:text-title-lg";
 
 /**
  * Every button: an outline and a hard shadow, which it covers when pressed. The

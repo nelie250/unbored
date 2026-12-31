@@ -280,14 +280,8 @@
   --chip: #14372d;
   --surface: #1c5444;
   --edge: #bdd6c9;
+  --outline: #050f0b;
   --focus: #95e1cf;
-}
-
-/* A soft shade, so lines of light never cross the words sharply. */
-.unwind-title {
-  --shade: color-mix(in srgb, var(--canvas) 72%, transparent);
-  background-color: var(--shade);
-  box-shadow: 0 0 20px 14px var(--shade);
 }
 
 /* It covers the page background, so do not spend frames drawing that. This
@@ -599,19 +593,6 @@ html[data-paused="true"] .confetti-piece {
   }
 }
 
-/* The light around a window that is on. Only its opacity changes. */
-.window-glow {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  box-shadow: 0 0 14px 2px var(--tone);
-  transition: opacity 240ms ease-out;
-}
-
-.window-glow[data-on="true"] {
-  opacity: 1;
-}
-
 .breath-word {
   animation: breath-word 900ms ease-out backwards;
 }
@@ -651,10 +632,6 @@ html[data-paused="true"] .confetti-piece {
   }
 
   .memory-card__inner {
-    transition: none;
-  }
-
-  .window-glow {
     transition: none;
   }
 

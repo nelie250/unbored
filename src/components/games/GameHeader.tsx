@@ -32,7 +32,7 @@ export function GameHeader({ title, children }: GameHeaderProps) {
             <ArrowLeftIcon className="h-5 w-5" />
             Play
           </Link>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-lg md:text-2xl lg:text-xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-lg md:text-2xl lg:text-xl xl:text-2xl">
             {daily ? "Daily puzzle" : title}
           </h1>
         </div>

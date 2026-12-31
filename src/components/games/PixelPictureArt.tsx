@@ -15,7 +15,7 @@ export function PixelPictureArt({ level, picture }: PixelPictureArtProps) {
         viewBox={`-1 -1 ${size + 2} ${size + 2}`}
         aria-hidden="true"
         focusable="false"
-        className="h-32 w-32 shrink-0 rounded-2xl bg-surface fill-ink sm:h-40 sm:w-40"
+        className="h-32 w-32 shrink-0 rounded-2xl border-[2.5px] border-outline bg-surface fill-ink sm:h-40 sm:w-40"
       >
         {pictureSquares(picture).map((filled, index) =>
           filled ? (

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { RestartIcon } from "@/components/Icons";
+import { secondaryButtonClasses } from "@/components/ui";
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
 import { formatClock } from "@/lib/games/stopwatch";
 
@@ -18,10 +19,10 @@ interface GameStatsProps {
 }
 
 const statClasses = "flex flex-col lg:flex-row lg:items-baseline lg:gap-2";
+const labelClasses = "font-mono text-xs font-bold uppercase lg:text-sm";
 const valueClasses =
   "font-mono text-xl leading-6 font-bold text-ink tabular-nums lg:text-2xl";
-const buttonClasses =
-  "inline-flex h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full lg:rounded-xl border border-muted bg-chip text-sm font-semibold whitespace-nowrap text-ink hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:px-4 lg:text-base";
+const buttonClasses = `${secondaryButtonClasses} min-h-11! min-w-11 shrink-0 cursor-pointer px-0! whitespace-nowrap max-lg:text-sm`;
 
 const QUESTIONS = {
   restart: {
@@ -78,12 +79,12 @@ export function GameStats({
         className="flex gap-x-3 text-sm text-muted md:gap-x-4 lg:gap-x-6 lg:text-base"
       >
         <div className={statClasses}>
-          <dt>Time</dt>
+          <dt className={labelClasses}>Time</dt>
           <dd className={valueClasses}>{formatClock(elapsedMs)}</dd>
         </div>
         {counts.map(({ label, value }) => (
           <div key={label} className={statClasses}>
-            <dt>{label}</dt>
+            <dt className={labelClasses}>{label}</dt>
             <dd className={valueClasses}>{value}</dd>
           </div>
         ))}
@@ -94,7 +95,7 @@ export function GameStats({
           onClick={() => press("restart")}
           aria-label="Restart"
           title="Restart"
-          className={`${buttonClasses} lg:px-0!`}
+          className={buttonClasses}
         >
           <RestartIcon className="h-5 w-5" />
         </button>
@@ -102,7 +103,7 @@ export function GameStats({
           <button
             type="button"
             onClick={() => press("new")}
-            className={`${buttonClasses} px-3`}
+            className={`${buttonClasses} px-3! lg:px-4!`}
           >
             New puzzle
           </button>

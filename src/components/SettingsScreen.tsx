@@ -39,9 +39,10 @@ export function SettingsScreen() {
     // From `sm` up each group is a card, with a control at the end of each row.
     <main
       {...mainProps}
-      className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 pt-3 pb-4 outline-none sm:max-w-180 sm:gap-4 sm:px-6 sm:pt-6 sm:pb-12"
+      className="page-enter mx-auto flex w-full max-w-2xl flex-1 scroll-mt-20 flex-col gap-4 px-4 pt-3 pb-4 outline-none sm:max-w-180 sm:gap-5 sm:px-6 sm:pt-6 sm:pb-12"
     >
-      <h1 className={pageTitleClasses}>Settings</h1>
+      {/* A little smaller on phones, where every setting has to fit. */}
+      <h1 className={`${pageTitleClasses} max-sm:text-4xl`}>Settings</h1>
       <SettingsDone />
 
       <SettingsSection title="Appearance" phoneTitle="Theme">
@@ -128,20 +129,20 @@ export function SettingsScreen() {
 
 /** From `sm` up the button is only the switch itself, without a pill. */
 const switchClasses =
-  "sm:min-h-11 sm:rounded-full sm:border-0 sm:bg-transparent sm:p-0 lg:rounded-full! lg:p-0! sm:hover:translate-y-0 sm:hover:bg-transparent";
+  "sm:min-h-11 sm:rounded-full sm:border-0! sm:bg-transparent sm:p-0 sm:shadow-none lg:rounded-full! lg:p-0! sm:hover:translate-y-0 sm:hover:bg-transparent";
 
 /** On or off shows in the thumb's place and its check, not only in the fill. */
 function SwitchTrack({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`hidden h-7 w-12 items-center rounded-full border-2 p-0.5 sm:flex ${
-        on ? "border-primary bg-primary" : "border-muted bg-chip"
+      className={`hidden h-8 w-14 items-center rounded-full border-[2.5px] border-edge p-0.5 sm:flex ${
+        on ? "bg-action" : "bg-chip"
       }`}
     >
       <span
-        className={`flex h-5 w-5 items-center justify-center rounded-full transition-transform duration-150 motion-reduce:transition-none ${
-          on ? "translate-x-5 bg-on-accent text-primary" : "bg-muted"
+        className={`flex h-5.5 w-5.5 items-center justify-center rounded-full transition-transform duration-150 motion-reduce:transition-none ${
+          on ? "translate-x-6 bg-on-action text-action" : "bg-muted"
         }`}
       >
         {on ? <CheckIcon strokeWidth={4} className="h-3 w-3" /> : null}

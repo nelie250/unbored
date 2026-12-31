@@ -103,9 +103,9 @@ export function GameTable({
       )}
       <section
         aria-label="About this game"
-        className="rounded-3xl border border-line bg-chip px-4 py-2"
+        className="rounded-[20px] border-[2.5px] border-outline bg-surface px-4 py-1.5 shadow-card"
       >
-        <h2 className="text-base font-bold text-ink">
+        <h2 className="text-base font-extrabold text-ink">
           <button
             type="button"
             aria-expanded={helpOpen}

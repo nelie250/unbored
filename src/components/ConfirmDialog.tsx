@@ -108,7 +108,7 @@ export function ConfirmDialog({
       >
         <h2
           id={titleId}
-          className="text-2xl font-bold tracking-tight text-ink lg:text-xl"
+          className="text-section font-extrabold tracking-tight text-ink"
         >
           {title}
         </h2>

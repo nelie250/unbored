@@ -100,7 +100,7 @@ export function TileSlideBoard({
               aria-label={tileLabel(game, tile)}
               aria-disabled={movable ? undefined : true}
               onClick={() => onTile(tile)}
-              className={`slide-tile h-full w-full cursor-pointer border border-line bg-tone text-3xl font-extrabold text-tone-ink tabular-nums aria-disabled:cursor-default @md:text-5xl ${pieceClasses}`}
+              className={`slide-tile h-full w-full cursor-pointer border-2 border-outline bg-tone font-display text-3xl font-extrabold text-tone-ink tabular-nums shadow-hard-sm aria-disabled:cursor-default @md:text-5xl ${pieceClasses}`}
             >
               {tile}
             </button>

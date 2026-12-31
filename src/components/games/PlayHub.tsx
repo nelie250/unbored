@@ -6,7 +6,7 @@ import { Highlight } from "@/components/Highlight";
 import { DailyFeature } from "@/components/daily/DailyFeature";
 import { GamePreview } from "@/components/games/GamePreview";
 import {
-  heroTitleClasses,
+  pageTitleClasses,
   mainProps,
   sectionTitleClasses,
   wideContainerClasses,
@@ -31,7 +31,7 @@ export function PlayHub() {
   return (
     <main {...mainProps} className={wideContainerClasses}>
       <header className="flex flex-col gap-3">
-        <h1 className={heroTitleClasses}>
+        <h1 className={pageTitleClasses}>
           Pick a game, <Highlight tone="relax">any game.</Highlight>
         </h1>
         {/* On a phone the games need the room. */}

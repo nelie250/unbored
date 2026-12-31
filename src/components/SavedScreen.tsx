@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard, CATEGORY_LABELS } from "@/components/ActivityCard";
 import { EmptyState } from "@/components/EmptyState";
+import { Highlight } from "@/components/Highlight";
 import { ArrowLeftIcon } from "@/components/Icons";
 import {
   containerClasses,
   focusTargetClasses,
   mainProps,
   pageTitleClasses,
+  panelClasses,
   secondaryButtonClasses,
   solidButtonClasses,
   splitContainerClasses,
@@ -77,7 +79,7 @@ export function SavedScreen() {
           tabIndex={-1}
           className={`${pageTitleClasses} ${focusTargetClasses}`}
         >
-          Saved
+          <Highlight tone="connect">Saved</Highlight>
         </h1>
         <p className="text-base leading-relaxed text-muted">
           Activities you kept for later.
@@ -108,22 +110,19 @@ export function SavedScreen() {
       ) : isEmpty ? (
         <EmptyState message="Nothing saved yet. Press Save on an activity to keep it here." />
       ) : (
-        <ul className="flex flex-col divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-x-12 lg:divide-y-0">
+        <ul className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-6">
           {savedActivities.map((activity) => {
             const titleId = rowTitleId(activity.id);
             return (
-              <li
-                key={activity.id}
-                className="py-8 first:pt-0 lg:border-t lg:border-line lg:py-6 lg:first:pt-6"
-              >
+              <li key={activity.id}>
                 <article
                   aria-labelledby={titleId}
-                  className="flex flex-col gap-4 lg:h-full lg:gap-3"
+                  className={`${panelClasses} flex h-full flex-col gap-3 p-5`}
                 >
-                  <div className="flex flex-wrap items-center gap-4 text-sm">
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs font-bold uppercase">
                     <span
                       data-tone={activity.category}
-                      className="rounded-full bg-tone px-3 py-1 font-semibold text-tone-ink"
+                      className="rounded-full border-2 border-outline bg-tone px-3 py-1 text-tone-ink"
                     >
                       {CATEGORY_LABELS[activity.category]}
                     </span>
@@ -134,14 +133,14 @@ export function SavedScreen() {
                   <h2
                     id={titleId}
                     tabIndex={-1}
-                    className={`text-2xl font-bold tracking-tight text-ink lg:text-xl ${focusTargetClasses}`}
+                    className={`text-section font-extrabold tracking-tight text-ink ${focusTargetClasses}`}
                   >
                     {activity.title}
                   </h2>
                   <p className="text-base leading-relaxed text-muted">
                     {activity.description}
                   </p>
-                  <div className="flex flex-wrap gap-4 pt-2 lg:mt-auto lg:gap-3">
+                  <div className="mt-auto flex flex-wrap gap-3 pt-2">
                     <button
                       type="button"
                       onClick={() => setActiveActivity(activity)}

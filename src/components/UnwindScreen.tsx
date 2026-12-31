@@ -213,7 +213,7 @@ export function UnwindScreen() {
         aria-hidden="true"
         className="absolute inset-0 h-full w-full"
       />
-      <header className="unwind-title pointer-events-none relative rounded-3xl px-5 py-2 text-center">
+      <header className="pointer-events-none relative rounded-[20px] border-[2.5px] border-edge bg-surface px-5 py-2 text-center">
         <h1 className="text-2xl font-extrabold tracking-tight">Unwind</h1>
         <p className="mt-1 text-base text-muted">
           {reducedMotion
