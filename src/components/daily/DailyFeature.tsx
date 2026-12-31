@@ -37,36 +37,66 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
+interface TicketLabelProps {
+  titleId: string;
+  day?: string;
+  /** On phones it takes the place of "Admit one", to save a line. */
+  level?: string;
+}
+
 /** "Admit one · Today's puzzle · 31 Dec" */
-function TicketLabel({ titleId, day }: { titleId: string; day?: string }) {
+function TicketLabel({ titleId, day, level }: TicketLabelProps) {
   return (
     <div className="flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase">
-      <p>Admit one ·</p>
+      <p className={level === undefined ? "" : "max-sm:hidden"}>Admit one ·</p>
       <h2 id={titleId} className="font-mono">
         Today&apos;s puzzle
       </h2>
       {day ? <p className="whitespace-nowrap">· {day}</p> : null}
+      {level ? <p className="sm:hidden">· {level}</p> : null}
     </div>
   );
 }
 
-/** The button, or the result once it is done. It covers the whole card. */
-function DailyAction({
-  done,
-  className = "",
-}: {
+function PuzzleStreak({ days }: { days: number }) {
+  return days > 0 ? (
+    <span>
+      <span className="whitespace-nowrap">{days}-day</span> puzzle streak
+    </span>
+  ) : null;
+}
+
+interface DailyActionProps {
   done: boolean;
-  className?: string;
-}) {
+  /** For phones on the hub: the streak goes beside the button, to save a line. */
+  streak?: number;
+}
+
+/** The button, or the result once it is done. It covers the whole card. */
+function DailyAction({ done, streak }: DailyActionProps) {
+  const isHub = streak !== undefined;
+  const note = isHub ? (
+    <p className="text-sm font-semibold text-ink empty:hidden sm:hidden">
+      <PuzzleStreak days={streak} />
+    </p>
+  ) : null;
+
   return done ? (
-    <div className="flex flex-wrap items-center gap-3">
-      <p className="flex min-h-12 items-center gap-2 text-lg font-bold text-ink">
-        <CheckIcon
-          strokeWidth={3}
-          className="h-6 w-6 rounded-full bg-primary p-1 text-on-accent"
-        />
-        Done today
-      </p>
+    <div
+      className={`flex flex-wrap items-center gap-3 ${isHub ? "max-sm:justify-between" : ""}`}
+    >
+      <div>
+        <p
+          className={`flex items-center gap-2 text-lg font-bold text-ink ${isHub ? "sm:min-h-12" : "min-h-12"}`}
+        >
+          <CheckIcon
+            strokeWidth={3}
+            className="h-6 w-6 rounded-full bg-primary p-1 text-on-accent"
+          />
+          Done today
+        </p>
+        {note}
+      </div>
       <Link
         href="/daily"
         aria-label="See result of today's puzzle"
@@ -76,12 +106,15 @@ function DailyAction({
       </Link>
     </div>
   ) : (
-    <Link
-      href="/daily"
-      className={`${solidButtonClasses} w-full translate-0! ${coverClasses} ${className}`}
-    >
-      Play today&apos;s puzzle
-    </Link>
+    <div className="flex items-center gap-3">
+      {note}
+      <Link
+        href="/daily"
+        className={`${solidButtonClasses} flex-1 translate-0! ${coverClasses} ${isHub ? "whitespace-nowrap max-sm:px-4 sm:flex-none" : ""}`}
+      >
+        Play today&apos;s puzzle
+      </Link>
+    </div>
   );
 }
 
@@ -132,14 +165,9 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
         <div className="flex flex-col gap-3">
           <p className="flex min-h-6 flex-wrap justify-between gap-x-3 text-base font-semibold text-ink">
             <span>{puzzle ? levelLabel(puzzle) : null}</span>
-            {streak > 0 ? (
-              <span>
-                <span className="whitespace-nowrap">{streak}-day</span> puzzle
-                streak
-              </span>
-            ) : null}
+            <PuzzleStreak days={streak} />
           </p>
-          <DailyAction done={done} className="w-full" />
+          <DailyAction done={done} />
         </div>
       </section>
     );
@@ -152,7 +180,11 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
       className={`${ticketClasses} grid sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_auto_12rem] sm:grid-rows-[1fr_auto] lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto_15rem]`}
     >
       <div className="flex flex-col gap-1.5 px-4 pt-3 pb-3.5 sm:gap-2 sm:px-6 sm:pt-5 sm:pb-4">
-        <TicketLabel titleId={titleId} day={day} />
+        <TicketLabel
+          titleId={titleId}
+          day={day}
+          level={puzzle ? levelLabel(puzzle) : ""}
+        />
         <div className="flex items-center justify-between gap-3 sm:gap-6">
           <div className="flex min-w-0 flex-col gap-2">
             <p className="min-h-14 font-display text-3xl leading-7 font-extrabold tracking-tight text-ink sm:min-h-0 sm:text-4xl sm:leading-none lg:text-feature lg:leading-none">
@@ -179,17 +211,8 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
           className={`${holeClasses} -top-3 -right-3 sm:top-auto sm:right-auto sm:-bottom-3 sm:-left-3`}
         />
       </div>
-      <div className="px-4 pt-3 sm:row-span-2 sm:flex sm:flex-col sm:justify-center sm:p-6">
-        <p className="flex min-h-6 flex-wrap justify-between gap-x-3 text-base font-semibold text-ink sm:hidden">
-          <span>{puzzle ? levelLabel(puzzle) : null}</span>
-          {streak > 0 ? (
-            <span>
-              <span className="whitespace-nowrap">{streak}-day</span> puzzle
-              streak
-            </span>
-          ) : null}
-        </p>
-        <dl className="hidden flex-col gap-3 sm:flex">
+      <div className="hidden sm:row-span-2 sm:flex sm:flex-col sm:justify-center sm:p-6">
+        <dl className="flex flex-col gap-3">
           <Stat label="Level" value={puzzle ? levelLabel(puzzle) : "–"} />
           <Stat
             label="Your streak"
@@ -211,8 +234,8 @@ export function DailyFeature({ layout }: DailyFeatureProps) {
           />
         </dl>
       </div>
-      <div className="px-4 pt-2 pb-4 sm:col-start-1 sm:row-start-2 sm:px-6 sm:pt-0 sm:pb-6">
-        <DailyAction done={done} className="sm:w-auto" />
+      <div className="px-4 pt-3 pb-4 sm:col-start-1 sm:row-start-2 sm:px-6 sm:pt-0 sm:pb-6">
+        <DailyAction done={done} streak={streak} />
       </div>
     </section>
   );

@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 
-import { CheckIcon } from "@/components/Icons";
+import { ChoiceChip } from "@/components/ChoiceChip";
 import { MoodFace, type Face } from "@/components/MoodFace";
 import { primaryActionClasses } from "@/components/ui";
 import { filtersToQueryString } from "@/lib/pickParams";
@@ -126,42 +126,23 @@ function Question<T extends string | number>({
       </legend>
       <div className="clear-both flex flex-wrap gap-x-2 gap-y-2.5">
         {choices.map((choice) => (
-          <label key={choice.label} className="group block cursor-pointer">
-            <input
-              type="radio"
-              name={name}
-              value={choice.value ?? "any"}
-              checked={choice.value === value}
-              onChange={() => onSelect(choice.value)}
-              // On phones, keeps the focused answer above the sticky button.
-              className="peer sr-only max-sm:scroll-mb-44"
-            />
-            {/* Styled with :checked, so a tap shows even before the page's
-                JavaScript is ready. The check, the shadow and the tilt keep
-                the choice from depending on the fill alone. */}
-            <span className="relative flex min-h-11 items-center gap-2 rounded-full border-[2.5px] border-edge bg-surface px-3 text-base font-medium whitespace-nowrap text-ink transition-transform duration-150 peer-checked:-rotate-2 peer-checked:bg-action peer-checked:font-extrabold peer-checked:text-on-action peer-checked:shadow-hard-sm peer-focus-visible:ring-2 peer-focus-visible:ring-focus peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas peer-focus-visible:outline-none peer-not-checked:hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:peer-not-checked:hover:translate-y-0">
-              {choice.face ? (
-                <MoodFace
-                  face={choice.face}
-                  className={`-ml-1 h-7 w-7 rounded-full ${choice.value === undefined ? "ring-2 ring-tone-ink" : ""}`}
-                />
-              ) : null}
-              {/* The hidden copy is as wide as the bold text, so choosing an
-                  answer does not move the others. */}
-              <span
-                data-label={choice.label}
-                className="grid justify-items-center after:invisible after:h-0 after:overflow-hidden after:font-extrabold after:content-[attr(data-label)]"
-              >
-                {choice.label}
-              </span>
-              {/* On the corner, clear of the words. */}
-              <CheckIcon
-                data-check
-                strokeWidth={4}
-                className="absolute -top-2 -right-1.5 hidden h-5 w-5 rounded-full border-2 border-tone-ink bg-art-paper p-0.5 text-tone-ink group-has-checked:block"
+          <ChoiceChip
+            key={choice.label}
+            name={name}
+            value={choice.value ?? "any"}
+            label={choice.label}
+            checked={choice.value === value}
+            onSelect={() => onSelect(choice.value)}
+            // On phones, keeps the focused answer above the sticky button.
+            inputClassName="max-sm:scroll-mb-44"
+          >
+            {choice.face ? (
+              <MoodFace
+                face={choice.face}
+                className={`-ml-1 h-7 w-7 rounded-full ${choice.value === undefined ? "ring-2 ring-tone-ink" : ""}`}
               />
-            </span>
-          </label>
+            ) : null}
+          </ChoiceChip>
         ))}
       </div>
     </fieldset>

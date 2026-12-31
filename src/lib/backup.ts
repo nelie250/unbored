@@ -36,6 +36,7 @@ export interface BackupData {
   games: GameRecords;
   gameLevels: Record<string, string>;
   pixelPictures: string[];
+  favouriteGames: string[];
   daily: DailyRecords;
   currentGames: Record<string, unknown>;
   /** Null when the backup is older than the settings: keep the device's. */
@@ -117,6 +118,7 @@ const OPTIONAL: Record<string, Check> = {
     countResults(value) === countResults({ ...sanitizeGameRecords(value) }),
   gameLevels: isRecord,
   pixelPictures: isTextList,
+  favouriteGames: isTextList,
   daily: (value) =>
     isRecord(value) &&
     isRecord(value.completed) &&
@@ -146,6 +148,7 @@ export function sanitizeBackupData(data: Record<string, unknown>): BackupData {
     games: sanitizeGameRecords(data.games),
     gameLevels: sanitizeLastLevels(data.gameLevels),
     pixelPictures: list(data.pixelPictures),
+    favouriteGames: list(data.favouriteGames),
     daily: sanitizeDailyRecords(data.daily),
     currentGames: sanitizeCurrentGames(data.currentGames),
     settings:

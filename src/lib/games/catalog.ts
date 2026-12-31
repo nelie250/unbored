@@ -1,6 +1,8 @@
 import type { Category } from "@/types/activity";
 import type { GameDifficulty, GameId, GameKey } from "@/types/games";
 
+export type GameKind = "relaxing" | "brain-teaser" | "words";
+
 export interface GameInfo {
   /** Kebab-case; a playable game lives at `/play/<id>`. */
   id: GameId;
@@ -9,8 +11,10 @@ export interface GameInfo {
   name: string;
   /** Fits on one line of a phone: at most 28 characters. */
   description: string;
-  /** Rough time, e.g. "2-5 min". */
-  time: string;
+  /** Usual time in minutes: a short game and a long one. */
+  minutes: readonly [number, number];
+  /** What the filters on the hub find it by. */
+  kinds: readonly GameKind[];
   /** Easiest and hardest level; the same one twice means a single level. */
   difficulty: readonly [GameDifficulty, GameDifficulty];
   /** Card colour, borrowed from the activity categories. */
@@ -26,7 +30,8 @@ export const GAMES: readonly GameInfo[] = [
     key: "memory",
     name: "Memory Match",
     description: "Find every matching pair.",
-    time: "1-5 min",
+    minutes: [1, 5],
+    kinds: ["relaxing"],
     difficulty: ["Easy", "Hard"],
     tone: "relax",
     playable: true,
@@ -36,7 +41,8 @@ export const GAMES: readonly GameInfo[] = [
     key: "wordScramble",
     name: "Word Scramble",
     description: "Unscramble every word.",
-    time: "2-5 min",
+    minutes: [2, 5],
+    kinds: ["words"],
     difficulty: ["Easy", "Hard"],
     tone: "learn",
     playable: true,
@@ -46,7 +52,8 @@ export const GAMES: readonly GameInfo[] = [
     key: "tileSlide",
     name: "Tile Slide",
     description: "Slide the tiles into order.",
-    time: "3-10 min",
+    minutes: [3, 10],
+    kinds: ["brain-teaser"],
     difficulty: ["Easy", "Medium"],
     tone: "explore",
     playable: true,
@@ -56,7 +63,8 @@ export const GAMES: readonly GameInfo[] = [
     key: "miniSudoku",
     name: "Mini Sudoku",
     description: "Fill the grid, no repeats.",
-    time: "2-10 min",
+    minutes: [2, 10],
+    kinds: ["brain-teaser"],
     difficulty: ["Easy", "Hard"],
     tone: "create",
     playable: true,
@@ -66,7 +74,8 @@ export const GAMES: readonly GameInfo[] = [
     key: "goodnightWindows",
     name: "Goodnight Windows",
     description: "Switch off every window.",
-    time: "1-10 min",
+    minutes: [1, 10],
+    kinds: ["relaxing", "brain-teaser"],
     difficulty: ["Easy", "Hard"],
     tone: "help",
     playable: true,
@@ -76,7 +85,8 @@ export const GAMES: readonly GameInfo[] = [
     key: "pixelPicture",
     name: "Pixel Picture",
     description: "Reveal a hidden picture.",
-    time: "1-15 min",
+    minutes: [1, 15],
+    kinds: ["relaxing", "brain-teaser"],
     difficulty: ["Easy", "Hard"],
     tone: "connect",
     playable: true,
@@ -99,6 +109,11 @@ export function gameByKey(key: GameKey): GameInfo {
 
 export function gameHref(game: Pick<GameInfo, "id">): string {
   return `/play/${game.id}`;
+}
+
+/** "2-5 min" */
+export function formatMinutes([from, to]: GameInfo["minutes"]): string {
+  return `${from}-${to} min`;
 }
 
 /** "Easy to Hard", or just "Easy" when there is one level. */

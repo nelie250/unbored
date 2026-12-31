@@ -48,6 +48,7 @@ const VIEWS: readonly View[] = [
   ["/pick"],
   ["/pick?mood=tired&time=15&social=alone&budget=free"],
   ["/play"],
+  ["/play", /^Favourite Memory Match/],
   ["/play/mini-sudoku"],
   ["/play/mini-sudoku", /^6 by 6 Easy/],
   ["/play/tile-slide"],

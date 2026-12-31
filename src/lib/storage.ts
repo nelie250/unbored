@@ -48,6 +48,9 @@ export const PIXEL_PICTURES_KEY = "unbored:v1:pixel-pictures";
 /** Versioned key for finished daily puzzles. New fields only need defaults. */
 export const DAILY_KEY = "unbored:v1:daily";
 
+/** Versioned key for the page ids of favourite games. */
+export const FAVOURITE_GAMES_KEY = "unbored:v1:favourite-games";
+
 /** Versioned key for the settings. New fields only need defaults. */
 export const SETTINGS_KEY = "unbored:v1:settings";
 
@@ -255,6 +258,16 @@ export function writeSeenPictures(ids: readonly string[]): boolean {
   return writeStoredJson(PIXEL_PICTURES_KEY, ids);
 }
 
+/** Reads the page ids of favourite games. */
+export function readFavouriteGames(): string[] {
+  return readStoredIds(FAVOURITE_GAMES_KEY);
+}
+
+/** Saves them. Returns false when the write fails. */
+export function writeFavouriteGames(ids: readonly string[]): boolean {
+  return writeStoredJson(FAVOURITE_GAMES_KEY, ids);
+}
+
 /** Reads best game results; missing or invalid parts count as "no best yet". */
 export function readGameRecords(): GameRecords {
   return sanitizeGameRecords(readStoredJson<unknown>(GAMES_KEY));
@@ -292,6 +305,7 @@ const BACKUP_KEYS = {
   games: GAMES_KEY,
   gameLevels: GAME_LEVELS_KEY,
   pixelPictures: PIXEL_PICTURES_KEY,
+  favouriteGames: FAVOURITE_GAMES_KEY,
   daily: DAILY_KEY,
   currentGames: CURRENT_GAMES_KEY,
   settings: SETTINGS_KEY,

@@ -88,7 +88,7 @@ Do not add any other dependency without asking the developer first.
   - The background is plain paper with faint grain and ripples. There are no
     floating stickers, and no decoration may ever overlap content.
   - A control has an icon or words, not both. Use only an icon where everybody knows
-    it (gear, trash, restart, sound), with an `aria-label` and a `title`.
+    it (gear, trash, restart, sound, heart), with an `aria-label` and a `title`.
     Everything else is in words. The tab bar on phones, the desktop sidebar and the
     theme (Light, Dark, Auto) have both. Icons come from
     `Icons.tsx`. No emojis: they look different on every device.
@@ -299,8 +299,16 @@ and finish).
 
 - On the hub each game is a box (a row on phones), covered by a single link, with a small
   drawing of the game from `GamePreview`. The grid has 1, 2 (`sm`) or 3 (`lg`)
-  columns and no empty places. Today's puzzle is a feature card that fills the
-  first row; with it, at least 3 games fit on a 360x740 screen.
+  columns and no empty places when it shows all games. Today's puzzle is a feature
+  card that fills the first row; with it and the filters, at least 3 games fit on a
+  360x740 screen.
+- The filters are in `src/lib/games/filters.ts` and find a game by its `kinds` and
+  `minutes` in the catalog. `Under 5 min` goes by the longest usual time. They are
+  `ChoiceChip`s, like the answers on Pick. On touch phones they are one row to swipe
+  (`swipe:`); anywhere else they wrap. The choice is not kept.
+- The heart on a box is a button of its own, on top of the link. Favourites are page
+  ids under `unbored:v1:favourite-games`; ids that are not in the catalog are kept
+  but not shown.
 - Game logic is pure, in `src/lib/games/`, with tests for every rule. Randomness
   is passed in, so tests can repeat a game.
 - Every generated puzzle must be solvable, with a test that proves it.

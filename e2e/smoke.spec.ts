@@ -810,6 +810,15 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
       JSON.stringify({ completed: { "2026-12-30": play } }),
     );
   });
+  /** Today's puzzle and the games that are whole above this height. */
+  const wholeCards = async (end: number) => {
+    const cards = [
+      page.getByRole("region", { name: "Today's puzzle" }),
+      ...(await page.getByRole("main").getByRole("listitem").all()),
+    ];
+    const boxes = await Promise.all(cards.map((card) => card.boundingBox()));
+    return boxes.filter((box) => box && box.y + box.height <= end).length;
+  };
   for (const [width, height] of [
     [360, 740],
     [640, 900],
@@ -847,9 +856,8 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
         return box ?? { x: 0, y: 0, width: 0, height: 0 };
       }),
     );
-    const whole = boxes.filter((box) => box.y + box.height <= end);
     if ([360, 768, 1440].includes(width)) {
-      expect(whole.length, where).toBeGreaterThanOrEqual(4);
+      expect(await wholeCards(end), where).toBeGreaterThanOrEqual(4);
     }
     // Every part of a box belongs to its link, and tilts with it.
     const link = cards.first().getByRole("link");
@@ -870,7 +878,11 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
       continue;
     }
 
-    // With the gaps between them, the cards fill the whole grid.
+    // With the gaps between them, the filters and cards fill the whole grid.
+    const filters = await page
+      .getByRole("group", { name: "Show" })
+      .boundingBox();
+    boxes.push(filters ?? { x: 0, y: 0, width: 0, height: 0 });
     const gap = width < 640 ? 12 : 20;
     const right = Math.max(...boxes.map((box) => box.x + box.width));
     const bottom = Math.max(...boxes.map((box) => box.y + box.height));
@@ -881,6 +893,76 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     );
     expect(filled / grid, where).toBeCloseTo(1, 2);
   }
+
+  // Once it is done, the ticket has more to say in the same room.
+  if (isMobile) {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.addInitScript(() => {
+      const play = {
+        game: "goodnightWindows",
+        level: "medium",
+        result: { moves: 7, par: 6, hints: 0, timeMs: 83_000 },
+      };
+      localStorage.setItem(
+        "unbored:v1:daily",
+        JSON.stringify({
+          completed: { "2026-12-30": play, "2026-12-31": play },
+        }),
+      );
+    });
+    await page.goto("/play");
+    await expect(page.getByText("Done today")).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Main" });
+    const end = (await nav.boundingBox())?.y ?? 0;
+    expect(await wholeCards(end)).toBeGreaterThanOrEqual(4);
+  }
+});
+
+test("games can be filtered, and favourites stay after a reload", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/play");
+  const cards = page.getByRole("main").getByRole("listitem");
+  const show = (label: string) =>
+    page.locator("label").filter({ hasText: label }).click();
+
+  // The heart is on top of the link that covers the box.
+  await page.getByRole("button", { name: "Favourite Mini Sudoku" }).click();
+  await expect(page).toHaveURL(/\/play$/);
+  await show("Words");
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Word Scramble");
+
+  await page.reload();
+  await expect(cards).toHaveCount(6);
+  await show("Favourites");
+  await expect(cards).toHaveCount(1);
+  await cards.getByRole("link", { name: "Play Mini Sudoku" }).click();
+  await expect(page).toHaveURL(/\/play\/mini-sudoku$/);
+});
+
+test("on a phone the filters are one row that scrolls sideways", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "only for touch screens");
+  // The page moves while it appears, which would change what is measured.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/play");
+  const boxOf = (name: string) =>
+    page.locator("label").filter({ hasText: name }).boundingBox();
+  const first = await boxOf("All games");
+  expect((await boxOf("Favourites"))?.y).toBe(first?.y);
+
+  // The keyboard reaches the last one too, and the page itself never moves.
+  await page.getByRole("radio", { name: "All games" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("radio", { name: "Favourites" })).toBeChecked();
+  await expect(
+    page.locator("label").filter({ hasText: "Favourites" }),
+  ).toBeInViewport({ ratio: 0.95 });
+  expect(await page.evaluate(() => window.scrollX)).toBe(0);
 });
 
 test("the header stays in the same place on every page", async ({

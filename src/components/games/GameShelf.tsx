@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { sectionTitleClasses, textLinkClasses } from "@/components/ui";
-import { GAMES, gameHref } from "@/lib/games/catalog";
+import { GAMES, formatMinutes, gameHref } from "@/lib/games/catalog";
 
 /** The boxes on the shelf are not all as tall, or quite straight. */
 const BOXES = [
@@ -41,7 +41,7 @@ export function GameShelf() {
                   {game.name}
                 </span>
                 <span className="font-mono text-xs font-bold whitespace-nowrap text-muted uppercase">
-                  {game.time}
+                  {formatMinutes(game.minutes)}
                 </span>
               </Link>
             </li>

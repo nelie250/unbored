@@ -1,8 +1,14 @@
-import { render, screen, within } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { PlayHub } from "@/components/games/PlayHub";
-import { GAMES } from "@/lib/games/catalog";
+import { GAMES, formatMinutes } from "@/lib/games/catalog";
+import { readFavouriteGames, writeFavouriteGames } from "@/lib/storage";
+import { plainSpaces } from "@/lib/text";
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -17,7 +23,7 @@ it("lists every game, with a link only for the ones you can play", () => {
     const item = within(items[index]);
     expect(item.getByRole("heading", { name: game.name })).toBeInTheDocument();
     expect(item.getByText(game.description)).toBeInTheDocument();
-    expect(item.getByText(game.time)).toBeInTheDocument();
+    expect(item.getByText(formatMinutes(game.minutes))).toBeInTheDocument();
     if (game.playable) {
       const link = item.getByRole("link", { name: `Play ${game.name}` });
       expect(link).toHaveAttribute("href", `/play/${game.id}`);
@@ -43,4 +49,64 @@ it("marks the newest game, and the one in today's puzzle", () => {
   expect(link("Play Pixel Picture")).toHaveAccessibleDescription(/^New /);
   expect(screen.getAllByText("Today")).toHaveLength(1);
   expect(screen.getAllByText("New")).toHaveLength(1);
+});
+
+const names = () =>
+  screen
+    .queryAllByRole("listitem")
+    .map((item) => within(item).getByRole("heading").textContent);
+const choose = (label: string) =>
+  fireEvent.click(screen.getByRole("radio", { name: label }));
+const heart = (name: string) =>
+  screen.getByRole("button", { name: `Favourite ${name}` });
+
+it("shows only the games of the chosen filter, and says how many", () => {
+  render(<PlayHub />);
+  expect(screen.getByRole("radio", { name: "All games" })).toBeChecked();
+
+  choose("Under 5 min");
+  expect(names()).toEqual(["Memory Match", "Word Scramble"]);
+  expect(plainSpaces(screen.getByRole("status").textContent ?? "")).toBe(
+    "2 games",
+  );
+  choose("Words");
+  expect(names()).toEqual(["Word Scramble"]);
+  expect(plainSpaces(screen.getByRole("status").textContent ?? "")).toBe(
+    "1 game",
+  );
+  choose("All games");
+  expect(names()).toHaveLength(GAMES.length);
+});
+
+it("keeps favourites on the device, and lists them", () => {
+  const { unmount } = render(<PlayHub />);
+  choose("Favourites");
+  expect(screen.getByText(/^No favourites yet\./)).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("No games");
+
+  choose("All games");
+  expect(heart("Tile Slide")).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(heart("Tile Slide"));
+  expect(heart("Tile Slide")).toHaveAttribute("aria-pressed", "true");
+  expect(readFavouriteGames()).toEqual(["tile-slide"]);
+
+  unmount();
+  render(<PlayHub />);
+  expect(heart("Tile Slide")).toHaveAttribute("aria-pressed", "true");
+  choose("Favourites");
+  expect(names()).toEqual(["Tile Slide"]);
+});
+
+it("moves the focus on when a game leaves the favourites", () => {
+  writeFavouriteGames(["memory-match", "tile-slide", "pixel-picture"]);
+  render(<PlayHub />);
+  choose("Favourites");
+
+  fireEvent.click(heart("Tile Slide"));
+  expect(heart("Pixel Picture")).toHaveFocus();
+  fireEvent.click(heart("Pixel Picture"));
+  expect(heart("Memory Match")).toHaveFocus();
+  fireEvent.click(heart("Memory Match"));
+  expect(screen.getByRole("radio", { name: "Favourites" })).toHaveFocus();
+  expect(readFavouriteGames()).toEqual([]);
 });

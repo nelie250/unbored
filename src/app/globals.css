@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* A phone that is wide enough for a row that scrolls sideways. Narrower or
+   zoomed pages, and windows used with a mouse, wrap it instead. */
+@custom-variant swipe {
+  @media (pointer: coarse) and (min-width: 22.5rem) and (max-width: 39.99rem) {
+    @slot;
+  }
+}
+
 /* The dark theme: chosen on the settings page, or else the device's own. */
 @custom-variant night {
   &:where([data-theme="dark"]) {

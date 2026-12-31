@@ -29,6 +29,7 @@ import {
   replaceAllData,
   writeCurrentGame,
   writeDailyRecords,
+  writeFavouriteGames,
   writeGameRecords,
   writeHistory,
   writeLastLevel,
@@ -76,6 +77,7 @@ function fillStorage() {
   writeLastLevel("tileSlide", "normal");
   writeLastLevel("miniSudoku", "6-harder");
   writeSeenPictures(["heart", "house"]);
+  writeFavouriteGames(["pixel-picture", "memory-match"]);
   writeDailyRecords({
     completed: { "2026-12-24": LIGHTS_PLAY, "2026-12-30": null },
   });
@@ -149,6 +151,7 @@ describe("a backup", () => {
     expect(Object.keys(before)).toEqual([
       "unbored:v1:current-games",
       "unbored:v1:daily",
+      "unbored:v1:favourite-games",
       "unbored:v1:game-levels",
       "unbored:v1:games",
       "unbored:v1:history",
@@ -234,6 +237,7 @@ describe("an older backup", () => {
     expect(data.games.memory).toEqual({});
     expect(data.daily.completed).toEqual({});
     expect(data.currentGames).toEqual({});
+    expect(data.favouriteGames).toEqual([]);
     // It says nothing about settings, so the device keeps its own.
     expect(data.settings).toEqual({ theme: "dark", unwindSound: true });
   });
@@ -291,6 +295,7 @@ describe("a file that is not a good backup", () => {
     ["a best result", (file) => (file.data.games.memory.easy.moves = -1)],
     ["levels", (file) => (file.data.gameLevels = "easy")],
     ["pictures", (file) => (file.data.pixelPictures = [null])],
+    ["favourite games", (file) => (file.data.favouriteGames = "all")],
     ["daily", (file) => (file.data.daily = {})],
     ["a day", (file) => (file.data.daily.completed["2026-02-31"] = null)],
     [
