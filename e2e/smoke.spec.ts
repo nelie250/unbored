@@ -965,3 +965,50 @@ test("no page scrolls sideways", async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("a reload goes on with the same game", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const press = (name: string | RegExp) =>
+    page.getByRole("main").getByRole("button", { name }).first().click();
+  /** The level, counts and every piece, and the time apart. */
+  const read = () =>
+    page.getByRole("main").evaluate((main) => {
+      const [time, ...counts] = [...main.querySelectorAll("dd")].map(
+        (count) => count.textContent ?? "",
+      );
+      const [minutes, seconds] = time.split(":").map(Number);
+      const pieces = [...main.querySelectorAll("button")].map(
+        (button) =>
+          `${button.getAttribute("aria-label") ?? button.textContent} ${button.getAttribute("aria-pressed")}`,
+      );
+      return { seconds: minutes * 60 + seconds, board: [counts, pieces] };
+    });
+
+  const games: [path: string, ...presses: (string | RegExp)[]][] = [
+    ["/play/memory-match", /^Medium/, /^Card 1,/],
+    ["/play/word-scramble", /^Hard/, "Skip", /^Reveal next letter/],
+    ["/play/tile-slide", /can move$/, /can move$/, /can move$/],
+    ["/play/mini-sudoku", /^6 by 6 Easy/, "Hint", "Hint"],
+    ["/play/goodnight-windows", /^Medium/, /^Row 2, column 2,/, "Hint"],
+    ["/play/pixel-picture", /^Hard/, "Hint", /^Row 1, column 1,/],
+    // Whatever today's game is, one of these is a move in it.
+    ["/daily", /^(Hint|Reveal next letter|Card 1,.*|Tile .* can move)/],
+  ];
+  for (const [path, ...presses] of games) {
+    await page.goto(path);
+    for (const name of presses) {
+      await press(name);
+    }
+    await expect(page.getByText("0:01", { exact: true }), path).toBeVisible();
+    const before = await read();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Restart" })).toBeVisible();
+    await expect
+      .poll(async () => (await read()).board, path)
+      .toEqual(before.board);
+    const { seconds } = await read();
+    expect(seconds, path).toBeGreaterThanOrEqual(before.seconds);
+    expect(seconds, path).toBeLessThanOrEqual(before.seconds + 2);
+  }
+});

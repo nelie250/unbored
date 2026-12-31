@@ -58,7 +58,7 @@ export function WordScrambleScreen() {
     setFeedback(({ id }) => ({ text, id: id + 1, untilEdit }));
   }
 
-  /** Shows a puzzle that no move has been made in. */
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
   function begin(next: WordScrambleGame, moveFocus: boolean) {
     setGame(next);
     setRound((current) => current + 1);
@@ -77,17 +77,23 @@ export function WordScrambleScreen() {
   /** The same puzzle from the start. */
   function restart() {
     if (game !== null) {
-      session.reset();
-      begin(restartWordScramble(game), false);
+      const next = restartWordScramble(game);
+      session.reset(next);
+      begin(next, false);
     }
   }
 
-  useFirstGame("wordScramble", (level) => deal(level, false));
+  useFirstGame(
+    "wordScramble",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   /** Shows an answer that changed. */
   function edit(next: WordScrambleGame) {
     if (next !== game) {
-      session.startClock();
+      session.move(next);
       setGame(next);
       if (feedback.untilEdit) {
         setFeedback(NO_FEEDBACK);
@@ -97,7 +103,7 @@ export function WordScrambleScreen() {
 
   /** Shows the next word, or ends the round. */
   function moveOn(next: WordScrambleGame, text: string) {
-    session.startClock();
+    session.move(next);
     setGame(next);
     setWrongCount(0);
     say(next.done ? `${text} Round over.` : text);
@@ -145,7 +151,7 @@ export function WordScrambleScreen() {
       );
       return;
     }
-    session.startClock();
+    session.move(next);
     setGame(next);
     const letter = answerText(next.puzzle).slice(-1).toUpperCase();
     say(`Letter ${next.puzzle.placed.length} is ${letter}.`, true);
@@ -157,7 +163,7 @@ export function WordScrambleScreen() {
     }
     // Not from the session: this is not part of the puzzle itself.
     const next = shuffleAgain(game, Math.random);
-    session.startClock();
+    session.move(next);
     setGame(next);
     say(
       next === game ? "Not enough letters left to shuffle." : "Shuffled.",

@@ -49,12 +49,12 @@ export function MemoryMatchScreen() {
     return () => window.clearTimeout(timer);
   }, [game]);
 
-  /** Shows a puzzle that no move has been made in. */
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
   function begin(next: MemoryGame, moveFocus: boolean) {
     setGame(next);
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
-    setAnnouncement("New cards dealt.");
+    setAnnouncement(next.moves === 0 ? "New cards dealt." : "");
   }
 
   /** Another puzzle. */
@@ -67,12 +67,18 @@ export function MemoryMatchScreen() {
   /** The same puzzle from the start. */
   function restart() {
     if (game !== null) {
-      session.reset();
-      begin(restartMemory(game), false);
+      const next = restartMemory(game);
+      session.reset(next);
+      begin(next, false);
     }
   }
 
-  useFirstGame("memory", (level) => deal(level, false));
+  useFirstGame(
+    "memory",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   function handleFlip(index: number) {
     if (game === null) {
@@ -82,7 +88,7 @@ export function MemoryMatchScreen() {
     if (next === game) {
       return;
     }
-    session.startClock();
+    session.move(next);
     setGame(next);
     setAnnouncement(describeFlip(next, index));
     if (isWon(next)) {

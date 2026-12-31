@@ -23,17 +23,21 @@ export const EMPTY_GAME_RECORDS: GameRecords = {
   pixelPicture: {},
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isCount(value: unknown, min: number, max = Infinity): value is number {
+export function isCount(
+  value: unknown,
+  min: number,
+  max = Infinity,
+): value is number {
   return (
     Number.isInteger(value) && Number(value) >= min && Number(value) <= max
   );
 }
 
-function isTime(value: unknown): value is number {
+export function isTime(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 

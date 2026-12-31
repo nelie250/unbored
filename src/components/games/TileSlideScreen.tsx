@@ -34,7 +34,7 @@ export function TileSlideScreen() {
   const session = useGameSession("tileSlide");
   const helpId = useId();
 
-  /** Shows a puzzle that no move has been made in. */
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
   function begin(next: TileSlideGame, moveFocus: boolean) {
     setGame(next);
     setRound((current) => current + 1);
@@ -52,18 +52,24 @@ export function TileSlideScreen() {
   /** The same puzzle from the start. */
   function restart() {
     if (game !== null) {
-      session.reset();
-      begin(restartTileSlide(game), false);
+      const next = restartTileSlide(game);
+      session.reset(next);
+      begin(next, false);
     }
   }
 
-  useFirstGame("tileSlide", (level) => deal(level, false));
+  useFirstGame(
+    "tileSlide",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   function play(next: TileSlideGame) {
     if (next === game) {
       return;
     }
-    session.startClock();
+    session.move(next);
     setGame(next);
     if (isSolved(next.tiles)) {
       setAnnouncement(

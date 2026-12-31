@@ -78,7 +78,7 @@ export function PixelPictureScreen() {
     return picture;
   }
 
-  /** Shows a puzzle that no move has been made in. */
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
   function begin(next: PixelGame, moveFocus: boolean) {
     show(next);
     setSelected(0);
@@ -98,16 +98,22 @@ export function PixelPictureScreen() {
   /** The same puzzle from the start. */
   function restart() {
     if (game !== null) {
-      session.reset();
-      begin(restartPixelGame(game), false);
+      const next = restartPixelGame(game);
+      session.reset(next);
+      begin(next, false);
     }
   }
 
-  useFirstGame("pixelPicture", (level) => deal(level, false));
+  useFirstGame(
+    "pixelPicture",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   /** Shows a changed board, and ends the game when the picture is there. */
   function play(next: PixelGame, text: string) {
-    session.startClock();
+    session.move(next);
     show(next);
     if (isSolved(next)) {
       setStatus(`Solved! The picture is: ${next.picture.title}.`);

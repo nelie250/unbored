@@ -58,10 +58,11 @@ export function SudokuScreen() {
       ? findConflicts(next.cells, SUDOKU_LEVEL_INFO[next.level].layout)
       : NO_CONFLICTS;
 
-  /** Shows a puzzle that no move has been made in. */
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
   function begin(next: SudokuGame, moveFocus: boolean) {
     setGame(next);
-    setSelected(next.cells.indexOf(EMPTY));
+    // A grid found in storage can be full, with some numbers wrong.
+    setSelected(Math.max(0, next.cells.indexOf(EMPTY)));
     setRound((current) => current + 1);
     setFocusBoard(moveFocus);
     setMessage("");
@@ -78,16 +79,22 @@ export function SudokuScreen() {
   /** The same puzzle from the start. */
   function restart() {
     if (game !== null) {
-      session.reset();
-      begin(restartSudoku(game), false);
+      const next = restartSudoku(game);
+      session.reset(next);
+      begin(next, false);
     }
   }
 
-  useFirstGame("miniSudoku", (level) => deal(level, false));
+  useFirstGame(
+    "miniSudoku",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   /** Shows a changed grid, and ends the game when it is solved. */
   function play(next: SudokuGame, text: string) {
-    session.startClock();
+    session.move(next);
     setGame(next);
     if (isSolved(next)) {
       setMessage("Solved! Every row, column and box is right.");

@@ -40,7 +40,7 @@ export function LightsScreen() {
   const session = useGameSession("goodnightWindows");
   const helpId = useId();
 
-  /** Shows a puzzle that no move has been made in. */
+  /** Shows a puzzle that was just dealt, restarted or found in storage. */
   function begin(next: LightsGame, moveFocus: boolean) {
     setGame(next);
     setRound((current) => current + 1);
@@ -59,12 +59,18 @@ export function LightsScreen() {
   /** The same puzzle from the start. */
   function restart() {
     if (game !== null) {
-      session.reset();
-      begin(restartLights(game), false);
+      const next = restartLights(game);
+      session.reset(next);
+      begin(next, false);
     }
   }
 
-  useFirstGame("goodnightWindows", (level) => deal(level, false));
+  useFirstGame(
+    "goodnightWindows",
+    session.resume,
+    (saved) => begin(saved, false),
+    (level) => deal(level, false),
+  );
 
   function press(index: number) {
     if (game === null) {
@@ -74,7 +80,7 @@ export function LightsScreen() {
     if (next === game) {
       return;
     }
-    session.startClock();
+    session.move(next);
     setGame(next);
     if (allOff(next.lights)) {
       setProgress("");
@@ -97,7 +103,7 @@ export function LightsScreen() {
     }
     const next = giveHint(game);
     if (next !== game) {
-      session.startClock();
+      session.move(next);
       setGame(next);
     }
     if (next.hinted !== null) {

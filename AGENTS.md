@@ -222,8 +222,14 @@ and finish).
 - Restart starts the same puzzle again, and New puzzle deals another one at the same
   level. Both ask first once a move has been made. The daily puzzle only has Restart.
   So a game keeps what it was dealt, and never needs random numbers after that.
-- The clock starts with the first move, in every game: call `session.startClock`
-  with each move, hint or skip. From then on the game is in progress.
+- The clock starts with the first move, in every game: call `session.move(next)`
+  with the game after each move, hint or skip. From then on the game is in progress.
+- `session.move` also keeps the game in storage (`unbored:v1:current-games`: one
+  place per game and one for the daily puzzle, for its own day). Opening the page
+  goes on with it, and the clock waits for the next move. It is cleared when the
+  game ends or another puzzle is dealt. `src/lib/games/current-games.ts` checks
+  everything it loads and ignores what could not be a game in progress: when a
+  game's state changes, update its loader there.
 - The header is one row from `sm` up (back link, title, time, counts, Restart,
   New puzzle) and
   two on phones.

@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  CURRENT_GAMES_KEY,
   GAMES_KEY,
   HISTORY_KEY,
   SAVED_ACTIVITY_IDS_KEY,
+  readCurrentGame,
   readGameRecords,
   readHistory,
   readSavedActivityIds,
   readStorageItem,
   readStoredJson,
+  writeCurrentGame,
   writeGameRecords,
   writeHistory,
   writeSavedActivityIds,
@@ -21,6 +24,7 @@ import {
   readSeenPictures,
   writeSeenPictures,
 } from "@/lib/storage";
+import { createMemoryGame } from "@/lib/games/memory";
 import type { HistoryEntry } from "@/types/history";
 
 beforeEach(() => {
@@ -381,4 +385,30 @@ describe("last level storage", () => {
       expect(readLastLevel("memory")).toBe("hard");
     },
   );
+});
+
+describe("games in progress storage", () => {
+  const current = {
+    state: createMemoryGame("easy", () => 0.4),
+    elapsedMs: 1200,
+    started: true,
+  };
+
+  it("uses a versioned localStorage key and round-trips a game", () => {
+    expect(CURRENT_GAMES_KEY).toBe("unbored:v1:current-games");
+    expect(readCurrentGame("memory", null)).toBeNull();
+    expect(writeCurrentGame("memory", null, current)).toBe(true);
+    expect(readCurrentGame("memory", null)).toEqual(current);
+    writeCurrentGame("memory", null, null);
+    expect(readCurrentGame("memory", null)).toBeNull();
+  });
+
+  it("ignores corrupt data, and can write over it", () => {
+    for (const raw of ["{", "null", "[]", '"x"', '{"memory":3}']) {
+      localStorage.setItem(CURRENT_GAMES_KEY, raw);
+      expect(readCurrentGame("memory", null)).toBeNull();
+      writeCurrentGame("memory", null, current);
+      expect(readCurrentGame("memory", null)).toEqual(current);
+    }
+  });
 });

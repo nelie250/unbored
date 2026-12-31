@@ -71,6 +71,8 @@ async function prepare(page: Page) {
     ([daily, history]) => {
       // The first activity, which is not a game.
       Math.random = () => 0.003;
+      // Every view starts a game of its own.
+      localStorage.removeItem("unbored:v1:current-games");
       localStorage.setItem("unbored:v1:daily", daily);
       localStorage.setItem("unbored:v1:history", history);
       localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');

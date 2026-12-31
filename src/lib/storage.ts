@@ -1,11 +1,16 @@
 import { sanitizeDailyRecords } from "@/lib/daily";
 import {
+  currentGameIn,
+  withCurrentGame,
+  type CurrentGame,
+} from "@/lib/games/current-games";
+import {
   lastLevelIn,
   sanitizeGameRecords,
   withLastLevel,
 } from "@/lib/games/records";
 import { sanitizeHistory } from "@/lib/history";
-import type { DailyRecords } from "@/types/daily";
+import type { DailyPuzzle, DailyRecords } from "@/types/daily";
 import type { GameKey, GameLevel, GameRecords } from "@/types/games";
 import type { HistoryEntry } from "@/types/history";
 
@@ -28,6 +33,9 @@ export const GAMES_KEY = "unbored:v1:games";
 
 /** Versioned key for the level each game was last played at. */
 export const GAME_LEVELS_KEY = "unbored:v1:game-levels";
+
+/** Versioned key for games that are not finished. New fields only need defaults. */
+export const CURRENT_GAMES_KEY = "unbored:v1:current-games";
 
 /** Versioned key for the Pixel Picture puzzles that have been shown. */
 export const PIXEL_PICTURES_KEY = "unbored:v1:pixel-pictures";
@@ -156,6 +164,30 @@ export function writeLastLevel<Key extends GameKey>(
 ): boolean {
   const saved = readStoredJson<unknown>(GAME_LEVELS_KEY);
   return writeStoredJson(GAME_LEVELS_KEY, withLastLevel(saved, game, level));
+}
+
+/**
+ * Reads the game to go on with, or null. With `daily` it is that day's puzzle;
+ * another day's is left out. Data that is not a game in progress is ignored.
+ */
+export function readCurrentGame<Key extends GameKey>(
+  game: Key,
+  daily: DailyPuzzle | null,
+): CurrentGame<Key> | null {
+  return currentGameIn(readStoredJson<unknown>(CURRENT_GAMES_KEY), game, daily);
+}
+
+/** Keeps a game in progress, or forgets it with null. False when that fails. */
+export function writeCurrentGame<Key extends GameKey>(
+  game: Key,
+  daily: DailyPuzzle | null,
+  current: CurrentGame<Key> | null,
+): boolean {
+  const saved = readStoredJson<unknown>(CURRENT_GAMES_KEY);
+  return writeStoredJson(
+    CURRENT_GAMES_KEY,
+    withCurrentGame(saved, game, daily, current),
+  );
 }
 
 /** Reads the ids of the Pixel Picture puzzles that have been shown. */

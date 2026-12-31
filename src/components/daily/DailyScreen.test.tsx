@@ -81,6 +81,7 @@ describe("DailyScreen", () => {
       fireEvent.click(button("Skip"));
       const shown = letters();
       unmount();
+      localStorage.clear();
       return shown;
     });
     expect(second).toBe(first);
