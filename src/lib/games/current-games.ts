@@ -360,9 +360,8 @@ export function withCurrentGame<Key extends GameKey>(
   day: Day,
   current: CurrentGame<Key> | null,
 ): Record<string, unknown> {
-  const { [day ? "daily" : game]: _old, ...others } = isRecord(saved)
-    ? saved
-    : {};
+  const others = isRecord(saved) ? { ...saved } : {};
+  delete others[day ? "daily" : game];
   if (current === null) {
     return others;
   }

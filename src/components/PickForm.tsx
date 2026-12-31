@@ -130,7 +130,8 @@ function Question<T extends string | number>({
                 value={choice.value ?? "any"}
                 checked={choice.value === value}
                 onChange={() => onSelect(choice.value)}
-                className="peer sr-only"
+                // On phones, keeps the focused answer above the sticky button.
+                className="peer sr-only max-sm:scroll-mb-44"
               />
               <span
                 className={`relative flex min-h-11 w-full flex-col items-center justify-center gap-1 border-2 border-transparent px-0.5 text-center text-sm font-medium text-muted transition-colors duration-150 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:ring-4 peer-focus-visible:inset-ring-2 peer-focus-visible:ring-focus peer-focus-visible:inset-ring-surface peer-focus-visible:outline-none peer-focus-visible:ring-inset peer-not-checked:hover:text-ink motion-reduce:transition-none max-[22rem]:tracking-tighter ${checkedClasses} ${choice.face ? "rounded-2xl py-1.5" : "rounded-full"}`}
@@ -235,13 +236,14 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
         />
       </div>
 
-      <button
-        type="submit"
-        className={`${primaryActionClasses} sticky bottom-[calc(var(--tab-bar)+0.5rem)] z-20 w-full sm:static`}
-      >
-        <SparklesIcon className="h-4 w-4" />
-        Pick for me
-      </button>
+      {/* On phones the questions scroll away under this strip. The fade above
+          it is as high as the space there, so at the end it covers nothing. */}
+      <div className="sticky bottom-(--tab-bar) z-20 -mx-4 mt-3 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:m-0 sm:bg-transparent sm:p-0 sm:before:hidden">
+        <button type="submit" className={`${primaryActionClasses} w-full`}>
+          <SparklesIcon className="h-4 w-4" />
+          Pick for me
+        </button>
+      </div>
     </form>
   );
 }

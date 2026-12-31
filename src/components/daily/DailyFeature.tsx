@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useId } from "react";
 
 import { CheckIcon, FlameIcon } from "@/components/Icons";
 import { GamePreview } from "@/components/games/GamePreview";
@@ -15,8 +16,24 @@ import { levelLabel } from "@/lib/games/play";
 /** Makes a link cover the card it is in, so that all of it can be pressed. */
 const coverClasses = "after:absolute after:inset-0 after:rounded-3xl";
 
-/** Today's puzzle as the main card of the play hub. */
-export function DailyFeature() {
+const cardClasses =
+  "tone-card group relative flex flex-col justify-center gap-4 rounded-3xl border-2 border-transparent bg-tone p-4 shadow-card transition-transform duration-150 hover:-translate-y-1 hover:border-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:grid sm:items-center sm:gap-x-8 sm:p-6";
+
+/** The hub gives it a whole row; Home's column has room for a small picture. */
+const layoutClasses = {
+  hub: "sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:col-span-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto]",
+  home: "sm:grid-cols-[10rem_minmax(0,1fr)]",
+};
+
+interface DailyFeatureProps {
+  layout: keyof typeof layoutClasses;
+}
+
+/** Today's puzzle as a card with a picture, on the play hub and on Home. */
+export function DailyFeature({ layout }: DailyFeatureProps) {
+  // Next.js can keep both pages in the document, so the id cannot be fixed.
+  const titleId = useId();
+  const onHub = layout === "hub";
   // Null until the device has told us its date. The space is kept free.
   const today = useToday();
   const { records } = useDailyRecords();
@@ -26,24 +43,30 @@ export function DailyFeature() {
 
   return (
     <section
-      aria-labelledby="daily-feature"
+      aria-labelledby={titleId}
       data-tone="move"
-      className="tone-card group relative flex flex-col justify-center gap-4 rounded-3xl border-2 border-transparent bg-tone p-4 shadow-card transition-transform duration-150 hover:-translate-y-1 hover:border-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:col-span-2 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:gap-x-8 sm:p-6 lg:col-span-3 lg:grid-cols-[10rem_minmax(0,1fr)_auto]"
+      className={`${cardClasses} ${layoutClasses[layout]}`}
     >
       <div className="flex items-center gap-4 sm:contents">
-        <div className="aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center lg:row-span-1">
+        <div
+          className={`aspect-square w-24 shrink-0 sm:row-span-2 sm:w-full sm:max-w-80 sm:justify-self-center ${onHub ? "lg:row-span-1" : ""}`}
+        >
           {puzzle ? (
             <GamePreview game={puzzle.game} className="h-full w-full" />
           ) : null}
         </div>
-        <div className="flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end lg:self-center">
+        <div
+          className={`flex min-w-0 flex-col gap-1 sm:gap-2 sm:self-end ${onHub ? "lg:self-center" : ""}`}
+        >
           <h2
-            id="daily-feature"
+            id={titleId}
             className="text-base font-semibold text-ink sm:text-lg"
           >
             Today&apos;s puzzle
           </h2>
-          <p className="text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+          <p
+            className={`text-lg leading-tight font-extrabold tracking-tight text-ink sm:text-3xl ${onHub ? "lg:text-4xl" : ""}`}
+          >
             {puzzle ? gameByKey(puzzle.game).name : "A new one every day"}
           </p>
           <p className="min-h-6 text-base text-muted">
@@ -62,7 +85,9 @@ export function DailyFeature() {
           ) : null}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 sm:self-start lg:self-center">
+      <div
+        className={`flex flex-wrap items-center gap-3 sm:self-start ${onHub ? "lg:self-center" : ""}`}
+      >
         {done ? (
           <>
             <p className="flex min-h-12 items-center gap-2 text-lg font-bold text-ink">

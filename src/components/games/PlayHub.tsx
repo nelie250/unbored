@@ -29,7 +29,7 @@ export function PlayHub() {
       {/* No empty places: today's puzzle takes a whole row, and the 6 games
           fill the rows below it in 2 and in 3 columns. */}
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:auto-rows-fr lg:grid-cols-3">
-        <DailyFeature />
+        <DailyFeature layout="hub" />
         <ul role="list" className="contents">
           {GAMES.map((game) => (
             <li

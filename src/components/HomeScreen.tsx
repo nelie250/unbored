@@ -12,7 +12,7 @@ import {
   SparklesIcon,
 } from "@/components/Icons";
 import { MoodFace } from "@/components/MoodFace";
-import { DailyCard } from "@/components/daily/DailyCard";
+import { DailyFeature } from "@/components/daily/DailyFeature";
 import {
   containerClasses,
   mainProps,
@@ -120,7 +120,7 @@ export function HomeScreen() {
         )}
       </section>
 
-      <DailyCard />
+      <DailyFeature layout="home" />
     </main>
   );
 }

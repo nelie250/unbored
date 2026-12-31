@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DailyCard } from "@/components/daily/DailyCard";
 import { DailyScreen } from "@/components/daily/DailyScreen";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
 import { seededRandom } from "@/lib/games/random";
@@ -233,29 +232,5 @@ describe("DailyScreen", () => {
     const html = renderToString(<DailyScreen />);
     expect(html).toContain("Daily puzzle");
     expect(html).not.toContain("Dec");
-  });
-});
-
-describe("DailyCard", () => {
-  it("names today's game, then says it is done with the streak", () => {
-    const { unmount } = render(<DailyCard />);
-    expect(screen.getByText("Goodnight Windows")).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "Play today's puzzle" }),
-    ).toHaveAttribute("href", "/daily");
-    unmount();
-
-    localStorage.setItem(DAILY_KEY, '{"completed":{"2026-12-31":null}}');
-    render(<DailyCard />);
-    expect(
-      screen.getByText("Done today · 1-day puzzle streak"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "See result of today's puzzle" }),
-    ).toBeInTheDocument();
-  });
-
-  it("does not guess the day on the server", () => {
-    expect(renderToString(<DailyCard />)).toContain("A new one every day");
   });
 });

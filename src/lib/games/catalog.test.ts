@@ -1,3 +1,5 @@
+import { levelLabel } from "@/lib/games/play";
+import { levelsOf } from "@/lib/games/records";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -54,4 +56,14 @@ describe("game catalog", () => {
     expect(formatDifficulty(["Easy", "Hard"])).toBe("Easy to Hard");
     expect(formatDifficulty(["Medium", "Medium"])).toBe("Medium");
   });
+});
+
+it("uses only the level names Easy, Medium and Hard in the app", () => {
+  const names = GAMES.flatMap(({ difficulty }) => [...difficulty]);
+  const labels = GAMES.flatMap(({ key }) =>
+    levelsOf(key).map((level) => levelLabel({ game: key, level })),
+  );
+  for (const name of [...names, ...labels]) {
+    expect(name).toMatch(/^(\d by \d )?(Easy|Medium|Hard)$/);
+  }
 });

@@ -606,16 +606,17 @@ test("Daily puzzle: solve 31 December, share it and find it done", async ({
   await page.reload();
   await expect(page.getByRole("heading", { name: "Done today" })).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
-  await expect(
-    page.getByText("Done today · 1-day puzzle streak"),
-  ).toBeVisible();
+  const card = page.getByRole("region", { name: "Today's puzzle" });
+  await expect(card).toContainText("1-day puzzle streak");
+  await expect(card).toContainText("Done today");
 
   // The next day brings a new puzzle.
   await page.clock.setFixedTime(new Date(2027, 0, 1, 0, 5));
   await page.reload();
-  await expect(
-    page.getByText("Mini Sudoku · 1-day puzzle streak"),
-  ).toBeVisible();
+  await expect(card).toContainText("Mini Sudoku");
+  await expect(card).toContainText("1 Jan");
+  await expect(card).toContainText("1-day puzzle streak");
+  await expect(card).not.toContainText("Done today");
 });
 
 test("phones get a tab bar that fits and never covers the page", async ({
@@ -1050,4 +1051,65 @@ test("numbers and their words stay on one line", async ({ page }) => {
     return [...found];
   });
   expect(broken).toEqual([]);
+});
+
+test("Home and Play show today's puzzle on the same card", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 12));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["/", "/play"]) {
+    await page.goto(path);
+    const card = page.getByRole("region", { name: "Today's puzzle" });
+    await expect(card.getByText("Goodnight Windows"), path).toBeVisible();
+    await expect(card.getByText("Medium · 31 Dec"), path).toBeVisible();
+    await expect(card.locator("svg").first(), path).toBeVisible();
+    await expect(card.getByRole("link"), path).toHaveText(
+      "Play today's puzzle",
+    );
+  }
+  await expect(page.getByText(/\b(Normal|Harder)\b/)).toHaveCount(0);
+});
+
+test("questions scroll under a solid strip behind Pick for me", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "the button is only sticky on phones");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const height of [667, 740]) {
+    await page.setViewportSize({ width: 360, height });
+    await page.goto("/pick");
+    const button = page.getByRole("button", { name: "Pick for me" });
+    await expect(button).toBeInViewport({ ratio: 1 });
+
+    // Beside and under the button's round ends there is only the strip.
+    const strip = await button.evaluate((element) => {
+      const parent = element.parentElement!;
+      const { left, right, top, bottom } = parent.getBoundingClientRect();
+      const nav = document.querySelector("nav")!.getBoundingClientRect();
+      return {
+        wide: left <= 0 && right >= document.documentElement.clientWidth,
+        gap: Math.abs(nav.top - bottom),
+        solid:
+          getComputedStyle(parent).backgroundColor ===
+          getComputedStyle(document.documentElement).backgroundColor,
+        onTop: [
+          [2, top + 1],
+          [2, bottom - 2],
+          [right - 2, bottom - 2],
+        ].every(([x, y]) => document.elementFromPoint(x, y) === parent),
+      };
+    });
+    expect(strip).toMatchObject({ wide: true, solid: true, onTop: true });
+    expect(strip.gap).toBeLessThanOrEqual(1);
+
+    // At the end, the last question is clear of the strip and of its fade.
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    const last = page.getByRole("group", { name: "What is your budget?" });
+    await expect(last).toBeInViewport({ ratio: 1 });
+    const question = await last.boundingBox();
+    const parent = await button.locator("..").boundingBox();
+    expect(question!.y + question!.height).toBeLessThanOrEqual(parent!.y - 24);
+  }
 });

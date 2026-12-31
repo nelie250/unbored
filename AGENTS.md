@@ -127,7 +127,8 @@ Do not add any other dependency without asking the developer first.
   - Pick shows each question as a solid tone panel (`.tone-card`) holding one
     compact bar of radio options. `Any` comes first and is selected by default,
     in white; a real answer uses `primary`. Selection is styled with `:checked`, so it never depends on JavaScript. On mobile, `Pick for me` is a
-    sticky full-width button.
+    sticky full-width button on a solid canvas strip with a short fade above it;
+    at the end of the page neither covers the last question.
   - Never show a selected or pressed state by fill alone. Add a check icon and an
     edge of at least 3:1: a 2px `border-ink` on Pick's answers, or the button's
     own solid fill where that is dark enough (Save).
@@ -272,7 +273,8 @@ and finish).
 ### Daily puzzle
 
 `/daily` plays one puzzle a day on the normal game screens, wrapped in
-`DailySessionContext`. Home and Play link to it with `DailyCard`.
+`DailySessionContext`. Home and Play link to it with the same card,
+`DailyFeature`.
 
 - The user's local date ("2026-12-31") is the seed (`src/lib/games/random.ts`),
   and the day of the week picks the game (`DAILY_ROTATION` in `src/lib/daily.ts`).
