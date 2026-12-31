@@ -37,7 +37,7 @@ const baseLinkClasses =
  */
 export function SiteNav() {
   const pathname = usePathname();
-  // As wide as the page below it, so that their edges line up.
+  // Only the page and its footer get wider; the header is the same everywhere.
   const wide = ["/play", "/daily"].some((href) =>
     isCurrentPath(pathname, href),
   );
@@ -46,15 +46,11 @@ export function SiteNav() {
     <header
       // Lets globals.css hide the background and footer on Unwind only.
       data-unwind={isCurrentPath(pathname, "/unwind") ? "" : undefined}
-      // Widens the footer too.
+      // Lets globals.css widen the footer with the page.
       data-wide={wide ? "" : undefined}
       className="site-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas pb-(--below-tabs) sm:sticky sm:top-0 sm:bottom-auto sm:border-t-0 sm:border-b sm:bg-canvas/80 sm:pb-0 sm:backdrop-blur-md"
     >
-      <div
-        className={`mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-1 sm:px-6 sm:py-2 ${
-          wide ? "lg:max-w-5xl" : ""
-        }`}
-      >
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-1 sm:px-6 sm:py-2">
         <span
           aria-hidden="true"
           className="hidden w-fit items-center gap-2 text-base font-bold tracking-tight text-ink sm:flex"

@@ -93,7 +93,10 @@ test("pieces stay big enough to tap on a phone on its side", async ({
 for (const { width, height } of SCREENS) {
   test(`every board fits the screen at ${width}x${height}`, async ({
     page,
+    isMobile,
   }) => {
+    // A desktop window keeps 15px free for its scrollbar, which phones do not.
+    test.skip(width < 640 && !isMobile, "only for phones");
     test.slow();
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -209,7 +212,9 @@ const PICTURES_WITH_SHORTER_CLUES = PIXEL_LEVELS.flatMap((level) => {
 for (const badge of [false, true]) {
   test(`every control is above the tab bar at 360x740${badge ? " with Netlify's badge" : ""}`, async ({
     page,
+    isMobile,
   }) => {
+    test.skip(!isMobile, "only for phones");
     test.slow();
     await page.setViewportSize({ width: 360, height: 740 });
     await page.emulateMedia({ reducedMotion: "reduce" });

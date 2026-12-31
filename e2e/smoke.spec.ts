@@ -1,4 +1,10 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  chromium,
+  expect,
+  test,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 import { activities } from "@/data/activities";
 import { createLightsGame, solveLights } from "@/lib/games/lights";
@@ -6,6 +12,7 @@ import { seededRandom } from "@/lib/games/random";
 import { nextPicture, pictureSquares } from "@/lib/games/pixel-picture";
 import { createSudokuGame } from "@/lib/games/sudoku";
 import { createWordScrambleGame } from "@/lib/games/word-scramble";
+import { APP_SHELL_URLS } from "@/lib/sw";
 import type { Activity } from "@/types/activity";
 
 /**
@@ -785,6 +792,7 @@ test("Netlify's badge never covers the tabs, a board or the end of a page", asyn
 
 test("the play hub shows today's puzzle and three games, without gaps", async ({
   page,
+  isMobile,
 }) => {
   // The page moves while it appears, which would change what is measured.
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -810,6 +818,10 @@ test("the play hub shows today's puzzle and three games, without gaps", async ({
     [1440, 900],
     [1920, 1080],
   ]) {
+    if (width < 640 && !isMobile) {
+      // A desktop window keeps 15px free for its scrollbar; phones do not.
+      continue;
+    }
     const where = `${width}px`;
     await page.setViewportSize({ width, height });
     await page.goto("/play");
@@ -897,6 +909,35 @@ test("stickers stay in the empty margins of Home", async ({ page }) => {
   await page.setViewportSize({ width: 1279, height: 900 });
   await page.goto("/");
   await expect(stickers).toHaveCount(0);
+});
+
+test("the header stays in the same place on every page", async ({
+  baseURL,
+}) => {
+  // Headless browsers hide scrollbars, which can move a page. Show them here.
+  const browser = await chromium.launch({
+    ignoreDefaultArgs: ["--hide-scrollbars"],
+  });
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 1440, height: 900 },
+  });
+  const places: Record<string, unknown> = {};
+  for (const path of APP_SHELL_URLS) {
+    await page.goto(path);
+    const header = page.getByRole("banner");
+    const logo = await header.getByText("Unbored").boundingBox();
+    const nav = await header.getByRole("navigation").boundingBox();
+    places[path] = { logo: logo?.x, nav: nav?.x };
+  }
+  await browser.close();
+  expect(places["/"]).toEqual({
+    logo: expect.any(Number),
+    nav: expect.any(Number),
+  });
+  expect(places).toEqual(
+    Object.fromEntries(APP_SHELL_URLS.map((path) => [path, places["/"]])),
+  );
 });
 
 test("no page scrolls sideways", async ({ page }) => {

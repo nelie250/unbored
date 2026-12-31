@@ -209,6 +209,8 @@ body:has(.site-nav[data-unwind]) :is(.aurora, .site-footer) {
 html {
   background-color: var(--canvas);
   scroll-behavior: smooth;
+  /* Short pages keep the scrollbar's place, so nothing moves sideways. */
+  scrollbar-gutter: stable;
   /* Keeps whatever gets focus above the tab bar. */
   scroll-padding-bottom: var(--tab-bar);
 }
