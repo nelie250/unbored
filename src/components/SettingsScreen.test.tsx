@@ -14,11 +14,11 @@ describe("SettingsScreen", () => {
   it("matches the device until another theme is chosen, and saves that", () => {
     render(<SettingsScreen />);
     expect(screen.getByRole("group", { name: "Theme" })).toBeInTheDocument();
-    expect(button("Match my device")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Auto")).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(button("Dark"));
     expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
-    expect(button("Match my device")).toHaveAttribute("aria-pressed", "false");
+    expect(button("Auto")).toHaveAttribute("aria-pressed", "false");
     expect(readSettings()).toEqual({ theme: "dark", unwindSound: false });
   });
 

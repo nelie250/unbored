@@ -194,55 +194,56 @@ export function PickForm({ initialFilters, onSubmit, formRef }: PickFormProps) {
       action="/pick"
       method="get"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-3"
+      // From `lg` up its two parts are placed in the columns of the page.
+      className="flex flex-col gap-3 lg:contents"
     >
-      <Question
-        name="mood"
-        tone="create"
-        anyFace="any"
-        legend="How are you feeling?"
-        options={MOOD_OPTIONS}
-        value={answers.mood}
-        onSelect={(value) => selectAnswer("mood", value)}
-        columnsClass="grid-cols-3 sm:grid-cols-6"
-      />
-      <Question
-        name="time"
-        tone="learn"
-        legend="How much time do you have?"
-        options={TIME_OPTIONS}
-        value={answers.time}
-        onSelect={(value) => selectAnswer("time", value)}
-        columnsClass="grid-cols-3 sm:grid-cols-6"
-      />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="contents lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:flex lg:flex-col lg:gap-3">
         <Question
-          name="social"
-          tone="move"
-          legend="Alone or with people?"
-          options={SOCIAL_OPTIONS}
-          value={answers.social === "either" ? undefined : answers.social}
-          onSelect={(value) => selectAnswer("social", value)}
-          columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
+          name="mood"
+          tone="create"
+          anyFace="any"
+          legend="How are you feeling?"
+          options={MOOD_OPTIONS}
+          value={answers.mood}
+          onSelect={(value) => selectAnswer("mood", value)}
+          columnsClass="grid-cols-3 sm:grid-cols-6"
         />
         <Question
-          name="budget"
-          tone="relax"
-          legend="What is your budget?"
-          options={BUDGET_OPTIONS}
-          value={answers.budget}
-          onSelect={(value) => selectAnswer("budget", value)}
-          columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
+          name="time"
+          tone="learn"
+          legend="How much time do you have?"
+          options={TIME_OPTIONS}
+          value={answers.time}
+          onSelect={(value) => selectAnswer("time", value)}
+          columnsClass="grid-cols-3 sm:grid-cols-6"
         />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Question
+            name="social"
+            tone="move"
+            legend="Alone or with people?"
+            options={SOCIAL_OPTIONS}
+            value={answers.social === "either" ? undefined : answers.social}
+            onSelect={(value) => selectAnswer("social", value)}
+            columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
+          />
+          <Question
+            name="budget"
+            tone="relax"
+            legend="What is your budget?"
+            options={BUDGET_OPTIONS}
+            value={answers.budget}
+            onSelect={(value) => selectAnswer("budget", value)}
+            columnsClass="grid-cols-3 lg:grid-cols-[2fr_2fr_3fr]"
+          />
+        </div>
       </div>
 
       {/* On phones the questions scroll away under this strip. The fade above
-          it is as high as the space there, so at the end it covers nothing. */}
-      <div className="sticky bottom-(--tab-bar) z-20 -mx-4 mt-3 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:m-0 sm:bg-transparent sm:p-0 sm:before:hidden">
-        <button
-          type="submit"
-          className={`${primaryActionClasses} w-full lg:w-auto lg:px-12`}
-        >
+          it is as high as the space there, so at the end it covers nothing. From
+          `lg` up it stays at the top of the right column, over the activity. */}
+      <div className="sticky bottom-(--tab-bar) z-20 -mx-4 mt-3 bg-canvas px-4 pt-1 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-canvas before:to-transparent sm:static sm:m-0 sm:bg-transparent sm:p-0 sm:before:hidden lg:sticky lg:top-20 lg:bottom-auto lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-start">
+        <button type="submit" className={`${primaryActionClasses} w-full`}>
           Pick for me
         </button>
       </div>

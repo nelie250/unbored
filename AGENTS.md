@@ -94,8 +94,9 @@ Do not add any other dependency without asking the developer first.
     `scene-far`, close to the canvas so text stays readable. There are
     no floating stickers, and no decoration may ever overlap content. Grain and ripples stay faint.
   - A control has an icon or words, not both. Use only an icon where everybody knows
-    it (sun, moon, gear, trash, restart, sound), with an `aria-label` and a `title`.
-    Everything else is in words. The tab bar on phones has both. Icons come from
+    it (gear, trash, restart, sound), with an `aria-label` and a `title`.
+    Everything else is in words. The tab bar on phones and the
+    theme (Light, Dark, Auto) have both. Icons come from
     `Icons.tsx`. No emojis: they look different on every device.
   - Sparkles are only the logo, never on a button.
   - Illustrations come from `CategoryArt` (inline SVG, no image files), one per
@@ -143,8 +144,9 @@ Do not add any other dependency without asking the developer first.
     - Body text is 16-17px. Page titles are smaller than on phones (`text-3xl`).
     - Home: title and actions on the left; today's puzzle and the deck on the right.
       An activity takes the top of the right column, and the left never moves.
-    - Pick has the activity beside the questions, Saved has two columns, and History
-      has its list beside the title.
+    - Pick has `Pick for me` at the top of the right column, where it stays in view,
+      and the activity below it. Saved has two columns, and History has its list
+      beside the title. When empty, both use `EmptyState` beside the title.
     - In a bar of segments the check is inside the segment (`Segment`).
     - Nothing is hidden under the header when a page opens (`e2e/desktop.spec.ts`).
   - Never show a selected or pressed state by fill alone. Add a check icon and an

@@ -18,6 +18,9 @@ export const containerClasses = `${containerBaseClasses} py-8`;
 export const gameContainerClasses =
   "page-enter scroll-mt-20 outline-none mx-auto flex w-full max-w-280 flex-1 flex-col gap-(--game-gap) px-4 py-(--game-gap) sm:px-6";
 
+/** From `lg` up the title is on the left, and the rest beside it. */
+export const splitContainerClasses = `${containerClasses} lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6`;
+
 export const pageTitleClasses =
   "text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-3xl";
 

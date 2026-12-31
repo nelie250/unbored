@@ -21,7 +21,7 @@ const SOURCE_URL = "https://github.com/nelie250/unbored";
 const THEME_LABELS: Record<Theme, string> = {
   light: "Light",
   dark: "Dark",
-  device: "Match my device",
+  device: "Auto",
 };
 
 const THEME_ICONS = { light: SunIcon, dark: MoonIcon, device: DeviceIcon };
@@ -48,14 +48,13 @@ export function SettingsScreen() {
         <SettingsRow
           title="Theme"
           titleId={themeId}
-          // The buttons only have icons, so the choice is in words here.
-          description={THEME_LABELS[settings.theme]}
+          description="Auto follows your device."
           showsDescriptionOnPhones
         >
           <div
             role="group"
             aria-labelledby={themeId}
-            className={`${segmentBarClasses} p-1 sm:w-60 sm:rounded-xl`}
+            className={`${segmentBarClasses} p-1 sm:w-84 sm:rounded-xl`}
           >
             {THEMES.map((theme) => {
               const Icon = THEME_ICONS[theme];
@@ -63,11 +62,11 @@ export function SettingsScreen() {
                 <Segment
                   key={theme}
                   size="compact"
-                  label={THEME_LABELS[theme]}
                   pressed={theme === settings.theme}
                   onPress={() => change({ theme })}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5 shrink-0" />
+                  {THEME_LABELS[theme]}
                 </Segment>
               );
             })}

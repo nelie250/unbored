@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard } from "@/components/ActivityCard";
-import { ActivityDeck } from "@/components/ActivityDeck";
 import { PickForm } from "@/components/PickForm";
 import {
   containerClasses,
@@ -74,8 +73,8 @@ export function PickScreen() {
   return (
     <main
       {...mainProps}
-      // From `lg` up the activity is beside the questions, not under them.
-      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-6`}
+      // From `lg` up the button and then the activity are beside the questions.
+      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_3.5rem_1fr] lg:items-start lg:gap-y-6`}
     >
       <header className="flex flex-col gap-4 lg:col-span-2 lg:gap-2">
         <h1 className={pageTitleClasses}>Help me pick</h1>
@@ -94,7 +93,7 @@ export function PickScreen() {
       <section
         aria-label="Suggested activity"
         aria-live="polite"
-        className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2"
+        className="flex flex-col gap-4 lg:col-start-2 lg:row-start-3 lg:**:scroll-mt-40"
       >
         {result ? (
           <>
@@ -121,11 +120,6 @@ export function PickScreen() {
           </>
         ) : null}
       </section>
-      {result ? null : (
-        <div className="hidden lg:col-start-2 lg:row-start-2 lg:block">
-          <ActivityDeck />
-        </div>
-      )}
     </main>
   );
 }

@@ -76,8 +76,8 @@ for (const viewport of SIZES) {
 
     const theme = page.getByRole("group", { name: "Theme" });
     const bar = await boxOf(theme);
-    expect(bar.right - bar.left).toBeLessThanOrEqual(320);
-    for (const choice of ["Light", "Dark", "Match my device"]) {
+    expect(bar.right - bar.left).toBeLessThanOrEqual(360);
+    for (const choice of ["Light", "Dark", "Auto"]) {
       const button = theme.getByRole("button", { name: choice });
       await button.click();
       const segment = await boxOf(button);
@@ -130,3 +130,59 @@ test("a page opened from further down starts under the header", async ({
     expect(title.top).toBeGreaterThanOrEqual((await boxOf(header)).bottom);
   }
 });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1366, height: 768 },
+]) {
+  test(`Pick for me stays in view at ${viewport.width}px, above the activity`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/pick");
+    const button = page.getByRole("button", { name: "Pick for me" });
+    const before = await boxOf(button);
+    const question = await boxOf(page.getByRole("group").first());
+    expect(before.bottom).toBeLessThan(viewport.height);
+    expect(before.left).toBeGreaterThan(question.right);
+    expect(before.top).toBeCloseTo(question.top, 0);
+
+    await button.click();
+    const card = page.getByRole("article");
+    await expect(card.getByRole("heading", { level: 2 })).toBeFocused();
+    expect(await boxOf(button)).toEqual(before);
+    const cardBox = await boxOf(card);
+    expect(cardBox.top).toBeGreaterThan(before.bottom);
+    expect(cardBox.left).toBe(before.left);
+
+    // However far down, it stays right under the header.
+    await page.setViewportSize({ width: viewport.width, height: 400 });
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const header = await boxOf(page.getByRole("banner"));
+    await expect.poll(async () => (await boxOf(button)).top).toBe(80);
+    expect(header.bottom).toBeLessThan(80);
+  });
+
+  test(`Saved and History look the same when empty at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const places = [];
+    for (const path of ["/saved", "/history"]) {
+      await page.goto(path);
+      const main = page.getByRole("main");
+      const title = await boxOf(main.getByRole("heading", { level: 1 }));
+      const message = await boxOf(main.getByText(/^Nothing/));
+      const button = await boxOf(
+        main.getByRole("link", { name: "Surprise me" }),
+      );
+      expect(message.left).toBeGreaterThan(title.right);
+      places.push({
+        title: [title.left, title.top],
+        message: [message.left, message.top],
+        button,
+      });
+    }
+    expect(places[0]).toEqual(places[1]);
+  });
+}

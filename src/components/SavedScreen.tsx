@@ -1,18 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { ActivityCard, CATEGORY_LABELS } from "@/components/ActivityCard";
+import { EmptyState } from "@/components/EmptyState";
 import { ArrowLeftIcon } from "@/components/Icons";
 import {
   containerClasses,
   focusTargetClasses,
   mainProps,
   pageTitleClasses,
-  primaryActionClasses,
   secondaryButtonClasses,
   solidButtonClasses,
+  splitContainerClasses,
 } from "@/components/ui";
 import { activities } from "@/data/activities";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
@@ -64,8 +64,13 @@ export function SavedScreen() {
     return activity ? [activity] : [];
   });
 
+  const isEmpty = activeActivity === null && savedActivities.length === 0;
+
   return (
-    <main {...mainProps} className={`${containerClasses} gap-8`}>
+    <main
+      {...mainProps}
+      className={`${isEmpty ? splitContainerClasses : containerClasses} gap-8`}
+    >
       <header className="flex flex-col gap-4 lg:gap-2">
         <h1
           ref={pageTitleRef}
@@ -100,15 +105,8 @@ export function SavedScreen() {
             Saved
           </button>
         </section>
-      ) : savedActivities.length === 0 ? (
-        <div className="flex flex-col items-start gap-4">
-          <p className="text-base leading-relaxed text-muted">
-            Nothing saved yet. Press Save on an activity to keep it here.
-          </p>
-          <Link href="/" className={primaryActionClasses}>
-            Surprise me
-          </Link>
-        </div>
+      ) : isEmpty ? (
+        <EmptyState message="Nothing saved yet. Press Save on an activity to keep it here." />
       ) : (
         <ul className="flex flex-col divide-y divide-line lg:grid lg:grid-cols-2 lg:gap-x-12 lg:divide-y-0">
           {savedActivities.map((activity) => {

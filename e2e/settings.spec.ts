@@ -44,7 +44,7 @@ test("a chosen theme is there before the app starts, on every device", async ({
     ).toHaveCount(0);
     expect(await canvas()).toBe(CANVAS[theme]);
 
-    await page.getByRole("button", { name: "Match my device" }).click();
+    await page.getByRole("button", { name: "Auto" }).click();
     await expect.poll(canvas).toBe(CANVAS[colorScheme]);
   }
 });

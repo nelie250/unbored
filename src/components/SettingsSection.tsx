@@ -45,7 +45,7 @@ export function SettingsSection({
 interface SettingsRowProps {
   title: string;
   titleId?: string;
-  description: ReactNode;
+  description: string;
   descriptionId?: string;
   /** Phones only have room for what cannot be missed. */
   showsDescriptionOnPhones?: boolean;

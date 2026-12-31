@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EmptyState } from "@/components/EmptyState";
 import { CheckIcon, GearIcon, TrashIcon } from "@/components/Icons";
 import {
-  containerClasses,
   dangerButtonClasses,
   mainProps,
   pageTitleClasses,
-  primaryActionClasses,
   secondaryButtonClasses,
+  splitContainerClasses,
 } from "@/components/ui";
 import { activities } from "@/data/activities";
 import { useHistory } from "@/hooks/useHistory";
@@ -47,11 +47,7 @@ export function HistoryScreen() {
   }, [clearHistory]);
 
   return (
-    <main
-      {...mainProps}
-      // From `lg` up the list has a column of its own, beside the page's title.
-      className={`${containerClasses} gap-8 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-6`}
-    >
+    <main {...mainProps} className={`${splitContainerClasses} gap-8`}>
       <header className="flex flex-col gap-4 lg:gap-2">
         <div className="flex items-center justify-between gap-4">
           <h1 className={pageTitleClasses}>History</h1>
@@ -70,15 +66,7 @@ export function HistoryScreen() {
       </header>
 
       {entries.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-2">
-          <p className="text-base leading-relaxed text-muted">
-            Nothing here yet. Finish an activity or a game and it will show up
-            here.
-          </p>
-          <Link href="/" className={primaryActionClasses}>
-            Surprise me
-          </Link>
-        </div>
+        <EmptyState message="Nothing here yet. Finish an activity or a game and it will show up here." />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-4 lg:flex-col lg:items-start">
