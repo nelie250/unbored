@@ -33,6 +33,7 @@ const NAV_LINKS = [
   { label: "Play", href: "/play" },
   { label: "Saved", href: "/saved" },
   { label: "History", href: "/history" },
+  { label: "Settings", href: "/settings" },
 ] as const;
 
 beforeEach(() => {
@@ -40,12 +41,12 @@ beforeEach(() => {
 });
 
 describe("SiteNav", () => {
-  it("renders the five main links in a labelled navigation landmark", () => {
+  it("renders the main links and Settings in a labelled navigation landmark", () => {
     render(<SiteNav />);
 
     const navigation = screen.getByRole("navigation", { name: "Main" });
     expect(navigation).toBeInTheDocument();
-    expect(screen.getAllByRole("link")).toHaveLength(5);
+    expect(screen.getAllByRole("link")).toHaveLength(6);
 
     for (const item of NAV_LINKS) {
       expect(screen.getByRole("link", { name: item.label })).toHaveAttribute(
@@ -62,6 +63,7 @@ describe("SiteNav", () => {
     ["/play/memory-match", "Play"],
     ["/saved", "Saved"],
     ["/history", "History"],
+    ["/settings", "Settings"],
   ])("marks %s as the current page", (pathname, currentLabel) => {
     nav.pathname = pathname;
     render(<SiteNav />);

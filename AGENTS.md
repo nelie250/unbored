@@ -78,7 +78,7 @@ Do not add any other dependency without asking the developer first.
   components use only those tokens, never raw palette colours or hex values.
   - Light "Morning" (default): canvas `#D6F1E1`, ink `#12241C`, muted
     `#3D5347`, deep green `primary` `#0B6B4B`.
-  - Dark "Night" (`prefers-color-scheme: dark`): canvas `#0F3A2D`, ink
+  - Dark "Night" (the `night` variant: chosen in Settings, or the device's own): canvas `#0F3A2D`, ink
     `#EFF6F1`, muted `#BDD6C9`, mint `primary` `#5FD8A4`.
   - No gradients on controls or text. `action` yellow `#FFC82E` with dark text
     is reserved for `Surprise me` / `Pick for me` and the logo mark; selected
@@ -99,7 +99,7 @@ Do not add any other dependency without asking the developer first.
   - Unwind (`/unwind`) is a full-height night scene in both themes: a canvas
     mandala that draws itself, breathes (4s in, 6s out) and mirrors touch. Logic
     is in `src/lib/unwind.ts`, drawing in `src/lib/unwindDraw.ts`. Nothing may
-    flash, sound stays off until asked for, and reduced motion gets one still
+    flash, sound stays off until asked for (there or in Settings), and reduced motion gets one still
     picture.
   - Entrances: pages rise, the Home deck fans out, a new activity flips over and
     the Home face pops. They run once and fill backwards only.
@@ -138,6 +138,18 @@ Do not add any other dependency without asking the developer first.
     motion off under `prefers-reduced-motion: reduce`.
   - Keep text at WCAG AA (4.5:1 normal, 3:1 large text) in both themes and on
     every category tone.
+
+## Settings
+
+`/settings` is a gear in the header from `sm` up. On phones the tab bar stays at 5
+items, and History links to it. All its controls fit a 360x740 screen above the tabs.
+
+- Settings are kept under `unbored:v1:settings`. Read them with `useSettings`, and
+  give new fields a default in `sanitizeSettings`.
+- The theme is `data-theme` on `<html>`; without it the device decides. The script
+  from `themeScript` sets it in the page's head, before anything is drawn. It is the
+  one place outside `storage.ts` that reads `localStorage`.
+- Dark styles go in `@variant night`, never in `prefers-color-scheme` or `dark:`.
 
 ## Data model (Phase 1)
 

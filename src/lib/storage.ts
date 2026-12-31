@@ -10,9 +10,11 @@ import {
   withLastLevel,
 } from "@/lib/games/records";
 import { sanitizeHistory } from "@/lib/history";
+import { sanitizeSettings } from "@/lib/settings";
 import type { DailyPuzzle, DailyRecords } from "@/types/daily";
 import type { GameKey, GameLevel, GameRecords } from "@/types/games";
 import type { HistoryEntry } from "@/types/history";
+import type { Settings } from "@/types/settings";
 
 /**
  * The only module that touches localStorage.
@@ -42,6 +44,9 @@ export const PIXEL_PICTURES_KEY = "unbored:v1:pixel-pictures";
 
 /** Versioned key for finished daily puzzles. New fields only need defaults. */
 export const DAILY_KEY = "unbored:v1:daily";
+
+/** Versioned key for the settings. New fields only need defaults. */
+export const SETTINGS_KEY = "unbored:v1:settings";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") {
@@ -218,4 +223,14 @@ export function readDailyRecords(): DailyRecords {
 /** Saves finished daily puzzles. Returns false when the write fails. */
 export function writeDailyRecords(records: DailyRecords): boolean {
   return writeStoredJson(DAILY_KEY, sanitizeDailyRecords(records));
+}
+
+/** Reads the settings; missing or invalid parts get their default. */
+export function readSettings(): Settings {
+  return sanitizeSettings(readStoredJson<unknown>(SETTINGS_KEY));
+}
+
+/** Saves the settings. Returns false when the write fails. */
+export function writeSettings(settings: Settings): boolean {
+  return writeStoredJson(SETTINGS_KEY, settings);
 }

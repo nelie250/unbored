@@ -7,6 +7,9 @@ import { OfflineNotice } from "@/components/OfflineNotice";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import { SkipLink } from "@/components/SkipLink";
 import { SiteNav } from "@/components/SiteNav";
+import { ThemeSync } from "@/components/ThemeSync";
+import { THEME_COLORS, themeScript } from "@/lib/settings";
+import { SETTINGS_KEY } from "@/lib/storage";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,8 +34,8 @@ export const viewport: Viewport = {
   // Needed for the safe-area sizes that keep clear of the phone's home bar.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#d6f1e1" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f3a2d" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 
@@ -41,8 +44,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // The script below can add a theme before React is there.
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: themeScript(SETTINGS_KEY) }}
+        />
+      </head>
       <body className="flex min-h-full flex-col text-ink">
+        <ThemeSync />
         <SkipLink />
         <AmbientBackground />
         <SiteNav />

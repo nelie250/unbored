@@ -956,6 +956,7 @@ test("no page scrolls sideways", async ({ page }) => {
     "/play/mini-sudoku",
     "/play/goodnight-windows",
     "/play/pixel-picture",
+    "/settings",
   ]) {
     await page.goto(path);
     const overflow = await page.evaluate(

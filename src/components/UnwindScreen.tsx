@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { mainProps, secondaryButtonClasses } from "@/components/ui";
 import { useCalmSound } from "@/hooks/useCalmSound";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useSettings } from "@/hooks/useSettings";
 import {
   IDLE_MS,
   POINT_LIFE_MS,
@@ -47,7 +48,8 @@ function byStroke(points: readonly LightPoint[]): LightPoint[] {
 export function UnwindScreen() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const { isOn, toggle, chime } = useCalmSound();
+  const { settings } = useSettings();
+  const { isOn, toggle, chime } = useCalmSound(settings.unwindSound);
   const [phase, setPhase] = useState<"in" | "out">(
     breathAt(POINT_LIFE_MS).phase,
   );

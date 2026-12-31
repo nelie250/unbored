@@ -25,6 +25,7 @@ export const APP_SHELL_URLS = [
   "/play/mini-sudoku",
   "/play/goodnight-windows",
   "/play/pixel-picture",
+  "/settings",
   "/offline",
 ] as const;
 

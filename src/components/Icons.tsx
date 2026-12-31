@@ -175,3 +175,17 @@ export function WifiOffIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function GearIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path
+        d="M12 5.5V2.8M12 21.2v-2.7M5.5 12H2.8M21.2 12h-2.7M7.4 7.4L5.5 5.5M18.5 18.5l-1.9-1.9M7.4 16.6l-1.9 1.9M18.5 5.5l-1.9 1.9"
+        strokeWidth={3.6}
+        strokeLinecap="butt"
+      />
+      <circle cx="12" cy="12" r="6.5" />
+      <circle cx="12" cy="12" r="2.4" />
+    </Icon>
+  );
+}

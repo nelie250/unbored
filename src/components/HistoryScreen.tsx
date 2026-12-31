@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
   CheckIcon,
   ClockIcon,
+  GearIcon,
   SparklesIcon,
   TrashIcon,
 } from "@/components/Icons";
@@ -16,6 +17,7 @@ import {
   mainProps,
   pageTitleClasses,
   primaryActionClasses,
+  secondaryButtonClasses,
 } from "@/components/ui";
 import { activities } from "@/data/activities";
 import { useHistory } from "@/hooks/useHistory";
@@ -53,7 +55,17 @@ export function HistoryScreen() {
   return (
     <main {...mainProps} className={`${containerClasses} gap-8`}>
       <header className="flex flex-col gap-4">
-        <h1 className={pageTitleClasses}>History</h1>
+        <div className="flex items-center justify-between gap-4">
+          <h1 className={pageTitleClasses}>History</h1>
+          {/* From `sm` up there is a gear in the header. */}
+          <Link
+            href="/settings"
+            className={`${secondaryButtonClasses} px-4 sm:hidden`}
+          >
+            <GearIcon className="h-5 w-5" />
+            Settings
+          </Link>
+        </div>
         <p className="text-base leading-relaxed text-muted">
           Everything you have finished, newest first.
         </p>

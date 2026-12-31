@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BookmarkIcon,
   ClockIcon,
+  GearIcon,
   GamepadIcon,
   HomeIcon,
   SlidersIcon,
@@ -88,6 +89,25 @@ export function SiteNav() {
               </Link>
             );
           })}
+          {/* Phones have no room for a sixth tab: History links to it there. */}
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            aria-current={
+              isCurrentPath(pathname, "/settings") ? "page" : undefined
+            }
+            className="relative hidden h-12 w-12 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none focus-visible:ring-inset aria-[current=page]:text-ink motion-reduce:transition-none sm:-mx-3 sm:inline-flex"
+          >
+            <GearIcon className="h-6 w-6" />
+            <span
+              aria-hidden="true"
+              className={`absolute bottom-1 h-1 w-4 rounded-full ${
+                isCurrentPath(pathname, "/settings")
+                  ? "bg-primary"
+                  : "bg-transparent"
+              }`}
+            />
+          </Link>
         </nav>
       </div>
     </header>

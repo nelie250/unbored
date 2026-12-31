@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* The dark theme: chosen on the settings page, or else the device's own. */
+@custom-variant night {
+  &:where([data-theme="dark"]) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme]) {
+      @slot;
+    }
+  }
+}
+
 /* Phones as short as 375 by 667, where games need every bit of height. */
 @custom-variant short (@media (width < 40rem) and (height < 44rem));
 
@@ -113,8 +125,8 @@
 }
 
 /* "Night": rich forest green with a mint accent. */
-@media (prefers-color-scheme: dark) {
-  :root {
+:root {
+  @variant night {
     color-scheme: dark;
 
     --canvas: #0f3a2d;

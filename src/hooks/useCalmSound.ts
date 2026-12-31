@@ -67,8 +67,12 @@ function createSound(): Sound {
   return { audio, master, chimes, lastChimeAt: 0 };
 }
 
-/** Calm generated sound: off until asked for, and silent in a hidden tab. */
-export function useCalmSound() {
+/**
+ * Calm generated sound: off until asked for, and silent in a hidden tab. With
+ * `autoStart` it was asked for on the settings page. Browsers only allow sound
+ * after a tap or a key, so it may wait for the first one.
+ */
+export function useCalmSound(autoStart: boolean) {
   const soundRef = useRef<Sound | null>(null);
   const [isOn, setIsOn] = useState(false);
 
@@ -84,10 +88,8 @@ export function useCalmSound() {
     window.setTimeout(() => void audio.close().catch(() => undefined), 500);
   }, []);
 
-  const toggle = useCallback(() => {
+  const start = useCallback(() => {
     if (soundRef.current !== null) {
-      stop();
-      setIsOn(false);
       return;
     }
     try {
@@ -97,7 +99,44 @@ export function useCalmSound() {
       // No audio on this device: the page works the same without it.
       setIsOn(false);
     }
-  }, [stop]);
+  }, []);
+
+  const toggle = useCallback(() => {
+    if (soundRef.current === null) {
+      start();
+    } else {
+      stop();
+      setIsOn(false);
+    }
+  }, [start, stop]);
+
+  useEffect(() => {
+    if (!autoStart) {
+      return undefined;
+    }
+    const waiting = new AbortController();
+    function begin(event: Event) {
+      waiting.abort();
+      // The sound button does its own work.
+      if (!(
+        event.target instanceof Element && event.target.closest("button")
+      )) {
+        start();
+      }
+    }
+    let timer = 0;
+    if (navigator.userActivation?.hasBeenActive) {
+      timer = window.setTimeout(start, 0);
+    } else {
+      for (const type of ["pointerup", "keydown"]) {
+        document.addEventListener(type, begin, { signal: waiting.signal });
+      }
+    }
+    return () => {
+      window.clearTimeout(timer);
+      waiting.abort();
+    };
+  }, [autoStart, start]);
 
   const chime = useCallback((frequency: number) => {
     const sound = soundRef.current;

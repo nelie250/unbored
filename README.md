@@ -17,7 +17,7 @@
 - **History and daily streak:** see which activities and games you have finished, and how many days in a row you have been active.
 - **Works offline:** you can install it like an app and use it without a connection.
 - **Private:** your saved activities, history and streak stay in your own browser.
-- **Easy on the eyes:** light and dark themes, and less movement if your device asks for reduced motion.
+- **Easy on the eyes:** light and dark themes, chosen by you or your device, and less movement if your device asks for reduced motion.
 
 There are 136 activities so far, all free or low-cost, across seven categories: create, learn, move, connect, explore, relax and help.
 
