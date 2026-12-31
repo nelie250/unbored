@@ -25,6 +25,8 @@ interface SegmentProps {
   onPress: () => void;
   /** `compact` is for a bar at the end of a row, from `sm` up. */
   size?: keyof typeof sizeClasses;
+  /** Its name, for a segment with only an icon. */
+  label?: string;
   children: ReactNode;
 }
 
@@ -33,6 +35,7 @@ export function Segment({
   pressed,
   onPress,
   size = "large",
+  label,
   children,
 }: SegmentProps) {
   return (
@@ -40,6 +43,8 @@ export function Segment({
       <button
         type="button"
         aria-pressed={pressed}
+        aria-label={label}
+        title={label}
         onClick={onPress}
         className={`min-h-11 w-full cursor-pointer rounded-full border-2 border-transparent px-1 text-center text-sm leading-tight font-medium text-ink transition-colors duration-150 focus-visible:ring-4 focus-visible:inset-ring-2 focus-visible:ring-focus focus-visible:inset-ring-surface focus-visible:outline-none focus-visible:ring-inset aria-pressed:border-edge aria-pressed:bg-action aria-pressed:font-extrabold aria-pressed:text-on-action motion-reduce:transition-none ${sizeClasses[size].button}`}
       >

@@ -88,9 +88,9 @@ Do not add any other dependency without asking the developer first.
   - The background is plain paper with faint grain and ripples. There are no
     floating stickers, and no decoration may ever overlap content.
   - A control has an icon or words, not both. Use only an icon where everybody knows
-    it (gear, trash, restart, sound, heart), with an `aria-label` and a `title`.
-    Everything else is in words. The tab bar on phones, the desktop sidebar and the
-    theme (Light, Dark, Auto) have both. Icons come from
+    it (gear, trash, restart, sound, heart, the theme, GitHub), with an `aria-label` and
+    a `title`. Everything else is in words. The tab bar on phones and the desktop
+    sidebar have both. Icons come from
     `Icons.tsx`. No emojis: they look different on every device.
   - The logo is `Logo`: "Unbored" with a bored face for its "o", which is happy on Home
     while an activity is shown. It is in the header, the sidebar and on Home. The

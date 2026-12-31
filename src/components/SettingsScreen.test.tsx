@@ -22,6 +22,17 @@ describe("SettingsScreen", () => {
     expect(readSettings()).toEqual({ theme: "dark", unwindSound: false });
   });
 
+  it("shows only icons for the theme and the source, with names", () => {
+    render(<SettingsScreen />);
+    for (const name of ["Light", "Dark", "Auto"]) {
+      expect(button(name)).toHaveTextContent(/^$/);
+      expect(button(name)).toHaveAttribute("title", name);
+    }
+    const source = screen.getByRole("link", { name: /GitHub/ });
+    expect(source).toHaveTextContent(/^$/);
+    expect(source).toHaveAttribute("title", "GitHub");
+  });
+
   it("switches the sound of Unwind, and says what that does", () => {
     render(<SettingsScreen />);
     const sound = screen.getByRole("switch", { name: "Play sound on Unwind" });
