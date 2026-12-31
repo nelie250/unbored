@@ -14,6 +14,7 @@ import {
   SlidersIcon,
   SparklesIcon,
 } from "@/components/Icons";
+import { Logo } from "@/components/Logo";
 import { useGamesInProgress } from "@/hooks/useGamesInProgress";
 import { useSavedActivities } from "@/hooks/useSavedActivities";
 import { CONTINUE_HREF } from "@/lib/links";
@@ -119,7 +120,9 @@ export function SiteNav() {
           <span className="flex h-9 w-9 -rotate-6 items-center justify-center rounded-[10px] border-2 border-outline bg-action text-on-action shadow-hard-sm">
             <SparklesIcon className="h-6 w-6" />
           </span>
-          <span className={wordClasses}>Unbored</span>
+          <span className={wordClasses}>
+            <Logo />
+          </span>
         </span>
         <nav
           aria-label="Main"

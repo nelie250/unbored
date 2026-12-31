@@ -92,7 +92,9 @@ Do not add any other dependency without asking the developer first.
     Everything else is in words. The tab bar on phones, the desktop sidebar and the
     theme (Light, Dark, Auto) have both. Icons come from
     `Icons.tsx`. No emojis: they look different on every device.
-  - Sparkles are only the logo, never on a button.
+  - The logo is `Logo`: "Unbored" with a bored face for its "o", which is happy on Home
+    while an activity is shown. It is in the header, the sidebar and on Home. The
+    sparkles are only its mark, never on a button.
   - Illustrations come from `CategoryArt` (inline SVG, no image files), one per
     category, always decorative.
   - Unwind (`/unwind`) is a full-height night scene in both themes: a canvas

@@ -7,6 +7,7 @@ import { ActivityCard } from "@/components/ActivityCard";
 import { ActivityDeck } from "@/components/ActivityDeck";
 import { BoredomMeter } from "@/components/BoredomMeter";
 import { Highlight } from "@/components/Highlight";
+import { Logo } from "@/components/Logo";
 import { PickUp } from "@/components/PickUp";
 import { StampCard } from "@/components/StampCard";
 import { DailyFeature } from "@/components/daily/DailyFeature";
@@ -45,10 +46,16 @@ export function HomeScreen() {
     >
       <div className="flex items-end justify-between gap-8">
         <header className="flex flex-col gap-2">
-          {/* Its line is there before the device has told us its date. */}
-          <p className="min-h-5 font-mono text-sm font-bold tracking-wider text-muted uppercase">
-            {today === null ? null : formatLongDay(today)}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-x-4">
+            {/* From `sm` to `lg` it is in the row at the top. */}
+            <p className="text-3xl sm:max-lg:hidden">
+              <Logo happy={result !== null} />
+            </p>
+            {/* Its line is there before the device has told us its date. */}
+            <p className="min-h-5 font-mono text-xs font-bold tracking-wider text-muted uppercase sm:text-sm">
+              {today === null ? null : formatLongDay(today)}
+            </p>
+          </div>
           <h1 className={pageTitleClasses}>
             Bored? <Highlight>Draw a card.</Highlight>
           </h1>
