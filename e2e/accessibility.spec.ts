@@ -65,6 +65,7 @@ const VIEWS: readonly View[] = [
   ["/unwind"],
   ["/settings"],
   ["/settings", /^Delete all my Unbored data/],
+  ["/no-such-page"],
 ];
 
 /** Gives every run the same day, saved data and random picks. */
@@ -198,6 +199,29 @@ for (const colorScheme of ["light", "dark"] as const) {
     ).toBeHidden();
   });
 }
+
+test("an address without a page says so in the chosen theme, with a way back", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() =>
+    localStorage.setItem("unbored:v1:settings", '{"theme":"dark"}'),
+  );
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("Page not found | Unbored");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Page not found");
+  // The dark theme's text, although the device is light.
+  await expect(heading).toHaveCSS("color", "rgb(243, 246, 241)");
+
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  const main = page.getByRole("main");
+  await expect(main).toBeFocused();
+  await main.getByRole("link", { name: "Back to home" }).click();
+  await expect(page).toHaveURL("/");
+});
 
 test("at 320px, which is 400% zoom, nothing scrolls sideways or is cut off", async ({
   page,
