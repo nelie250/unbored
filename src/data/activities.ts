@@ -2518,7 +2518,7 @@ export const activities: Activity[] = [
     place: "anywhere",
     energy: "low",
     steps: [
-      "Open the game and choose a size.",
+      "Open the game and pick a level.",
       "Turn over two cards and look at them closely.",
       "Match them all, then try again in fewer moves.",
     ],
@@ -2595,7 +2595,7 @@ export const activities: Activity[] = [
     energy: "low",
     steps: [
       "Ask someone nearby to join you.",
-      "Open the game and choose the Hard size.",
+      "Open the game and choose Hard.",
       "Take turns, and go again when you find a pair.",
       "Count your pairs at the end.",
     ],
