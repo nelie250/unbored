@@ -250,9 +250,53 @@ describe("HomeScreen", () => {
     render(<HomeScreen />);
 
     expect(
-      screen.getByText("Press Surprise me to get an activity."),
+      screen.getByText("Press Surprise me or open a card."),
     ).toBeInTheDocument();
   });
+
+  it.each(["click", "keyboard"])(
+    "opens a card of the deck with its own activity by %s",
+    async (how) => {
+      const user = userEvent.setup();
+      render(<HomeScreen />);
+
+      const cards = screen.getAllByRole("button", { name: /^Open: / });
+      expect(
+        cards.map((card) =>
+          activityFromTitle(card.getAttribute("aria-label")!.slice(6)),
+        ),
+      ).toHaveLength(3);
+      // What can be seen is part of the name.
+      for (const card of cards) {
+        expect(card).toHaveTextContent(
+          card.getAttribute("aria-label")!.slice("Open: ".length),
+        );
+      }
+
+      const card = screen.getByRole("button", {
+        name: "Open: Take five slow breaths",
+      });
+      if (how === "click") {
+        await user.click(card);
+      } else {
+        card.focus();
+        await user.keyboard("{Enter}");
+      }
+
+      expect(shownTitle()).toBe("Take five slow breaths");
+      expect(shownHeading()).toHaveFocus();
+      expect(
+        screen.getByRole("button", { name: "Let's do it" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /^Open: / }),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Skip" }));
+      expect(shownTitle()).not.toBe("Take five slow breaths");
+    },
+  );
 
   it("walks through accept, cancel and done", async () => {
     const user = userEvent.setup();

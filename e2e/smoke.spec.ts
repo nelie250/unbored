@@ -142,6 +142,63 @@ test("keyboard only: skip the navigation and start an activity", async ({
   await expect(page.getByRole("main")).toBeFocused();
 });
 
+test("every card of the deck shows its words, and opens its activity", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of isMobile
+    ? [
+        [360, 740],
+        [390, 844],
+      ]
+    : [
+        [1024, 768],
+        [1440, 900],
+      ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const cards = page.getByRole("button", { name: /^Open: / });
+    await expect(cards).toHaveCount(3);
+    // Each line of words, at both ends: is its own card on top there?
+    const covered = await cards.evaluateAll((buttons) =>
+      buttons.flatMap((button) => {
+        const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+        const problems: string[] = [];
+        while (texts.nextNode()) {
+          if (!texts.currentNode.parentElement?.checkVisibility()) {
+            continue;
+          }
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          for (const line of range.getClientRects()) {
+            const y = (line.top + line.bottom) / 2;
+            for (const x of [line.left + 2, line.right - 2]) {
+              if (!button.contains(document.elementFromPoint(x, y))) {
+                problems.push(texts.currentNode.textContent ?? "");
+              }
+            }
+          }
+        }
+        return problems;
+      }),
+    );
+    expect(covered, `${width}px`).toEqual([]);
+
+    for (const title of [
+      "Take five slow breaths",
+      "Sketch the object closest to you",
+      "Walk down a new street",
+    ]) {
+      await page.goto("/");
+      await page.getByRole("button", { name: `Open: ${title}` }).press("Enter");
+      const heading = page.getByRole("article").getByRole("heading").first();
+      await expect(heading).toHaveText(title);
+      await expect(heading).toBeFocused();
+    }
+  }
+});
+
 test("works offline after one visit", async ({ page, context }) => {
   // Saves the whole app first, then opens every page, so it grows with the app.
   test.slow();
