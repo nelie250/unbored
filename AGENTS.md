@@ -82,15 +82,17 @@ Do not add any other dependency without asking the developer first.
     `.tone-card`, which switches the text and button tokens to dark ink in both
     themes.
   - At most one activity card per screen. Before the first pick,
-    Home shows the decorative `ActivityDeck` in its place. Saved has a plain
+    Home shows `ActivityDeck` in its place: three cards, each a button that opens its
+    activity. Every card has its category, minutes, drawing and title, on phones as on
+    a desktop, and the card on top must not cover them (`e2e/smoke.spec.ts`). Saved has a plain
     panel (`panelClasses`) for each activity, with a tone tag, and History one for each
     day. Cards are not nested, except in the desktop panels described below.
   - The background is plain paper with faint grain and ripples. There are no
     floating stickers, and no decoration may ever overlap content.
   - A control has an icon or words, not both. Use only an icon where everybody knows
-    it (gear, trash, restart, sound, heart), with an `aria-label` and a `title`.
-    Everything else is in words. The tab bar on phones, the desktop sidebar and the
-    theme (Light, Dark, Auto) have both. Icons come from
+    it (gear, trash, restart, sound, heart, the theme, GitHub), with an `aria-label` and
+    a `title`. Everything else is in words. The tab bar on phones and the desktop
+    sidebar have both. Icons come from
     `Icons.tsx`. No emojis: they look different on every device.
   - The logo is `Logo`: "Unbored" with a bored face for its "o", which is happy on Home
     while an activity is shown. It is in the header, the sidebar and on Home. The
@@ -211,8 +213,13 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
 - Badges are `text-badge` in Space Mono: New (`isNew` in the catalog, only the latest
   game) and Today. They are part of the link's description.
   `StampCard` is this week from Monday to Sunday (`src/lib/week.ts`); days to come are dashed.
+  Under the stamps it keeps today's count and the streak in days apart.
 - `PickUp` shows games with a move in them (`gamesInProgress`) and the activity saved
   last, at most 3. Without any it is not there, and neither is Continue in the sidebar.
+  Pressing a card goes on with it. An activity has Mark done, which adds it to History
+  and unsaves it. A game does not: it counts only when it is finished. Both have
+  Remove, which unsaves the activity or, after asking, discards the game
+  (`discardGame`, which also tells the game's page if Next.js kept it).
 - Buttons and cards lift 2px on hover and cover their shadow when pressed.
 
 ## Settings
@@ -227,7 +234,8 @@ items, and Home and History link to it. All its controls fit a 360x740 screen ab
   list without the row titles.
 - Settings are kept under `unbored:v1:settings`. Read them with `useSettings`, and
   give new fields a default in `sanitizeSettings`.
-- The theme is `data-theme` on `<html>`; without it the device decides. The script
+- The app is light by default. The theme is `data-theme` on `<html>`: `dark`, or
+  `device` for Auto, and without it the page is light. The script
   from `themeScript` sets it in the page's head, before anything is drawn. It is the
   one place outside `storage.ts` that reads `localStorage`.
 - Dark styles go in `@variant night`, never in `prefers-color-scheme` or `dark:`.
@@ -321,6 +329,9 @@ and finish).
   `minutes` in the catalog. `Under 5 min` goes by the longest usual time. They are
   `ChoiceChip`s, like the answers on Pick. On touch phones they are one row to swipe
   (`swipe:`); anywhere else they wrap. The choice is not kept.
+- A game with a best result has a badge with a check, such as "Best 1:42": what decides
+  the best at the hardest level that was finished (`src/lib/games/best.ts`). On phones it
+  takes the place of the minutes. Without a best there is nothing.
 - The heart on a box is a button of its own, on top of the link. Favourites are page
   ids under `unbored:v1:favourite-games`; ids that are not in the catalog are kept
   but not shown.

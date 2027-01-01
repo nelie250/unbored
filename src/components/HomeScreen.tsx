@@ -23,11 +23,13 @@ import {
 import { useActivityPicker } from "@/hooks/useActivityPicker";
 import { useToday } from "@/hooks/useToday";
 import { formatDayWithWeekday, formatLongDay } from "@/lib/calendar";
+import type { Activity } from "@/types/activity";
 
 export function HomeScreen() {
-  const { result, pick } = useActivityPicker();
+  const { result, pick, show } = useActivityPicker();
   const today = useToday();
-  // "Surprise me" stays on the page and keeps focus; the card's buttons do not.
+  // "Surprise me" stays on the page and keeps focus. The buttons on the deck and
+  // on an activity go away.
   const [fromCard, setFromCard] = useState(false);
 
   function handleSurprise() {
@@ -38,6 +40,11 @@ export function HomeScreen() {
   function handleAnother() {
     setFromCard(true);
     pick();
+  }
+
+  function handleOpen(activity: Activity) {
+    setFromCard(true);
+    show(activity);
   }
 
   return (
@@ -130,9 +137,9 @@ export function HomeScreen() {
               />
             ) : (
               <>
-                <ActivityDeck />
+                <ActivityDeck onOpen={handleOpen} />
                 <p className="text-center text-base leading-relaxed text-muted max-sm:sr-only">
-                  Press Surprise me to get an activity.
+                  Press Surprise me or open a card.
                 </p>
               </>
             )}
@@ -149,9 +156,7 @@ export function HomeScreen() {
         </div>
       </div>
 
-      <div className="empty:hidden max-sm:order-1">
-        <PickUp />
-      </div>
+      <PickUp />
 
       {/* Phones have Play in the tab bar. */}
       <div className="hidden sm:block">

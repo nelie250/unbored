@@ -8,13 +8,14 @@
   }
 }
 
-/* The dark theme: chosen on the settings page, or else the device's own. */
+/* The dark theme: chosen on the settings page, or the device's own with Auto. Without
+   a choice the page is light. */
 @custom-variant night {
   &:where([data-theme="dark"]) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:not([data-theme]) {
+    &:where([data-theme="device"]) {
       @slot;
     }
   }

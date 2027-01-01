@@ -25,6 +25,10 @@ There are 138 activities so far, all free or low-cost, across seven categories: 
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | ![An activity card with its steps, a safety tip and buttons to start, skip or save it](docs/images/activity.png) | ![The Help me pick form with mood and time chosen](docs/images/pick.png) |
 
+| Home on a phone                                                                                                                                              | Play on a phone                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/home-phone.png" alt="Home on a phone, with three cards to open, today's puzzle, a game to go on with and the streak card" width="300"> | <img src="docs/images/play-phone.png" alt="The games on a phone, with the best result on the ones that have been finished" width="300"> |
+
 ## Built with
 
 - [Next.js](https://nextjs.org) (App Router), React and TypeScript

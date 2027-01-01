@@ -2,8 +2,13 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
+import { useToday } from "@/hooks/useToday";
 import { appendHistoryEntry } from "@/lib/history";
-import { calculateStreak, type StreakSummary } from "@/lib/streak";
+import {
+  calculateStreak,
+  calculateStreakOn,
+  type StreakSummary,
+} from "@/lib/streak";
 import { HISTORY_KEY, readHistory, writeHistory } from "@/lib/storage";
 import type { HistoryDraft, HistoryEntry } from "@/types/history";
 
@@ -138,14 +143,12 @@ export function useHistory(): UseHistoryResult {
     notifyListeners();
   }, []);
 
-  // Avoid reading the clock during prerender/hydration when there is no
-  // history yet; the real streak is computed on the client once entries load.
+  // The day is unknown during prerender and hydration, when there is no history
+  // yet either. A new day counts again, also on a page that stays open.
+  const today = useToday();
   const streak = useMemo(
-    () =>
-      entries.length === 0
-        ? EMPTY_STREAK
-        : calculateStreak(entries, new Date()),
-    [entries],
+    () => (today === null ? EMPTY_STREAK : calculateStreakOn(entries, today)),
+    [entries, today],
   );
 
   return { entries, streak, addEntry, clearHistory };

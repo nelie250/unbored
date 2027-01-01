@@ -49,6 +49,27 @@ test("a chosen theme is there before the app starts, on every device", async ({
   }
 });
 
+test("the app is light until another theme is chosen, also on a dark device", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("meta[name=theme-color]").first()).toBeAttached();
+  await expect(
+    page.locator('meta[name=theme-color]:not([content="#fff4e2"])'),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    ),
+  ).toBe(CANVAS.light);
+  await page.goto("/settings");
+  await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
 test("Settings is one press away, and fits a phone", async ({
   page,
   isMobile,

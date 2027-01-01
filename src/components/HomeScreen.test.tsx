@@ -103,11 +103,11 @@ describe("HomeScreen", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("hides the streak badge when there is no active streak", () => {
+  it("shows no streak before anything is done", () => {
     render(<HomeScreen />);
 
-    expect(screen.queryByText(/in a row/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/done today/)).not.toBeInTheDocument();
+    expect(screen.getByText(/^Streak: 0\sdays$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Today: 0\sdone$/)).toBeInTheDocument();
   });
 
   it("shows the active streak and how many were done today", () => {
@@ -122,8 +122,8 @@ describe("HomeScreen", () => {
 
     render(<HomeScreen />);
 
-    expect(screen.getByText(/^3\sdays in a row$/)).toBeInTheDocument();
-    expect(screen.getByText("2 done today")).toBeInTheDocument();
+    expect(screen.getByText(/^Streak: 3\sdays$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Today: 2\sdone$/)).toBeInTheDocument();
   });
 
   it("shows games in progress and the last saved activity, or no row", () => {
@@ -157,15 +157,15 @@ describe("HomeScreen", () => {
     expect(links[1]).toHaveTextContent(activities[0].title);
   });
 
-  it("hides the streak badge after a missed day", () => {
+  it("starts the streak again after a missed day", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 18, 12, 0, 0));
     writeHistory([storedEntry("a", new Date(2026, 11, 15, 18, 0, 0))]);
 
     render(<HomeScreen />);
 
-    expect(screen.queryByText(/in a row/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/done today/)).not.toBeInTheDocument();
+    expect(screen.getByText(/^Streak: 0\sdays$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Today: 0\sdone$/)).toBeInTheDocument();
   });
 
   it('shows an activity in the polite live region when "Surprise me" is clicked', async () => {
@@ -250,9 +250,53 @@ describe("HomeScreen", () => {
     render(<HomeScreen />);
 
     expect(
-      screen.getByText("Press Surprise me to get an activity."),
+      screen.getByText("Press Surprise me or open a card."),
     ).toBeInTheDocument();
   });
+
+  it.each(["click", "keyboard"])(
+    "opens a card of the deck with its own activity by %s",
+    async (how) => {
+      const user = userEvent.setup();
+      render(<HomeScreen />);
+
+      const cards = screen.getAllByRole("button", { name: /^Open: / });
+      expect(
+        cards.map((card) =>
+          activityFromTitle(card.getAttribute("aria-label")!.slice(6)),
+        ),
+      ).toHaveLength(3);
+      // What can be seen is part of the name.
+      for (const card of cards) {
+        expect(card).toHaveTextContent(
+          card.getAttribute("aria-label")!.slice("Open: ".length),
+        );
+      }
+
+      const card = screen.getByRole("button", {
+        name: "Open: Take five slow breaths",
+      });
+      if (how === "click") {
+        await user.click(card);
+      } else {
+        card.focus();
+        await user.keyboard("{Enter}");
+      }
+
+      expect(shownTitle()).toBe("Take five slow breaths");
+      expect(shownHeading()).toHaveFocus();
+      expect(
+        screen.getByRole("button", { name: "Let's do it" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /^Open: / }),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Skip" }));
+      expect(shownTitle()).not.toBe("Take five slow breaths");
+    },
+  );
 
   it("walks through accept, cancel and done", async () => {
     const user = userEvent.setup();
@@ -291,8 +335,8 @@ describe("HomeScreen", () => {
     expect(
       screen.getByText("Nice! Your streak has started."),
     ).toBeInTheDocument();
-    expect(screen.getByText(/^1\sday in a row$/)).toBeInTheDocument();
-    expect(screen.getByText("1 done today")).toBeInTheDocument();
+    expect(screen.getByText(/^Streak: 1\sday$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Today: 1\sdone$/)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Show me another" }),
     ).toBeInTheDocument();

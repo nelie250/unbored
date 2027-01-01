@@ -3,7 +3,13 @@
 import { useId } from "react";
 
 import { DataControls } from "@/components/DataControls";
-import { CheckIcon, DeviceIcon, MoonIcon, SunIcon } from "@/components/Icons";
+import {
+  CheckIcon,
+  DeviceIcon,
+  GitHubIcon,
+  MoonIcon,
+  SunIcon,
+} from "@/components/Icons";
 import { SettingsDone } from "@/components/SettingsDone";
 import { SettingsRow, SettingsSection } from "@/components/SettingsSection";
 import { Segment, segmentBarClasses } from "@/components/games/Segment";
@@ -26,9 +32,6 @@ const THEME_LABELS: Record<Theme, string> = {
 
 const THEME_ICONS = { light: SunIcon, dark: MoonIcon, device: DeviceIcon };
 
-const linkClasses =
-  "inline-flex min-h-11 w-fit items-center rounded-lg text-base font-semibold text-accent-ink underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none";
-
 export function SettingsScreen() {
   const { settings, change } = useSettings();
   const themeId = useId();
@@ -49,13 +52,13 @@ export function SettingsScreen() {
         <SettingsRow
           title="Theme"
           titleId={themeId}
-          description="Auto follows your device."
+          description="The screen icon follows your device."
           showsDescriptionOnPhones
         >
           <div
             role="group"
             aria-labelledby={themeId}
-            className={`${segmentBarClasses} p-1 sm:w-84 sm:rounded-xl`}
+            className={`${segmentBarClasses} p-1 sm:w-60 sm:rounded-xl`}
           >
             {THEMES.map((theme) => {
               const Icon = THEME_ICONS[theme];
@@ -63,11 +66,11 @@ export function SettingsScreen() {
                 <Segment
                   key={theme}
                   size="compact"
+                  label={THEME_LABELS[theme]}
                   pressed={theme === settings.theme}
                   onPress={() => change({ theme })}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
-                  {THEME_LABELS[theme]}
                 </Segment>
               );
             })}
@@ -112,14 +115,15 @@ export function SettingsScreen() {
             Everything stays on this device.
           </span>
         </p>
-        <div className="flex items-center justify-between gap-6 sm:border-t sm:border-line sm:pt-2">
+        <div className="flex items-center justify-between gap-6 max-sm:-mt-1 sm:border-t sm:border-line sm:pt-2">
           <p className="text-base text-ink sm:font-semibold">Source code</p>
           <a
             href={SOURCE_URL}
             aria-label="See the source code on GitHub"
-            className={linkClasses}
+            title="GitHub"
+            className={`${secondaryButtonClasses} min-w-11 px-0! max-sm:min-h-11 sm:max-lg:min-w-12`}
           >
-            GitHub
+            <GitHubIcon className="h-5 w-5" />
           </a>
         </div>
       </SettingsSection>

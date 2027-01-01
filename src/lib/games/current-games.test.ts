@@ -120,6 +120,19 @@ describe("games in progress", () => {
     },
   );
 
+  it("turns back two cards that did not match", () => {
+    const game = PLAY.memory("easy");
+    const [open] = game.open;
+    const other = game.cards.findIndex(
+      ({ face, matched }) => !matched && face !== game.cards[open].face,
+    );
+    const missed = flipCard(game, other);
+    expect(missed.open).toEqual([open, other]);
+    expect(
+      currentGameIn(save("memory", missed), "memory", null)?.state,
+    ).toEqual({ ...missed, open: [] });
+  });
+
   it("keeps one of each game, and forgets only the one asked for", () => {
     const lights = PLAY.goodnightWindows("easy");
     const memory = PLAY.memory("easy");

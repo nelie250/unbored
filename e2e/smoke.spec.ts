@@ -142,6 +142,69 @@ test("keyboard only: skip the navigation and start an activity", async ({
   await expect(page.getByRole("main")).toBeFocused();
 });
 
+test("every card of the deck shows its words, and opens its activity", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of isMobile
+    ? [
+        [360, 740],
+        [390, 844],
+      ]
+    : [
+        [1024, 768],
+        [1440, 900],
+      ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const cards = page.getByRole("button", { name: /^Open: / });
+    await expect(cards).toHaveCount(3);
+    // The same on phones as on a desktop: the minutes and a drawing too.
+    for (const card of await cards.all()) {
+      await expect(card.getByText(/^\d+ min$/)).toBeVisible();
+      await expect(card.locator("svg")).toBeVisible();
+    }
+    // Just past both ends of each line, its own card is still on top. On the
+    // left that leaves room for the hard shadow of the card in the middle.
+    const covered = await cards.evaluateAll((buttons) =>
+      buttons.flatMap((button) => {
+        const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+        const problems: string[] = [];
+        while (texts.nextNode()) {
+          if (!texts.currentNode.parentElement?.checkVisibility()) {
+            continue;
+          }
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          for (const line of range.getClientRects()) {
+            const y = (line.top + line.bottom) / 2;
+            for (const x of [line.left - 4, line.right + 2]) {
+              if (!button.contains(document.elementFromPoint(x, y))) {
+                problems.push(texts.currentNode.textContent ?? "");
+              }
+            }
+          }
+        }
+        return problems;
+      }),
+    );
+    expect(covered, `${width}px`).toEqual([]);
+
+    for (const title of [
+      "Take five slow breaths",
+      "Sketch the object closest to you",
+      "Walk down a new street",
+    ]) {
+      await page.goto("/");
+      await page.getByRole("button", { name: `Open: ${title}` }).press("Enter");
+      const heading = page.getByRole("article").getByRole("heading").first();
+      await expect(heading).toHaveText(title);
+      await expect(heading).toBeFocused();
+    }
+  }
+});
+
 test("works offline after one visit", async ({ page, context }) => {
   // Saves the whole app first, then opens every page, so it grows with the app.
   test.slow();
@@ -457,7 +520,7 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
       .getByText("Goodnight Windows · Hard · on par"),
   ).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
-  await expect(page.getByText(/^1\sday in a row$/)).toBeVisible();
+  await expect(page.getByText(/^Streak: 1\sday$/)).toBeVisible();
 });
 
 test("Pixel Picture: solve a fixed puzzle with the keyboard", async ({
@@ -1077,6 +1140,34 @@ test("a reload goes on with the same game", async ({ page }) => {
   }
 });
 
+test("a game can be gone on with from Home, or removed for good", async ({
+  page,
+}) => {
+  await page.goto("/play/tile-slide");
+  const movable = page.getByRole("button", { name: /can move$/ });
+  await movable.first().click();
+  const moves = page.getByText("Moves", { exact: true }).locator("..");
+  await expect(moves).toContainText("1");
+
+  await page.getByRole("link", { name: "Home" }).first().click();
+  const row = page.getByRole("region", { name: "Pick up where you left off" });
+  await expect(row.getByRole("button", { name: /^Mark / })).toHaveCount(0);
+
+  // Pressing the card goes on with the game.
+  await row.getByRole("link", { name: /Tile Slide/ }).click();
+  await expect(page).toHaveURL("/play/tile-slide");
+  await expect(moves).toContainText("1");
+  await page.getByRole("link", { name: "Home" }).first().click();
+
+  await row.getByRole("button", { name: "Remove Tile Slide" }).click();
+  await page.getByRole("button", { name: "Yes, remove it" }).click();
+  await expect(row).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Play", exact: true }).first().click();
+  await page.getByRole("link", { name: "Play Tile Slide" }).click();
+  await expect(moves).toContainText("0");
+});
+
 test("numbers and their words stay on one line", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -1218,6 +1309,17 @@ test("everything on Home, Play and Pick is above the tab bar on a phone", async 
       JSON.stringify([entry(29), entry(30), entry(31)]),
     );
     localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');
+    // The longest badges on Play.
+    localStorage.setItem(
+      "unbored:v1:games",
+      JSON.stringify({
+        memory: { easy: { moves: 118, timeMs: 42_000 } },
+        wordScramble: { hard: { solved: 10, hints: 0, timeMs: 185_000 } },
+        goodnightWindows: {
+          hard: { moves: 19, par: 8, hints: 0, timeMs: 83_000 },
+        },
+      }),
+    );
   });
 
   for (const height of [740, 844]) {
@@ -1252,6 +1354,9 @@ test("everything on Home, Play and Pick is above the tab bar on a phone", async 
         };
       });
       expect(bottom, where).toBeLessThanOrEqual(nav);
+      if (path === "/play") {
+        await expect(page.getByText(/^Best\s\+11\sover\spar$/)).toBeVisible();
+      }
       if (path === "/pick") {
         const budget = page.getByRole("group", { name: /budget/ });
         // The panel's hard shadow is 3px. The longest order is the hardest.

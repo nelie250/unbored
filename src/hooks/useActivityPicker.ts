@@ -25,6 +25,8 @@ export interface UseActivityPickerResult {
   pick: (filters?: PickerFilters) => void;
   /** Picks again with the answers from the last `pick` call, avoiding recent picks. */
   pickAnother: () => void;
+  /** Shows this activity and remembers it, like one that was picked. */
+  show: (activity: Activity) => void;
   /** Hides the current result without forgetting recent picks. */
   reset: () => void;
 }
@@ -66,9 +68,15 @@ export function useActivityPicker(
     pick(filtersRef.current);
   }, [pick]);
 
+  const show = useCallback((activity: Activity) => {
+    filtersRef.current = {};
+    recentIdsRef.current = recordRecentPick(recentIdsRef.current, activity.id);
+    setResult({ activity, relaxed: false });
+  }, []);
+
   const reset = useCallback(() => {
     setResult(null);
   }, []);
 
-  return { result, pick, pickAnother, reset };
+  return { result, pick, pickAnother, show, reset };
 }

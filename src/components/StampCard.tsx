@@ -31,7 +31,7 @@ export function StampCard() {
   return (
     <section
       aria-labelledby={titleId}
-      className={`${panelClasses} grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-[20px] px-3 py-2.5 sm:flex sm:flex-col sm:items-stretch sm:justify-between sm:gap-3 sm:rounded-3xl sm:p-5`}
+      className={`${panelClasses} grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-[20px] px-3 py-2 sm:flex sm:flex-col sm:items-stretch sm:justify-between sm:gap-3 sm:rounded-3xl sm:p-5`}
     >
       <h2
         id={titleId}
@@ -41,7 +41,7 @@ export function StampCard() {
       </h2>
       <ul
         role="list"
-        className="col-start-2 row-span-2 row-start-1 flex min-h-6 gap-0.5 sm:grid sm:min-h-14 sm:grid-cols-7 sm:gap-0 tall:gap-1"
+        className="flex min-h-6 gap-0.5 sm:grid sm:min-h-14 sm:grid-cols-7 sm:gap-0 tall:gap-1"
       >
         {days.map(({ dayKey, name, done, when }, index) => (
           <li key={dayKey} className="flex flex-col items-center gap-1.5">
@@ -69,34 +69,22 @@ export function StampCard() {
               {name[0]}
             </span>
             <span className="sr-only">
-              {when === "today" ? "Today" : name}:{" "}
-              {done ? "done" : when === "future" ? "still to come" : "nothing"}
+              {when === "today" ? `${name}, today` : name}:{" "}
+              {done ? "done" : when === "past" ? "not done" : "not yet"}
             </span>
           </li>
         ))}
       </ul>
-      <p className="text-sm leading-5 text-muted sm:text-base sm:leading-6">
-        {streak.current > 0 ? (
-          <>
-            <span className="sm:font-semibold sm:text-ink">
-              {together(streak.current, streak.current === 1 ? "day" : "days")}{" "}
-              in a row
-            </span>
-            <span className="max-sm:hidden">
-              {" · "}
-              <span className="whitespace-nowrap">
-                {streak.doneToday} done today
-              </span>
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="sm:hidden">None yet</span>
-            <span className="max-sm:hidden">
-              Finish something to start a streak.
-            </span>
-          </>
-        )}
+      {/* Two numbers, because several things on one day are one day. */}
+      <p className="col-span-2 flex flex-wrap gap-x-4 text-sm leading-5 font-semibold text-ink sm:text-base sm:leading-6">
+        <span>Today: {together(streak.doneToday, "done")}</span>
+        <span>
+          Streak:{" "}
+          {together(streak.current, streak.current === 1 ? "day" : "days")}
+        </span>
+      </p>
+      <p className="col-span-2 text-sm leading-4 text-muted sm:leading-5">
+        Do one thing a day to grow your streak.
       </p>
     </section>
   );
