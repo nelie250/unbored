@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 
 import { ChoiceChip } from "@/components/ChoiceChip";
 import { Highlight } from "@/components/Highlight";
-import { HeartIcon } from "@/components/Icons";
+import { CheckIcon, HeartIcon } from "@/components/Icons";
 import { DailyFeature } from "@/components/daily/DailyFeature";
 import { GamePreview } from "@/components/games/GamePreview";
 import {
@@ -15,8 +15,10 @@ import {
   wideContainerClasses,
 } from "@/components/ui";
 import { useFavouriteGames } from "@/hooks/useFavouriteGames";
+import { useGameRecords } from "@/hooks/useGameRecords";
 import { useToday } from "@/hooks/useToday";
 import { dailyPuzzleFor } from "@/lib/daily";
+import { bestBadge, type BestBadge } from "@/lib/games/best";
 import {
   GAMES,
   formatDifficulty,
@@ -40,6 +42,7 @@ export function PlayHub() {
   const [filter, setFilter] = useState<GameFilter>("all");
   const filtersRef = useRef<HTMLFieldSetElement>(null);
   const { favouriteIds, toggleFavourite } = useFavouriteGames();
+  const { records } = useGameRecords();
   const shown = filterGames(GAMES, filter, favouriteIds);
   // Null until the device has told us its date.
   const today = useToday();
@@ -114,6 +117,7 @@ export function PlayHub() {
             <li key={game.id} className="max-lg:last:odd:col-span-2">
               <GameBox
                 game={game}
+                best={bestBadge(records, game.key)}
                 isToday={game.key === todaysGame}
                 isFavourite={favouriteIds.includes(game.id)}
                 onToggleFavourite={() => toggle(game)}
@@ -129,6 +133,7 @@ export function PlayHub() {
 
 interface GameBoxProps {
   game: GameInfo;
+  best: BestBadge | null;
   isToday: boolean;
   isFavourite: boolean;
   onToggleFavourite: () => void;
@@ -138,6 +143,7 @@ interface GameBoxProps {
 /** A game as a box with its picture on top. */
 function GameBox({
   game,
+  best,
   isToday,
   isFavourite,
   onToggleFavourite,
@@ -163,7 +169,7 @@ function GameBox({
             className="h-11 w-11 sm:h-18 sm:w-18 lg:h-28 lg:w-28 tall:h-14 tall:w-14"
           />
         </div>
-        <GameText game={game} />
+        <GameText game={game} best={best} />
       </div>
       <p
         id={`badge-${game.id}`}
@@ -231,7 +237,13 @@ function Badge({
   );
 }
 
-function GameText({ game }: { game: GameInfo }) {
+interface GameTextProps {
+  game: GameInfo;
+  /** On phones it takes the place of the minutes, which have no room beside it. */
+  best?: BestBadge | null;
+}
+
+function GameText({ game, best = null }: GameTextProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-1.5 sm:gap-1.5 sm:p-4 lg:p-5 tall:py-2.5">
       <h2 className="text-sm leading-5 font-extrabold tracking-tight text-ink sm:pr-10 sm:text-section sm:leading-6">
@@ -241,8 +253,8 @@ function GameText({ game }: { game: GameInfo }) {
         <p className="hidden text-base text-muted sm:block">
           {game.description}
         </p>
-        <p className="flex flex-wrap gap-x-1.5 font-mono text-xs font-bold text-muted uppercase">
-          <span className="whitespace-nowrap">
+        <p className="flex flex-wrap gap-x-1.5 gap-y-1.5 font-mono text-xs font-bold text-muted uppercase">
+          <span className={`whitespace-nowrap ${best ? "max-sm:sr-only" : ""}`}>
             {formatMinutes(game.minutes)}
           </span>
           <span aria-hidden="true" className="max-sm:hidden">
@@ -251,6 +263,15 @@ function GameText({ game }: { game: GameInfo }) {
           <span className="max-sm:hidden">
             {formatDifficulty(game.difficulty)}
           </span>
+          {best ? (
+            <span className="flex sm:basis-full">
+              <span className="flex items-center gap-1 rounded-md bg-action px-1 text-badge tracking-tight text-on-action sm:border-2 sm:border-outline sm:px-1.5 sm:text-xs">
+                <CheckIcon strokeWidth={3.5} className="h-3 w-3 shrink-0" />
+                <span aria-hidden="true">{best.text}</span>
+                <span className="sr-only">{best.description}</span>
+              </span>
+            </span>
+          ) : null}
         </p>
       </div>
     </div>

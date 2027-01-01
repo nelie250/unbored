@@ -80,6 +80,14 @@ async function prepare(page: Page) {
       localStorage.setItem("unbored:v1:daily", daily);
       localStorage.setItem("unbored:v1:history", history);
       localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');
+      localStorage.setItem(
+        "unbored:v1:games",
+        JSON.stringify({
+          goodnightWindows: {
+            hard: { moves: 19, par: 8, hints: 0, timeMs: 83_000 },
+          },
+        }),
+      );
     },
     [DAILY, HISTORY],
   );

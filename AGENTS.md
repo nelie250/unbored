@@ -327,6 +327,9 @@ and finish).
   `minutes` in the catalog. `Under 5 min` goes by the longest usual time. They are
   `ChoiceChip`s, like the answers on Pick. On touch phones they are one row to swipe
   (`swipe:`); anywhere else they wrap. The choice is not kept.
+- A game with a best result has a badge with a check, such as "Best 1:42": what decides
+  the best at the hardest level that was finished (`src/lib/games/best.ts`). On phones it
+  takes the place of the minutes. Without a best there is nothing.
 - The heart on a box is a button of its own, on top of the link. Favourites are page
   ids under `unbored:v1:favourite-games`; ids that are not in the catalog are kept
   but not shown.

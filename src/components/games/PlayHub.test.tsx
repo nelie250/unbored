@@ -3,7 +3,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { PlayHub } from "@/components/games/PlayHub";
 import { GAMES, formatMinutes } from "@/lib/games/catalog";
-import { readFavouriteGames, writeFavouriteGames } from "@/lib/storage";
+import {
+  GAMES_KEY,
+  readFavouriteGames,
+  writeFavouriteGames,
+} from "@/lib/storage";
 import { plainSpaces } from "@/lib/text";
 
 beforeEach(() => {
@@ -49,6 +53,31 @@ it("marks the newest game, and the one in today's puzzle", () => {
   expect(link("Play Pixel Picture")).toHaveAccessibleDescription(/^New /);
   expect(screen.getAllByText("Today")).toHaveLength(1);
   expect(screen.getAllByText("New")).toHaveLength(1);
+});
+
+it("shows the best result only on games with one, also from older data", () => {
+  // Saved before the other games existed, with a part that is broken.
+  localStorage.setItem(
+    GAMES_KEY,
+    JSON.stringify({
+      memory: { easy: { moves: 18, timeMs: 42_000 } },
+      tileSlide: { easy: { moves: "many" } },
+      miniSudoku: { "4-easy": { hints: 0, timeMs: 102_000 } },
+    }),
+  );
+  render(<PlayHub />);
+  const box = (name: string) =>
+    screen.getByRole("link", { name: `Play ${name}` }).parentElement;
+
+  expect(screen.getAllByText(/^Best\s/, { ignore: ".sr-only" })).toHaveLength(
+    2,
+  );
+  expect(box("Mini Sudoku")).toHaveTextContent("Best 1:42");
+  expect(box("Memory Match")).toHaveTextContent("Best 18 moves");
+  expect(box("Tile Slide")).not.toHaveTextContent("Best");
+  expect(
+    screen.getByRole("link", { name: "Play Mini Sudoku" }),
+  ).toHaveAccessibleDescription(/Best on 4 by 4 Easy: 1:42 with no\shints/);
 });
 
 const names = () =>

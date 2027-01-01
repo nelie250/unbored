@@ -1295,6 +1295,17 @@ test("everything on Home, Play and Pick is above the tab bar on a phone", async 
       JSON.stringify([entry(29), entry(30), entry(31)]),
     );
     localStorage.setItem("unbored:v1:saved", '["learn-a-folk-dance"]');
+    // The longest badges on Play.
+    localStorage.setItem(
+      "unbored:v1:games",
+      JSON.stringify({
+        memory: { easy: { moves: 118, timeMs: 42_000 } },
+        wordScramble: { hard: { solved: 10, hints: 0, timeMs: 185_000 } },
+        goodnightWindows: {
+          hard: { moves: 19, par: 8, hints: 0, timeMs: 83_000 },
+        },
+      }),
+    );
   });
 
   for (const height of [740, 844]) {
@@ -1329,6 +1340,9 @@ test("everything on Home, Play and Pick is above the tab bar on a phone", async 
         };
       });
       expect(bottom, where).toBeLessThanOrEqual(nav);
+      if (path === "/play") {
+        await expect(page.getByText(/^Best\s\+11\sover\spar$/)).toBeVisible();
+      }
       if (path === "/pick") {
         const budget = page.getByRole("group", { name: /budget/ });
         // The panel's hard shadow is 3px. The longest order is the hardest.
