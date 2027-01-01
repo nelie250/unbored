@@ -174,7 +174,7 @@ describe("a backup", () => {
     expect(restore(empty)).toBe(true);
     expect(readHistory()).toEqual([]);
     expect(readCurrentGame("memory", null)).toBeNull();
-    expect(readSettings().theme).toBe("device");
+    expect(readSettings().theme).toBe("light");
   });
 
   it("has a version, a date and a name with the local day", () => {

@@ -42,9 +42,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // Needed for the safe-area sizes that keep clear of the phone's home bar.
   viewportFit: "cover",
+  // Light until `applyTheme` knows better. There are two for when it is Auto.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.light },
   ],
 };
 

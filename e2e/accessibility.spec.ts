@@ -75,6 +75,8 @@ async function prepare(page: Page) {
     ([daily, history]) => {
       // The first activity, which is not a game.
       Math.random = () => 0.003;
+      // Auto, so that a test can choose the theme with `colorScheme`.
+      localStorage.setItem("unbored:v1:settings", '{"theme":"device"}');
       // Every view starts a game of its own.
       localStorage.removeItem("unbored:v1:current-games");
       localStorage.setItem("unbored:v1:daily", daily);

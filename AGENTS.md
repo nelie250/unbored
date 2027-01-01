@@ -233,7 +233,8 @@ items, and Home and History link to it. All its controls fit a 360x740 screen ab
   list without the row titles.
 - Settings are kept under `unbored:v1:settings`. Read them with `useSettings`, and
   give new fields a default in `sanitizeSettings`.
-- The theme is `data-theme` on `<html>`; without it the device decides. The script
+- The app is light by default. The theme is `data-theme` on `<html>`: `dark`, or
+  `device` for Auto, and without it the page is light. The script
   from `themeScript` sets it in the page's head, before anything is drawn. It is the
   one place outside `storage.ts` that reads `localStorage`.
 - Dark styles go in `@variant night`, never in `prefers-color-scheme` or `dark:`.

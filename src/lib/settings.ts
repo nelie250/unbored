@@ -1,7 +1,7 @@
 import { THEMES, type Settings, type Theme } from "@/types/settings";
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: "device",
+  theme: "light",
   unwindSound: false,
 };
 
@@ -24,16 +24,16 @@ export function sanitizeSettings(value: unknown): Settings {
 
 /**
  * Runs in the page's head, before anything is drawn, so that a chosen theme
- * never flashes. It cannot import anything, so it reads storage by itself.
+ * never flashes. Without `data-theme` the page is light. It cannot import anything, so it reads storage by itself.
  */
 export function themeScript(settingsKey: string): string {
-  return `try{var t=JSON.parse(localStorage.getItem(${JSON.stringify(settingsKey)})).theme;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+  return `try{var t=JSON.parse(localStorage.getItem(${JSON.stringify(settingsKey)})).theme;if(t==="dark"||t==="device")document.documentElement.dataset.theme=t}catch(e){}`;
 }
 
 /** Shows a theme on the page that is open. */
 export function applyTheme(theme: Theme): void {
   const root = document.documentElement;
-  if (theme === "device") {
+  if (theme === "light") {
     delete root.dataset.theme;
   } else {
     root.dataset.theme = theme;

@@ -21,9 +21,9 @@ afterEach(() => {
 });
 
 describe("settings", () => {
-  it("follow the device and stay silent by default", () => {
+  it("are light and silent by default", () => {
     expect(SETTINGS_KEY).toBe("unbored:v1:settings");
-    expect(readSettings()).toEqual({ theme: "device", unwindSound: false });
+    expect(readSettings()).toEqual({ theme: "light", unwindSound: false });
   });
 
   it("round-trip through storage", () => {
@@ -54,14 +54,14 @@ describe("the theme script", () => {
     new Function(script.textContent)();
   };
 
-  it.each(["light", "dark"] as const)("sets a chosen %s theme", (theme) => {
+  it.each(["dark", "device"] as const)("sets a chosen %s theme", (theme) => {
     writeSettings({ ...DEFAULT_SETTINGS, theme });
     run();
     expect(root.dataset.theme).toBe(theme);
   });
 
-  it.each([null, "{", "null", "[]", '{"theme":"device"}', '{"theme":"x"}'])(
-    "leaves the page alone for %s",
+  it.each([null, "{", "null", "[]", '{"theme":"light"}', '{"theme":"x"}'])(
+    "leaves the page light for %s",
     (raw) => {
       if (raw !== null) {
         localStorage.setItem(SETTINGS_KEY, raw);
@@ -88,6 +88,10 @@ it("applies a theme to the page and the browser's bar, and undoes it", () => {
   expect(bars()).toEqual([THEME_COLORS.dark, THEME_COLORS.dark]);
 
   applyTheme("device");
-  expect(root.dataset.theme).toBeUndefined();
+  expect(root.dataset.theme).toBe("device");
   expect(bars()).toEqual([THEME_COLORS.light, THEME_COLORS.dark]);
+
+  applyTheme("light");
+  expect(root.dataset.theme).toBeUndefined();
+  expect(bars()).toEqual([THEME_COLORS.light, THEME_COLORS.light]);
 });
