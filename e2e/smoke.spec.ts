@@ -160,7 +160,13 @@ test("every card of the deck shows its words, and opens its activity", async ({
     await page.goto("/");
     const cards = page.getByRole("button", { name: /^Open: / });
     await expect(cards).toHaveCount(3);
-    // Each line of words, at both ends: is its own card on top there?
+    // The same on phones as on a desktop: the minutes and a drawing too.
+    for (const card of await cards.all()) {
+      await expect(card.getByText(/^\d+ min$/)).toBeVisible();
+      await expect(card.locator("svg")).toBeVisible();
+    }
+    // Just past both ends of each line, its own card is still on top. On the
+    // left that leaves room for the hard shadow of the card in the middle.
     const covered = await cards.evaluateAll((buttons) =>
       buttons.flatMap((button) => {
         const texts = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
@@ -173,7 +179,7 @@ test("every card of the deck shows its words, and opens its activity", async ({
           range.selectNodeContents(texts.currentNode);
           for (const line of range.getClientRects()) {
             const y = (line.top + line.bottom) / 2;
-            for (const x of [line.left + 2, line.right - 2]) {
+            for (const x of [line.left - 4, line.right + 2]) {
               if (!button.contains(document.elementFromPoint(x, y))) {
                 problems.push(texts.currentNode.textContent ?? "");
               }

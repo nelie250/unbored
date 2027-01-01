@@ -83,8 +83,8 @@ Do not add any other dependency without asking the developer first.
     themes.
   - At most one activity card per screen. Before the first pick,
     Home shows `ActivityDeck` in its place: three cards, each a button that opens its
-    activity. Every card has its words, on phones too, where the card on top must
-    not cover them (`e2e/smoke.spec.ts`). Saved has a plain
+    activity. Every card has its category, minutes, drawing and title, on phones as on
+    a desktop, and the card on top must not cover them (`e2e/smoke.spec.ts`). Saved has a plain
     panel (`panelClasses`) for each activity, with a tone tag, and History one for each
     day. Cards are not nested, except in the desktop panels described below.
   - The background is plain paper with faint grain and ripples. There are no
