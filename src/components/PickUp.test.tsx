@@ -13,7 +13,6 @@ import { createTileSlideGame } from "@/lib/games/tile-slide";
 import { calculateStreak } from "@/lib/streak";
 import {
   readDailyRecords,
-  readGameRecords,
   readGamesInProgress,
   readHistory,
   readSavedActivityIds,
@@ -81,6 +80,16 @@ it("marks a saved activity done: in History, in the streak, and off the list", a
   expect(button("Mark Sketch the object closest to you done")).toHaveFocus();
 });
 
+it("focuses a game's Remove when no activity is left to mark done", async () => {
+  const user = userEvent.setup();
+  playTwoGames();
+  writeSavedActivityIds(["take-five-slow-breaths"]);
+  renderPickUp();
+
+  await user.click(button("Mark Take five slow breaths done"));
+  expect(button("Remove Mini Sudoku")).toHaveFocus();
+});
+
 it("removes a saved activity without asking, and then leaves the page focused", async () => {
   const user = userEvent.setup();
   writeSavedActivityIds(["take-five-slow-breaths"]);
@@ -97,23 +106,26 @@ it("removes a saved activity without asking, and then leaves the page focused", 
   expect(screen.getByRole("main")).toHaveFocus();
 });
 
-it("marks a game done without a result or a best", async () => {
-  const user = userEvent.setup();
+it("goes on with a game when its card is pressed, and cannot mark it done", () => {
   playTwoGames();
+  writeSavedActivityIds(["take-five-slow-breaths"]);
   renderPickUp();
 
-  await user.click(button("Mark Tile Slide done"));
-
-  const [entry] = readHistory();
-  expect(entry).toMatchObject({
-    activityId: "tile-slide",
-    minutesSpent: 2,
-    finishedEarly: true,
-  });
-  expect(entry).not.toHaveProperty("play");
-  expect(readGameRecords().tileSlide).toEqual({});
-  expect(gamesLeft()).toEqual(["miniSudoku"]);
-  expect(button("Mark Mini Sudoku done")).toHaveFocus();
+  expect(screen.getByRole("link", { name: /Tile Slide/ })).toHaveAttribute(
+    "href",
+    "/play/tile-slide",
+  );
+  expect(screen.getByRole("link", { name: /Mini Sudoku/ })).toHaveAttribute(
+    "href",
+    "/play/mini-sudoku",
+  );
+  // A game counts when it is finished, so only the activity has the button.
+  expect(
+    screen
+      .getAllByRole("button", { name: /^Mark / })
+      .map((item) => item.getAttribute("aria-label")),
+  ).toEqual(["Mark Take five slow breaths done"]);
+  expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(3);
 });
 
 it("asks before it removes a game", async () => {
@@ -136,7 +148,7 @@ it("asks before it removes a game", async () => {
   expect(button("Remove Mini Sudoku")).toHaveFocus();
 });
 
-it("ends today's puzzle and leaves the same game alone, without solving the day", async () => {
+it("removes today's puzzle and leaves the same game alone", async () => {
   // A Wednesday: Tile Slide, Easy.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 11, 30, 12));
@@ -149,9 +161,10 @@ it("ends today's puzzle and leaves the same game alone, without solving the day"
   });
   renderPickUp();
 
-  await user.click(button("Mark Today's puzzle done"));
+  await user.click(button("Remove Today's puzzle"));
+  await user.click(button("Yes, remove it"));
 
-  expect(readHistory()).toMatchObject([{ activityId: "tile-slide" }]);
+  expect(readHistory()).toEqual([]);
   expect(readDailyRecords().completed).toEqual({});
   expect(
     readGamesInProgress("2026-12-30").map(({ game, daily }) => [game, daily]),

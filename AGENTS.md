@@ -216,8 +216,9 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
   Under the stamps it keeps today's count and the streak in days apart.
 - `PickUp` shows games with a move in them (`gamesInProgress`) and the activity saved
   last, at most 3. Without any it is not there, and neither is Continue in the sidebar.
-  Each has two buttons. Mark done adds it to History, for a game without a result or a
-  best, and takes it off the list. Remove unsaves it or, after asking, discards the game
+  Pressing a card goes on with it. An activity has Mark done, which adds it to History
+  and unsaves it. A game does not: it counts only when it is finished. Both have
+  Remove, which unsaves the activity or, after asking, discards the game
   (`discardGame`, which also tells the game's page if Next.js kept it).
 - Buttons and cards lift 2px on hover and cover their shadow when pressed.
 

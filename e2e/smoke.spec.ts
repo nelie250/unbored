@@ -1140,7 +1140,7 @@ test("a reload goes on with the same game", async ({ page }) => {
   }
 });
 
-test("a game removed on Home does not come back on its page", async ({
+test("a game can be gone on with from Home, or removed for good", async ({
   page,
 }) => {
   await page.goto("/play/tile-slide");
@@ -1151,6 +1151,14 @@ test("a game removed on Home does not come back on its page", async ({
 
   await page.getByRole("link", { name: "Home" }).first().click();
   const row = page.getByRole("region", { name: "Pick up where you left off" });
+  await expect(row.getByRole("button", { name: /^Mark / })).toHaveCount(0);
+
+  // Pressing the card goes on with the game.
+  await row.getByRole("link", { name: /Tile Slide/ }).click();
+  await expect(page).toHaveURL("/play/tile-slide");
+  await expect(moves).toContainText("1");
+  await page.getByRole("link", { name: "Home" }).first().click();
+
   await row.getByRole("button", { name: "Remove Tile Slide" }).click();
   await page.getByRole("button", { name: "Yes, remove it" }).click();
   await expect(row).toHaveCount(0);

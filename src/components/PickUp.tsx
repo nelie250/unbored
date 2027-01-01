@@ -25,7 +25,6 @@ import { levelLabel } from "@/lib/games/play";
 import { formatClock } from "@/lib/games/stopwatch";
 import { CONTINUE_ID } from "@/lib/links";
 import { savedIdsNewestFirst } from "@/lib/saved";
-import { wholeMinutes } from "@/lib/timer";
 import type { Activity, Category } from "@/types/activity";
 
 /** One row on a desktop. */
@@ -42,7 +41,8 @@ interface CardProps {
   progress?: GameInProgress["progress"];
   /** Played so far. */
   time?: string;
-  onDone: () => void;
+  /** Only for activities: a game counts when it is finished. */
+  onDone?: () => void;
   onRemove: () => void;
 }
 
@@ -95,7 +95,7 @@ function PickUpCard({
     <li className="relative min-w-0 swipe:w-76 swipe:shrink-0 swipe:only:w-full">
       <Link
         href={href}
-        className="flex h-full items-center gap-2.5 rounded-2xl border-[2.5px] border-outline bg-surface p-2 pr-24 shadow-card transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-3 sm:p-3 sm:pr-25"
+        className={`flex h-full items-center gap-2.5 rounded-2xl border-[2.5px] border-outline bg-surface p-2 shadow-card transition-transform duration-150 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-3 sm:p-3 ${onDone ? "pr-24 sm:pr-25" : "pr-13 sm:pr-14"}`}
       >
         <span
           aria-hidden="true"
@@ -132,14 +132,16 @@ function PickUpCard({
       </Link>
       {/* Beside the link, not in it, and on top of its card. */}
       <div className="absolute top-1/2 right-1.5 flex -translate-y-1/2 sm:right-2">
-        <ActionButton
-          action="done"
-          label={`Mark ${title} done`}
-          title="Mark done"
-          onPress={onDone}
-        >
-          <CheckIcon strokeWidth={3} className="h-4 w-4" />
-        </ActionButton>
+        {onDone ? (
+          <ActionButton
+            action="done"
+            label={`Mark ${title} done`}
+            title="Mark done"
+            onPress={onDone}
+          >
+            <CheckIcon strokeWidth={3} className="h-4 w-4" />
+          </ActionButton>
+        ) : null}
         <ActionButton
           action="remove"
           label={`Remove ${title}`}
@@ -182,12 +184,12 @@ export function PickUp() {
     }
     const { action, index } = nextFocus.current;
     nextFocus.current = null;
-    const buttons = [
-      ...(sectionRef.current?.querySelectorAll<HTMLElement>(
-        `[data-action="${action}"]`,
-      ) ?? []),
-    ];
-    const button = buttons[index] ?? buttons.at(-1);
+    const cards = [...(sectionRef.current?.querySelectorAll("li") ?? [])];
+    const card = cards[index] ?? cards.at(-1);
+    const button =
+      card?.querySelector<HTMLElement>(`[data-action="${action}"]`) ??
+      // A game cannot be marked done.
+      card?.querySelector<HTMLElement>('[data-action="remove"]');
     if (button) {
       button.focus();
     } else {
@@ -200,19 +202,11 @@ export function PickUp() {
     setMessage(action === "done" ? `${name} marked done.` : `${name} removed.`);
   }
 
-  function endGame(action: Action, play: GameInProgress) {
+  function removeGame(play: GameInProgress) {
     if (today === null) {
       return;
     }
-    leave(action, shownGames.indexOf(play), nameOf(play));
-    if (action === "done") {
-      // It was not played to its end, so there is no result to keep.
-      addEntry({
-        activityId: gameByKey(play.game).id,
-        minutesSpent: wholeMinutes(play.elapsedMs),
-        finishedEarly: true,
-      });
-    }
+    leave("remove", shownGames.indexOf(play), nameOf(play));
     discardGame(play, today);
   }
 
@@ -266,7 +260,6 @@ export function PickUp() {
                   progress={play.progress}
                   time={formatClock(play.elapsedMs)}
                   detail={`${levelLabel(play)} · ${formatClock(play.elapsedMs)}`}
-                  onDone={() => endGame("done", play)}
                   onRemove={() => setRemoving(play)}
                 />
               );
@@ -303,7 +296,7 @@ export function PickUp() {
         cancelLabel="Keep it"
         onConfirm={() => {
           if (removing !== null) {
-            endGame("remove", removing);
+            removeGame(removing);
             setRemoving(null);
           }
         }}
