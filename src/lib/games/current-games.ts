@@ -9,6 +9,7 @@ import {
 import {
   MEMORY_FACE_IDS,
   MEMORY_LAYOUTS,
+  closeMismatch,
   isWon,
   type MemoryCard,
   type MemoryGame,
@@ -138,7 +139,8 @@ function loadMemory(saved: Saved): MemoryGame | null {
     openFaces.size === open.length &&
     open.every((index) => !cards[index].matched) &&
     !isWon(game)
-    ? game
+    ? // Seen already, so opening the page again is not a second look.
+      closeMismatch(game)
     : null;
 }
 
