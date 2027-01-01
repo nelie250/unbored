@@ -1134,6 +1134,26 @@ test("a reload goes on with the same game", async ({ page }) => {
   }
 });
 
+test("a game removed on Home does not come back on its page", async ({
+  page,
+}) => {
+  await page.goto("/play/tile-slide");
+  const movable = page.getByRole("button", { name: /can move$/ });
+  await movable.first().click();
+  const moves = page.getByText("Moves", { exact: true }).locator("..");
+  await expect(moves).toContainText("1");
+
+  await page.getByRole("link", { name: "Home" }).first().click();
+  const row = page.getByRole("region", { name: "Pick up where you left off" });
+  await row.getByRole("button", { name: "Remove Tile Slide" }).click();
+  await page.getByRole("button", { name: "Yes, remove it" }).click();
+  await expect(row).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Play", exact: true }).first().click();
+  await page.getByRole("link", { name: "Play Tile Slide" }).click();
+  await expect(moves).toContainText("0");
+});
+
 test("numbers and their words stay on one line", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(

@@ -156,9 +156,7 @@ export function HomeScreen() {
         </div>
       </div>
 
-      <div className="empty:hidden max-sm:order-1">
-        <PickUp />
-      </div>
+      <PickUp />
 
       {/* Phones have Play in the tab bar. */}
       <div className="hidden sm:block">

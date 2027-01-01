@@ -215,6 +215,9 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
   `StampCard` is this week from Monday to Sunday (`src/lib/week.ts`); days to come are dashed.
 - `PickUp` shows games with a move in them (`gamesInProgress`) and the activity saved
   last, at most 3. Without any it is not there, and neither is Continue in the sidebar.
+  Each has two buttons. Mark done adds it to History, for a game without a result or a
+  best, and takes it off the list. Remove unsaves it or, after asking, discards the game
+  (`discardGame`, which also tells the game's page if Next.js kept it).
 - Buttons and cards lift 2px on hover and cover their shadow when pressed.
 
 ## Settings

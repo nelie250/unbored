@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useDailyPuzzle } from "@/hooks/useDailyPuzzle";
+import { discardCount } from "@/hooks/useGamesInProgress";
 import type { GameStates } from "@/lib/games/current-games";
 import { levelOf } from "@/lib/games/records";
 import { readLastLevel } from "@/lib/storage";
@@ -22,8 +23,9 @@ export function useFirstGame<Key extends GameKey>(
 ) {
   const daily = useDailyPuzzle();
   // Next.js runs effects again when it shows a kept page; the game that was
-  // being played there must stay.
-  const pending = useRef(true);
+  // being played there must stay, unless it was discarded on Home since.
+  const openedAt = useRef<number | null>(null);
+  const isDaily = daily !== null;
 
   const open = useEffectEvent(() => {
     const state = resume();
@@ -35,9 +37,10 @@ export function useFirstGame<Key extends GameKey>(
   });
 
   useEffect(() => {
-    if (pending.current) {
-      pending.current = false;
+    const discarded = discardCount(game, isDaily);
+    if (openedAt.current !== discarded) {
+      openedAt.current = discarded;
       open();
     }
-  }, []);
+  }, [game, isDaily]);
 }
