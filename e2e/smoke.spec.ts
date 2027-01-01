@@ -514,7 +514,7 @@ test("Goodnight Windows: from Surprise me to a solved puzzle in History", async 
       .getByText("Goodnight Windows · Hard · on par"),
   ).toBeVisible();
   await page.getByRole("link", { name: "Home" }).click();
-  await expect(page.getByText(/^1\sday in a row$/)).toBeVisible();
+  await expect(page.getByText(/^Streak: 1\sday$/)).toBeVisible();
 });
 
 test("Pixel Picture: solve a fixed puzzle with the keyboard", async ({

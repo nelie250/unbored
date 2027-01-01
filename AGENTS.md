@@ -213,6 +213,7 @@ Everything looks like a printed game box: paper, thick ink outlines, hard shadow
 - Badges are `text-badge` in Space Mono: New (`isNew` in the catalog, only the latest
   game) and Today. They are part of the link's description.
   `StampCard` is this week from Monday to Sunday (`src/lib/week.ts`); days to come are dashed.
+  Under the stamps it keeps today's count and the streak in days apart.
 - `PickUp` shows games with a move in them (`gamesInProgress`) and the activity saved
   last, at most 3. Without any it is not there, and neither is Continue in the sidebar.
   Each has two buttons. Mark done adds it to History, for a game without a result or a

@@ -28,12 +28,13 @@ it("says in words what each day of the week has", () => {
 
   const days = screen.getAllByRole("listitem");
   expect(days).toHaveLength(7);
-  expect(days[0]).toHaveTextContent("Monday: nothing");
+  expect(days[0]).toHaveTextContent("Monday: not done");
   expect(days[2]).toHaveTextContent("Wednesday: done");
-  expect(days[3]).toHaveTextContent("Today: done");
-  expect(days[4]).toHaveTextContent("Friday: still to come");
-  expect(screen.getByText(/^2\sdays in a row$/)).toBeInTheDocument();
-  expect(screen.getByText("2 done today")).toBeInTheDocument();
+  expect(days[3]).toHaveTextContent("Thursday, today: done");
+  expect(days[4]).toHaveTextContent("Friday: not yet");
+  // Three things on two days.
+  expect(screen.getByText(/^Today: 2\sdone$/)).toBeInTheDocument();
+  expect(screen.getByText(/^Streak: 2\sdays$/)).toBeInTheDocument();
 });
 
 it("counts again when the day changes on an open page", () => {
@@ -49,21 +50,22 @@ it("counts again when the day changes on an open page", () => {
     },
   ]);
   render(<StampCard />);
-  expect(screen.getByText("1 done today")).toBeInTheDocument();
+  expect(screen.getByText(/^Today: 1\sdone$/)).toBeInTheDocument();
 
   act(() => vi.advanceTimersByTime(2 * 60 * 1000));
-  expect(screen.getByText(/^1\sday in a row$/)).toBeInTheDocument();
-  expect(screen.getByText("0 done today")).toBeInTheDocument();
+  expect(screen.getByText(/^Streak: 1\sday$/)).toBeInTheDocument();
+  expect(screen.getByText(/^Today: 0\sdone$/)).toBeInTheDocument();
 
   act(() => vi.advanceTimersByTime(24 * 60 * 60 * 1000));
-  expect(
-    screen.getByText("Finish something to start a streak."),
-  ).toBeInTheDocument();
+  expect(screen.getByText(/^Streak: 0\sdays$/)).toBeInTheDocument();
 });
 
-it("says how to begin when there is no streak", () => {
+it("says how it works, also before anything is done", () => {
   render(<StampCard />);
   expect(
-    screen.getByText("Finish something to start a streak."),
+    screen.getByText("Do one thing a day to grow your streak."),
   ).toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")[3]).toHaveTextContent(
+    "Thursday, today: not yet",
+  );
 });
